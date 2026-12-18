@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="352" viewBox="0 0 1400 352" stroke="#252b44" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+ <defs>
+  <linearGradient id="porcelain" x2=".18" y2="1"><stop stop-color="#ffffff"/><stop offset=".6" stop-color="#f1f4ff"/><stop offset="1" stop-color="#bdcbe2"/></linearGradient>
+  <linearGradient id="steel" x2=".1" y2="1"><stop stop-color="#9caed3"/><stop offset="1" stop-color="#505d85"/></linearGradient>
+  <linearGradient id="blue" x2=".2" y2="1"><stop stop-color="#52658e"/><stop offset="1" stop-color="#283551"/></linearGradient>
+  <linearGradient id="copper" x2="0" y2="1"><stop stop-color="#99562a"/><stop offset=".29" stop-color="#ffc154"/><stop offset=".45" stop-color="#fff2b6"/><stop offset=".6" stop-color="#ffbc46"/><stop offset="1" stop-color="#af4e2a"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2=".4"><stop stop-color="#10162e"/><stop offset="1" stop-color="#264484"/></linearGradient>
+  <g id="handle">
+   <path fill="url(#blue)" d="M-88 94V42L-71 29H71L87 43V95H58V59H-58V94Z"/>
+   <path d="M-67 38H64" stroke="#8599bc" stroke-width="5"/>
+   <path d="M-47 30H47V59H-47Z" fill="#292f46"/>
+   <path d="M-76 62V78M73 62V78" stroke="#7ef8ff" stroke-width="6"/>
+  </g>
+  <g id="bolt" stroke-width="3"><circle r="8" fill="#667595"/><path d="M-3 2L3 -2" stroke="#e6eeff"/></g>
+  <g id="vent" stroke-width="3"><path fill="#303c58" d="M0 0H14L0 26H-14Z"/></g>
+ </defs>
+ <!-- common lifting bar, rear and forward grip centres at (475,44) and (695,44) -->
+ <use href="#handle" transform="translate(475 0)"/>
+ <use href="#handle" transform="translate(695 0)"/>
+ <path fill="#262e48" d="M32 86H339L380 78H815L892 59H1210L1330 94V244L1290 270H904L852 233H261L202 249H42Z"/>
+ <!-- rear power pack and thermal jacket -->
+ <path fill="#1c2031" d="M12 66L57 46H215L254 83H526L602 150V227H260L197 258H28L9 233Z"/>
+ <path d="M49 60H246L297 111V229L259 267H51L26 240V81Z" fill="url(#porcelain)"/>
+ <path d="M40 75L61 50H204L222 68H66L49 90Z" fill="#fff" stroke-width="4"/>
+ <path d="M31 221L72 239H266L245 262H51L31 242Z" fill="#acb5cf" stroke="none"/>
+ <path d="M220 62L291 99V231L259 259H237V93Z" fill="url(#steel)"/>
+ <path d="M46 126L72 103H217V170L184 194H46Z" fill="url(#glass)"/>
+ <path d="M59 152H84L95 138L108 165L122 152H136" stroke="#4799ff" stroke-width="5"/>
+ <path fill="none" stroke="#80eaff" stroke-width="4" d="M151 132H163V161H151ZM173 132H185V161H173ZM195 132H206V161H195Z"/>
+ <path fill="#576aa7" stroke-width="4" d="M82 77H148V97H82Z"/>
+ <g transform="translate(186 216) scale(.86)" stroke="none">
+   <path fill="#f2a8b5" d="M-21 -14H-10V-9H10V-14H21V10H14V15H-15V10H-21Z"/>
+   <path fill="#ffffff" d="M-17 -8H-10V-4H10V-8H17V9H11V11H-11V9H-17Z"/>
+   <path fill="#465273" d="M-11 0H-7V6H-11ZM6 0H10V6H6ZM-3 5H2V8H-3Z"/>
+ </g>
+ <use href="#bolt" x="65" y="213"/>
+ <path fill="#344460" d="M264 135H644V253H260Z"/>
+ <path fill="url(#copper)" d="M300 143H570L580 186L566 233H305Z"/>
+ <path d="M325 146V228M349 146V228M373 146V228M397 146V228M421 146V228M445 146V228M469 146V228M493 146V228M517 146V228M541 146V228" stroke="#b46c36" stroke-width="4" opacity=".7"/>
+ <path d="M303 173H544" stroke="#fff3c6" stroke-width="7"/>
+ <path fill="url(#steel)" d="M274 117H319V251H274ZM530 134H581V248H530Z"/>
+ <path fill="url(#porcelain)" d="M302 147H344V222H322V201H302Z"/>
+ <path fill="url(#blue)" d="M232 110L190 65L234 24L294 65H544L642 123L616 158H313Z"/>
+ <path fill="#64769a" stroke="none" d="M263 96L301 75H525L602 118H452L432 98Z"/>
+ <path fill="#192136" d="M213 71L171 28L201 9L249 52Z"/>
+ <path d="M266 114L291 135H366M398 134H509" stroke="#8797b6" stroke-width="4"/>
+ <path fill="url(#steel)" d="M424 77H475L501 133H450Z"/>
+ <use href="#bolt" x="469" y="107"/>
+ <path fill="#66d5ff" stroke="none" d="M311 95H384L397 108H324Z"/>
+ <!-- accelerator spine -->
+ <path fill="#1f283e" d="M580 114L699 69H1249L1387 114V229L1263 285H626L567 233Z"/>
+ <path fill="#616d87" d="M630 130H1347V213H628L591 164Z"/>
+ <path fill="#121c2f" d="M607 147H1390V190H605Z"/>
+ <path stroke="#3765aa" stroke-width="13" d="M640 167H1386"/>
+ <path stroke="#76edff" stroke-width="4" d="M640 165H1388"/>
+ <path fill="url(#porcelain)" d="M527 67H1005L1146 148H711L683 127H632Z"/>
+ <path fill="#919eb9" stroke="none" d="M565 84H951L984 113H722L691 96H593Z"/>
+ <path fill="url(#porcelain)" d="M565 217L599 186H1258L1169 265H633L598 248Z"/>
+ <path fill="#9fabc4" stroke="none" d="M574 213L621 235H1114L1081 259H634L602 243Z"/>
+ <path d="M625 215H778L806 189H656Z" fill="#324873"/>
+ <path stroke="#67ddff" stroke-width="5" d="M663 204H766"/>
+ <path d="M799 74V112L836 145M866 254V213L894 191" stroke="#7987a4" stroke-width="4"/>
+ <use href="#vent" x="856" y="115"/><use href="#vent" x="879" y="115"/><use href="#vent" x="902" y="115"/>
+ <!-- broad shield and heavy lower stabilizer -->
+ <path fill="url(#blue)" d="M1052 53H1267L1368 75L1392 103V150H1068ZM1062 184H1392V247L1346 276H1082Z"/>
+ <path fill="url(#porcelain)" d="M914 68L1085 13L1196 20L1361 68V138L1330 162H1281L1227 99H1009L981 80Z"/>
+ <path fill="#adb8d3" stroke="none" d="M933 68L1091 34L1198 37L1331 80L1333 147L1306 158L1306 99L1191 52L1092 50L964 72Z"/>
+ <path fill="#fafcff" d="M976 96L1058 61H1213L1271 145H1114L1085 121H1004Z" stroke-width="5"/>
+ <path fill="#43567b" stroke="none" d="M1101 84L1128 84L1112 115H1085ZM1139 84H1150L1134 115H1123ZM1161 84H1173L1157 115H1145Z"/>
+ <path fill="#ec9662" stroke="none" d="M1304 101L1322 117L1304 129Z"/>
+ <use href="#bolt" x="1048" y="92"/>
+ <path fill="url(#steel)" d="M932 255L1003 206H1214L1267 177H1324L1362 207V275L1165 334Z"/>
+ <path fill="#414e70" stroke="none" d="M946 255L1164 303L1338 250L1356 211V270L1166 329Z"/>
+ <path fill="#bdcbe2" stroke="none" d="M949 251L1008 211H1202L1171 230H1026L981 257Z"/>
+ <path fill="#525e82" stroke-width="4" d="M1063 247H1177L1149 269H1030Z"/>
+ <path stroke="#9df7fa" stroke-width="5" d="M1066 257H1141"/>
+ <g transform="translate(1280 229)"><circle r="32" fill="#717fa0"/><circle r="23" fill="#a4b2d1" stroke-width="4"/><path d="M-11 10L11 -10" stroke-width="6"/></g>
+ <path stroke="#a6bce1" stroke-width="6" d="M1374 96L1380 112V131M1376 215V242"/>
+ <use href="#bolt" x="731" y="128"/><use href="#bolt" x="909" y="225"/>
+</svg>
