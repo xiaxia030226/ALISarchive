@@ -28,6 +28,19 @@ namespace SkyDeck
 
         public readonly List<Enemy> enemies = new List<Enemy>();
         public readonly List<Round> rounds = new List<Round>();
+        public bool Visible(Vector3 from, Vector3 to, float radius)
+        {
+            var line = BattleMath.Flat(to - from);
+            if (line.sqrMagnitude > radius * radius) return false;
+            if (!room) return true;
+            float length = line.magnitude;
+            if (length < .001f) return true;
+            var dir = line / length;
+            for (float t = .1f; t < length; t += .1f)
+                if (room.Solid(from + t * dir, 0)) return false;
+            return true;
+        }
+
         public void ClearRounds()
         {
             foreach (var r in rounds)

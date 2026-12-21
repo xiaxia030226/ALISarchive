@@ -1,4 +1,4 @@
-# 第一章 · 晴空之下的勇者　v0.2.0
+# 第一章 · 晴空之下的勇者　v0.3.0
 
 [战斗演示](Combat-v0.2.mp4) · [战斗数值与测试记录](../Docs/ALISarchive-Roadmap.md#3-v020-战斗体验升级)
 
@@ -6,7 +6,7 @@
 
 从游戏开发部出发，调查校园断电的原因，找回武器能力，把联络信号送到中央广场。
 
-[Windows 试玩版](../Build/Adventure/Adventure.exe) · [新版战斗录像](Chapter-Combat.mp4) · [八区全景](Chapter-Areas.png) · [当前角色动作预览](Arisu-GLB.mp4) · [旧版实机片段](Adventure.mp4) · [Unity 入口](../Assets/Scenes/Adventure.unity)
+[Windows 试玩版](../Build/Adventure-v0.3.0/Adventure.exe) · [战斗录像](Chapter-Combat.mp4) · [主线八区全景](Chapter-Areas.png) · [当前角色动作预览](Arisu-GLB.mp4) · [旧版实机片段](Adventure.mp4) · [Unity 入口](../Assets/Scenes/Adventure.unity)
 
 直接运行 Adventure.exe，保留同目录的数据文件。用 Unity 2022.3.10f1 编辑时，打开 Adventure.unity 后按 Play。关卡在运行时按需加载，编辑单个关卡请打开 [Areas](../Assets/Adventure/Areas)。原有 [SkyDeck 训练场](../Assets/Scenes/SkyDeck.unity) 可单独运行。
 
@@ -23,10 +23,21 @@
 | 空格或左 Shift | 开局可用，沿移动方向翻滚，静止时朝准星翻滚，期间可射击。即将被击中时翻滚可触发慢动作并返还 45% 冷却。获得冲刺核心后可穿越屋顶电网 |
 | F | 过门、操作终端、拾取芯片与能力核心 |
 | M | 查看区域连通关系、探索状态与收集进度 |
-| Tab、数字 1–5 | 打开芯片面板、装备或卸下对应芯片。共 3 点装备容量 |
+| Tab、A/D 或左右方向键、数字 1–5 | 打开芯片面板、翻页、装卸本页芯片。未收集的芯片会显示获取条件 |
+| 芯片面板内 F1–F4 | 分别切换狙击、连射、召唤、闪避搭配。缺少芯片或容量不足时保留当前装备 |
 | 滚轮、H | 缩放镜头、隐藏或显示操作提示 |
 | Esc | 暂停或返回。暂停后按 R 返回上次维修终端 |
 | 战败后 R、通关后 Enter | 在维修终端复活、继续自由探索 |
+
+## 芯片与限时挑战
+
+[芯片面板截图](Chips-v0.3.png) · [挑战房第一波截图](Trial-v0.3.png)（来自 Unity 运行测试，使用模拟进度并调整了站位）
+
+初始容量为 3 点。打开任意两个不同隐藏区的宝箱，每个增加 1 点。在维修站从南侧橙色门进入挑战房，90 秒内击败三波敌人，首次成功获得「勇者之心」和最后 1 点容量。可以先去东侧打主线首领，稍后回来挑战。旧存档会按已有进度补发芯片与容量。
+
+第一波先解决绿色维修机，再绕到盾卫背后。第二波用 E 让附近的隐形侦察机显形，注意炮塔的红色瞄准线和运输机的增援。第三波的精英安保机有 140 点护盾，会交替使用扇形弹、环形弹和激光。
+
+地图、背包和暂停菜单会冻结倒计时。挑战中途可从西门返回，失败后按 R 重试或按 F 返回维修站。重复挑战会重置敌群和计时，首胜奖励只发一次。详见[芯片效果与搭配](../Docs/ALISarchive-Roadmap.md#4-v030-芯片搭配与新敌人)。
 
 ## 进度
 
@@ -68,7 +79,7 @@ foreach ($model in 'Guard','Marksman','Mine','Sentinel') {
 
 ## 工程与验证
 
-默认构建入口为 Adventure。Unity 菜单 Sky Deck → Build chapter one for Windows 可单独构建第一章。Rebuild chapter one 会重建入口、8 个区域及生成网格，手工修改关卡前请备份。
+默认构建入口为 Adventure。Unity 菜单 Sky Deck → Build chapter one for Windows 可单独构建第一章到 `Build/Adventure`。Rebuild chapter one 会重建入口、9 个区域及生成网格，手工修改关卡前请备份。
 
 游戏使用项目自带角色、武器、训练场及原有控制脚本。新增场景布局和网格生成代码在 [Editor](../Assets/Adventure/Editor)，战斗与地图逻辑在 [Adventure](../Assets/Adventure)。旧版实机片段为模拟键鼠输入录制的无声剪辑。Windows 试玩版使用手动输入，有游戏音效。
 

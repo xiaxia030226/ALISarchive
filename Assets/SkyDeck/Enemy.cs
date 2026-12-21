@@ -10,7 +10,8 @@ namespace SkyDeck
         Guard,
         Marksman,
         Mine,
-        Sentinel
+        Sentinel,
+        Bulwark, Medic, Mortar, Phantom, Turret, Carrier, Elite
     }
 
     internal sealed class Enemy
@@ -32,6 +33,59 @@ namespace SkyDeck
             timer = delay;
             this.phase = phase;
             aim = t.forward;
+        }
+
+        public int shield, cycles;
+        public float revealed;
+        public bool cloaked;
+        Renderer[] surfaces;
+        Material[] finishes;
+        Material cloak;
+
+        public void PrepareCloak(Material material)
+        {
+            cloak = material;
+            surfaces = t.GetComponentsInChildren<Renderer>();
+            finishes = System.Array.ConvertAll(surfaces, surface => surface.sharedMaterial);
+        }
+        public Vector3 target;
+        public bool Specialist => kind >= EnemyKind.Bulwark;
+        public bool Large => Heavy || kind == EnemyKind.Elite || kind == EnemyKind.Carrier || kind == EnemyKind.Bulwark;
+        public bool Beam => kind == EnemyKind.Turret || kind == EnemyKind.Marksman || (kind == EnemyKind.Elite && cycles % 3 == 2);
+        public string Title => kind switch
+        {
+            EnemyKind.Bulwark => "盾卫",
+            EnemyKind.Medic => "维修",
+            EnemyKind.Mortar => "迫击炮",
+            EnemyKind.Phantom => "隐形侦察",
+            EnemyKind.Turret => "激光塔",
+            EnemyKind.Carrier => "运输机",
+            EnemyKind.Elite => shield > 0 ? "精英  盾 " + shield : "精英安保机",
+            _ => ""
+        };
+
+        public void Reveal()
+        {
+            if (kind != EnemyKind.Phantom) return;
+            revealed = 4;
+            Cloak(false);
+        }
+
+        public void Cloak(bool hidden)
+        {
+            if (cloaked == hidden) return;
+            cloaked = hidden;
+            for (int i = 0; i < surfaces.Length; i++)
+                surfaces[i].sharedMaterial = hidden ? cloak : finishes[i];
+        }
+
+        public int Mitigate(int damage, Vector3 origin)
+        {
+            if (kind == EnemyKind.Bulwark && Vector3.Dot(t.forward, BattleMath.Flat(origin - t.position).normalized) > .4f)
+                damage = Max(1, RoundToInt(damage * .3f));
+            int absorbed = Min(shield, damage);
+            shield -= absorbed;
+            return damage - absorbed;
         }
 
         public float timer, phase, hit, wind, rush, loss;

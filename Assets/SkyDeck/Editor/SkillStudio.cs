@@ -291,7 +291,7 @@ namespace SkyDeck
                 var op=card.step.op;
                 lines.Append("#").Append(visit.id).Append("   ").Append(Ops[(int)op]);
                 if(card.step.Branch)lines.Append(visit.passed?"   通过":"   未通过");
-                if(op==SkillOp.Arc||op==SkillOp.Blast||op==SkillOp.ClearBullets)lines.Append("   × ").Append(visit.result);
+                if(op==SkillOp.Split||op==SkillOp.Arc||op==SkillOp.Blast||op==SkillOp.ClearBullets)lines.Append("   × ").Append(visit.result);
                 if(op==SkillOp.Heal||op==SkillOp.Energy)lines.Append("   +").Append(visit.result);
                 lines.AppendLine();
             }

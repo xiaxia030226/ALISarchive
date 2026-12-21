@@ -32,7 +32,7 @@ namespace SkyDeck
         static void MakeArea(){
             var root=room.transform;
             bool interior=id==0||id==3||id==5;
-            bool dark=id==3||id==6;
+            bool dark=id==3||id==6||id==Sector.Trial;
             m=new DeckMesh();
             m.Box(0,-.47f,0,25,.77f,13,steel);
             if(room.Annex)m.Box(0,-.47f,8,5,.77f,4,steel);
@@ -56,7 +56,7 @@ namespace SkyDeck
             }
             Rail(0,-6,24);
             if(!room.Annex)Rail(0,6,24);
-            if(id==6||id==5||id==7){
+            if(id==6||id==5||id==7||id==Sector.Trial){
                 for(int j=0;j<4;j++){
                     m.Ring(0,.02f,0,4.41f,4.26f,accent,21,78,6+j*90);
                     m.Ring(0,.023f,0,4.16f,4.09f,white,21,78,6+j*90);
@@ -70,6 +70,18 @@ namespace SkyDeck
             if(id==6){
                 for(int k=-1;k<=1;k+=2){
                     for(int j=0;j<4;j++)m.Box(k*7,.019f,j*.48f-.72f,2,.02f,.21f,gold,24);
+                }
+            }
+            if(id==Sector.Trial){
+                for(int s=-1;s<=1;s+=2){
+                    for(int n=0;n<8;n++){
+                        m.Box(s*(5.6f+n*.6f),.024f,0,.28f,.02f,1.2f,n<4?white:accent,24);
+                        m.Box(s*(5.6f+n*.6f),.024f,4.9f*s,.18f,.02f,.48f,accent);
+                    }
+                    for(int k=-1;k<=1;k+=2){
+                        m.Ring(7*s,.026f,3.3f*k,1.25f,1.15f,accent,32);
+                        m.Ring(7*s,.027f,3.3f*k,1.02f,.98f,white,32);
+                    }
                 }
             }
             if(id==4){

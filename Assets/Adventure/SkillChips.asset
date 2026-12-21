@@ -38,3 +38,52 @@ MonoBehaviour:
     cost: 1
     skill: {fileID: 11400000, guid: 2a98a1280b8950245869bb7ddc03d8ea, type: 2}
   dashReduction: 35
+  split:
+    title: "\u5206\u88C2\u5F39\u82AF"
+    cost: 2
+    skill: {fileID: 11400000, guid: 09fd213d6b6ea4d4f9cf77c8415aaa05, type: 2}
+  arc:
+    title: "\u8FDE\u9501\u7535\u5F27"
+    cost: 2
+    skill: {fileID: 11400000, guid: d8775526cd681834184fb6b907cb0608, type: 2}
+  overload:
+    title: "\u8FC7\u8F7D\u6838\u5FC3"
+    cost: 2
+    skill: {fileID: 11400000, guid: d3b5441901393e54abcd2a2a1de98d5b, type: 2}
+  drone:
+    title: "\u6D6E\u6E38\u652F\u63F4"
+    cost: 3
+    skill: {fileID: 0}
+  echo:
+    title: "\u95EA\u907F\u6B8B\u54CD"
+    cost: 1
+    skill: {fileID: 0}
+  recycle:
+    title: "\u80FD\u91CF\u56DE\u6536"
+    cost: 1
+    skill: {fileID: 11400000, guid: 0c2b313949f46654b9001adbb56baf97, type: 2}
+  shield:
+    title: "\u7D27\u6025\u62A4\u76FE"
+    cost: 2
+    skill: {fileID: 0}
+  glass:
+    title: "\u73BB\u7483\u5927\u70AE"
+    cost: 2
+    skill: {fileID: 0}
+  reload:
+    title: "\u5B8C\u7F8E\u88C5\u586B"
+    cost: 1
+    skill: {fileID: 0}
+  heart:
+    title: "\u52C7\u8005\u4E4B\u5FC3"
+    cost: 2
+    skill: {fileID: 0}
+  droneDamage: 24
+  echoDamage: 36
+  droneInterval: 0.72
+  shieldDuration: 4
+  shieldPoints: 45
+  healthPenalty: 25
+  glassBonus: 0.3
+  heartBonus: 0.65
+  extraWindow: 0.18

@@ -10,8 +10,8 @@ namespace SkyDeck
 {
     internal static class SkillLabels
     {
-        internal static readonly string[] Events={"普通射击命中","蓄力炮命中","完美蓄力命中","直接击破","极限闪避","释放脉冲 E","主动施放 G"};
-        internal static readonly string[] Ops={"触发事件","冷却检查","概率判断","低生命判断","连锁电弧","范围爆炸","回复能量","回复生命","返还闪避冷却","清除弹幕","扩散光环"};
+        internal static readonly string[] Events={"普通射击命中","蓄力炮命中","完美蓄力命中","直接击破","极限闪避","释放脉冲 E","主动施放 G","满蓄力命中"};
+        internal static readonly string[] Ops={"触发事件","冷却检查","概率判断","低生命判断","连锁电弧","范围爆炸","回复能量","回复生命","返还闪避冷却","清除弹幕","扩散光环","分裂弹"};
         internal static readonly string[] Help={
             "命中和击破以目标为中心，闪避、E 和 G 以角色为中心。完美蓄力也属于蓄力命中。Q 不派发命中和击破事件。",
             "首次通过后进入冷却。冷却期间可连接另一条分支，留空则结束。",
@@ -21,7 +21,7 @@ namespace SkyDeck
             "对事件中心范围内的敌人造成伤害。墙壁会阻挡爆炸。",
             "恢复光之剑能量，上限 100。","立即回复生命，不超过当前上限。",
             "减少正在计时的翻滚冷却，不能预存。","销毁范围内可见的敌方弹丸。",
-            "在事件中心播放地面光环，不产生伤害。"
+            "在事件中心播放地面光环，不产生伤害。","向附近两个不同的可见目标发射小型弹丸，不会再次触发技能。"
         };
         internal static string Summary(SkillGraph graph,SkillStep s){
             switch(s.op){
@@ -30,7 +30,7 @@ namespace SkyDeck
                 case SkillOp.Chance:return s.amount+"% 概率";
                 case SkillOp.LowHealth:return "HP ≤ "+s.amount+"%";
                 case SkillOp.Arc:return s.jumps+" 跳   ·   "+s.amount+" 伤害   ·   "+s.radius.ToString("0.#")+" m";
-                case SkillOp.Blast:return s.amount+" 伤害   ·   "+s.radius.ToString("0.#")+" m";
+                case SkillOp.Split:case SkillOp.Blast:return s.amount+" 伤害   ·   "+s.radius.ToString("0.#")+" m";
                 case SkillOp.Heal:case SkillOp.Energy:return "+ "+s.amount;
                 case SkillOp.DashRefund:return "− "+s.seconds.ToString("0.##")+" 秒";
                 default:return "半径   "+s.radius.ToString("0.#")+" m";

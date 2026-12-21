@@ -19,6 +19,11 @@ namespace SkyDeck
         }
 
         public int hp;
+        public int Shield { get; private set; }
+        public float ShieldTime { get; private set; }
+        bool shieldUsed;
+        public bool Equipped(int id) => loadout != null && loadout.Equipped(id);
+        public event System.Action Resetting;
         public float shot, charge, dash, dodge, pulse, immune, hurt, kick, shake, hitMark;
         public Vector3 look;
         public ChipLoadout loadout { get; private set; }
@@ -37,6 +42,8 @@ namespace SkyDeck
         public void RefreshSkills() => skills.Configure(scene.skillGraphs, loadout);
         public void TickCooldowns(float dt)
         {
+            ShieldTime = Max(0, ShieldTime - dt);
+            if (ShieldTime <= 0 || !Equipped(ChipCatalog.Shield)) Shield = 0;
             shot -= dt;
             immune -= dt;
             hitMark -= dt;
@@ -66,7 +73,7 @@ namespace SkyDeck
         public Vector3 lockedTarget, evadeOrigin;
         public string rewardName, rewardEffect, rewardKey;
         public bool Casting => windup >= 0;
-        public bool Perfect => charge >= 1 && fullAge <= scene.balance.perfectWindow;
+        public bool Perfect => charge >= 1 && fullAge <= scene.balance.perfectWindow + (loadout?.ExtraWindow ?? 0);
 
         public struct DamageLabel
         {
@@ -80,6 +87,10 @@ namespace SkyDeck
         public readonly List<DamageLabel> labels = new List<DamageLabel>(24);
         public void ResetCombat(bool resetPower)
         {
+            Resetting?.Invoke();
+            Shield = 0;
+            ShieldTime = 0;
+            shieldUsed = false;
             skills.Reset();
             if (resetPower)
                 power = 0;
@@ -182,8 +193,24 @@ namespace SkyDeck
         {
             if (immune > 0)
                 return;
+            if (Shield > 0)
+            {
+                int absorbed = Min(Shield, damage);
+                Shield -= absorbed;
+                damage -= absorbed;
+                scene.fx.Ring(arena.Pos, 1.4f, Aqua);
+                if (damage == 0) { immune = .35f; return; }
+            }
             playerLoss += Min(hp, damage);
             hp = Max(0, hp - damage);
+            if (!shieldUsed && hp > 0 && hp * 100 <= MaxHealth * 35 && Equipped(ChipCatalog.Shield))
+            {
+                shieldUsed = true;
+                Shield = loadout.Catalog.shieldPoints;
+                ShieldTime = loadout.Catalog.shieldDuration;
+                scene.fx.Ring(arena.Pos, 2.3f, Aqua);
+                scene.fx.Sound(4);
+            }
             immune = .68f;
             hurt = .34f;
             shake = .09f;
@@ -197,7 +224,7 @@ namespace SkyDeck
                 Gain(scene.balance.killEnergy);
             combo++;
             comboTime = 3.2f;
-            if (e.kind == EnemyKind.Sentinel)
+            if (e.kind == EnemyKind.Sentinel || e.kind == EnemyKind.Elite)
                 slow = Max(slow, .42f);
         }
 

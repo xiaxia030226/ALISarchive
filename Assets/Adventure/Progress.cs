@@ -13,12 +13,14 @@ namespace SkyDeck
         public int Count(int mask)
         {
             int n = 0;
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < ChipCatalog.Count; i++)
                 if (Has(i, mask))
                     n++;
             return n;
         }
 
+        public bool TrialWon => Clear(Sector.Trial);
+        public int Expansions => Math.Min(2, Count(secrets)) + (TrialWon ? 1 : 0);
         public bool HasPower => Has(7, gates);
         public bool GridOpen => Has(1, gates);
         public bool BridgeOn => Has(5, gates) && Has(6, gates);
@@ -29,6 +31,7 @@ namespace SkyDeck
                 return "先领取冲刺核心";
             if (type != Device.Exit)
                 return null;
+            if (area == Sector.Trial && destination == 5) return null;
             if (area == 6 && !won)
                 return "安保封锁中";
             if (area == 2 && destination == 4 && !HasPower)

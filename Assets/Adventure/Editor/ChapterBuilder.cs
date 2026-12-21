@@ -19,12 +19,12 @@ namespace SkyDeck
         static DeckMesh m;
         static GameObject Bake(string name,Transform parent=null,bool lit=false,bool cast=true)
             =>m.Bake(name,lit?light:day,parent,cast,Generated);
-        static string[] Paths=>new[]{Entry}.Concat(Enumerable.Range(0,8).Select(Sector.Path)).ToArray();
+        static string[] Paths=>new[]{Entry}.Concat(Enumerable.Range(0,Sector.Scenes.Length).Select(Sector.Path)).ToArray();
 
         [MenuItem("Sky Deck/Rebuild chapter one")]
         static void Rebuild(){
             if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()&&EditorUtility.DisplayDialog("Chapter 1",
-                "Back up Adventure, its eight areas and generated meshes to LocalBackups, then replace them?","Rebuild","Cancel"))Create();
+                "Back up Adventure, its areas and generated meshes to LocalBackups, then replace them?","Rebuild","Cancel"))Create();
         }
         public static void Create(){
             var settings = SceneRebuild.Prepare(Entry, Paths, Generated);
@@ -45,10 +45,10 @@ namespace SkyDeck
             mode.sentinel=ChapterArt.Robot("Sentinel");
             battle.view.transform.rotation=Quaternion.Euler(38,14,0);
             EditorSceneManager.SaveScene(world,Entry,true);
-            for(id=0;id<8;id++){
+            for(id=0;id<Sector.Scenes.Length;id++){
                 world=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
                 room=new GameObject(Sector.Scenes[id]).AddComponent<Sector>();room.index=id;
-                accent=new[]{0x24bfae,0xeb78a5,blue,0xe79031,0x0fbddc,0x2bc89c,0xf14e67,0x3d9ef4}[id];
+                accent=new[]{0x24bfae,0xeb78a5,blue,0xe79031,0x0fbddc,0x2bc89c,0xf14e67,0x3d9ef4,0xff623c}[id];
                 if(id==2){
                     var training=EditorSceneManager.OpenScene(Training,OpenSceneMode.Additive);
                     var court=training.GetRootGameObjects().Single(t=>t.name.StartsWith("Skyline"));
@@ -81,15 +81,16 @@ namespace SkyDeck
                 case 3:Link(2,-edge);Put(Device.Archive,0,9,0);Put(Device.Cache,1,0,8.5f);break;
                 case 4:Link(2,-edge);Link(5,edge);Put(Device.Switch,5,-5,4.8f);Put(Device.Switch,6,6,-4.75f);
                     Put(Device.Cache,2,0,8.5f);Put(Device.Beam,0,-3.1f,0);Put(Device.Beam,1,3.1f,0);break;
-                case 5:Link(4,-edge);Link(6,edge);Put(Device.Clinic,0,-2,1);Put(Device.Cache,3,6.7f,-3.3f);break;
+                case 5:Link(8,0,-4.45f);Link(4,-edge);Link(6,edge);Put(Device.Clinic,0,-2,1);Put(Device.Cache,3,6.7f,-3.3f);break;
                 case 6:Link(5,-edge);Put(Device.Lift,0,0,-4.72f);Put(Device.Core,0,0,0);break;
+                case Sector.Trial:Link(5,-edge);break;
                 case 7:Link(1,-edge);Put(Device.Console,0,5.4f,0);break;
             }
             if(room.Annex)Put(Device.Barrier,id,0,room.limits.y);
         }
         static void Put(Device type,int key,float x,float z){
             m=new DeckMesh();
-            int c=type==Device.Clinic?0x2adeb2:type==Device.Lift?0xae7bff:type==Device.Exit?blue:gold;
+            int c=key==Sector.Trial?0xff623c:type==Device.Clinic?0x2adeb2:type==Device.Lift?0xae7bff:type==Device.Exit?blue:gold;
             if(type==Device.Barrier){
                 c=id==1?0x06c8ed:id==3?gold:0xbb6eff;
                 for(int k=0;k<4;k++)m.Box(0,.22f+k*.37f,0,4.98f,.089f,.14f,c);
@@ -130,7 +131,8 @@ namespace SkyDeck
                     m.Box(0,.79f,-.32f,1,.11f,.42f,steel);
                 }
             }
-            var obj=Bake(type+" "+key,room.transform,type==Device.Beam);
+            string prefix = id == Sector.Trial || key == Sector.Trial ? "Trial " : "";
+            var obj=Bake(prefix+type+" "+key,room.transform,type==Device.Beam);
             obj.transform.position=new Vector3(x,0,z);
             room.stations.Add(new Station{type=type,id=key,model=obj.transform});
         }

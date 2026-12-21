@@ -75,6 +75,11 @@ namespace SkyDeck
                 ui.Fill(40 + i * 89, y0 + 58, 85 * Clamp01(combat.power * .03f - i), 9, combat.power == 100 ? Amber : Aqua);
             }
 
+            if (combat.Shield > 0)
+            {
+                ui.Panel(26, y0 - 38, 291, 33, Aqua);
+                ui.Text($"紧急护盾    {combat.Shield}     /     {combat.ShieldTime:0.0} s", 26, y0 - 38, 291, 33, 16, Aqua);
+            }
             Skill(ui.uiWidth - 426, y0, 0, "空格", arena.Chapter && arena.Chapter.data.dash ? "电磁冲刺" : "翻滚", combat.dash, combat.DashLimit);
             Skill(ui.uiWidth - 291, y0, 1, "E", combat.CanPulse ? "脉冲" : "未解锁", combat.pulse, scene.pulseCooldown);
             Skill(ui.uiWidth - 156, y0, 2, "Q", "光之剑", 100 - combat.power, 100);

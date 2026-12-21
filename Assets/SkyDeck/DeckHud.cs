@@ -51,7 +51,9 @@ namespace SkyDeck
                     continue;
                 }
 
-                Vector2 p = ui.Pixel(e.t.position + Vector3.up * (e.Heavy ? .98f : .81f));
+                if (e.cloaked) continue;
+                float height = e.kind == EnemyKind.Mortar ? 1.85f : e.Specialist ? 1.48f : e.Large ? 1.15f : .81f;
+                Vector2 p = ui.Pixel(e.t.position + Vector3.up * height);
                 if (p.x < 32 || p.x > ui.uiWidth - 32 || p.y < 35 || p.y > ui.uiHeight - 35)
                 {
                     var edge = p - new Vector2(mid, ui.uiHeight * .5f);
@@ -61,12 +63,17 @@ namespace SkyDeck
                     continue;
                 }
 
-                float w = e.Heavy ? 76 : 57;
+                float w = e.Large ? 86 : 57;
+                if (e.Specialist)
+                {
+                    ui.Fill(p.x - 54, p.y - 23, 108, 20, Navy);
+                    ui.Text(e.Title, p.x - 54, p.y - 23, 108, 20, 13, e.kind == EnemyKind.Elite ? Amber : Snow);
+                }
                 ui.Fill(p.x - w * .5f - 2, p.y - 2, w + 4, 9, Navy);
                 ui.HealthBar(p.x - w * .5f, p.y, w, 5, e.hp, e.loss, e.max, e.Flash > 0 ? Snow : e.Heavy ? Amber : Red);
-                if (e.kind == EnemyKind.Marksman && e.timer < .82f)
+                if (e.Beam && e.timer < .82f)
                     journal.Sight(e);
-                if (e.kind != EnemyKind.Mine && e.timer < Enemy.LockTime)
+                if (!e.Specialist && e.kind != EnemyKind.Mine && e.timer < Enemy.LockTime)
                 {
                     ui.Fill(p.x - 11, p.y - 32, 22, 25, Red);
                     ui.Text("!", p.x - 11, p.y - 34, 22, 26, 21, Snow);

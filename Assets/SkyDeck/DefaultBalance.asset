@@ -64,3 +64,13 @@ MonoBehaviour:
   rushSpeed: 13
   rushDuration: 0.55
   rushRecovery: 1
+  bulwark: 170
+  medic: 88
+  mortar: 110
+  phantom: 80
+  turret: 130
+  carrier: 210
+  elite: 520
+  eliteShield: 140
+  mortarDamage: 20
+  healAmount: 24

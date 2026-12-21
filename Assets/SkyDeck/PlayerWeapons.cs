@@ -36,12 +36,13 @@ namespace SkyDeck
                 var e = arena.enemies[i];
                 Vector3 off = Flat(e.t.position - start);
                 float along = Vector3.Dot(off, dir);
-                float radius = e.kind == EnemyKind.Sentinel ? 1.68f : (e.Heavy ? .85f : .67f) + energy * .36f;
+                float radius = e.kind == EnemyKind.Sentinel ? 1.68f : (e.Large ? .85f : .67f) + energy * .36f;
                 if (along < -1.23f || along > distance || (off - along * dir).sqrMagnitude > radius * radius)
                     continue;
                 if (strong)
                 {
                     skills.Signal(SkillEvent.ChargedHit, e.t.position, e);
+                    if (energy >= 1) skills.Signal(SkillEvent.FullHit, e.t.position, e);
                     if (perfect)
                         skills.Signal(SkillEvent.PerfectHit, e.t.position, e);
                     damage.Hit(e, scene.balance.ShotDamage(energy, perfect, 0), Max(0, along), energy, perfect);
@@ -86,7 +87,7 @@ namespace SkyDeck
             for (int i = arena.enemies.Count - 1; i >= 0; i--)
             {
                 var e = arena.enemies[i];
-                float width = combat.SwordRadius + (e.kind == EnemyKind.Sentinel ? 1.38f : e.Heavy ? .66f : .46f);
+                float width = combat.SwordRadius + (e.kind == EnemyKind.Sentinel ? 1.38f : e.Large ? .66f : .46f);
                 if (!InLane(e.t.position, start, dir, distance, width, 1.23f))
                     continue;
                 float along = Max(0, Vector3.Dot(e.t.position - start, dir));
@@ -125,7 +126,10 @@ namespace SkyDeck
             arena.ClearRounds();
             for (int i = arena.enemies.Count - 1; i >= 0; i--)
                 if (Flat(arena.enemies[i].t.position - arena.Pos).magnitude <= combat.PulseRadius)
+                {
+                    arena.enemies[i].Reveal();
                     damage.Hit(arena.enemies[i], scene.balance.pulseDamage);
+                }
         }
     }
 }

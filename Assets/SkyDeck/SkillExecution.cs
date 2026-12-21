@@ -27,6 +27,9 @@ namespace SkyDeck
             int result = 0;
             switch (s.op)
             {
+                case SkillOp.Split:
+                    result = Split(s, center, signal.original);
+                    break;
                 case SkillOp.Arc:
                     result = Arc(s, center, signal.original);
                     break;
@@ -36,9 +39,9 @@ namespace SkyDeck
                     for (int n = arena.enemies.Count - 1; n >= 0; n--)
                     {
                         var e = arena.enemies[n];
-                        if (!WithinReach(center, e.t.position, s.radius))
+                        if (!arena.Visible(center, e.t.position, s.radius))
                             continue;
-                        damage.Hit(e, s.amount);
+                        damage.Hit(e, s.amount, secondary: true, origin: center);
                         result++;
                     }
 
@@ -60,7 +63,7 @@ namespace SkyDeck
                     for (int n = arena.rounds.Count - 1; n >= 0; n--)
                     {
                         var t = arena.rounds[n].t;
-                        if (!WithinReach(center, t.position, s.radius))
+                        if (!arena.Visible(center, t.position, s.radius))
                             continue;
                         scene.fx.Dot(t.position, .22f, PulseFX.Cyan);
                         Object.Destroy(t.gameObject);
@@ -77,21 +80,27 @@ namespace SkyDeck
             return result;
         }
 
-        bool WithinReach(Vector3 from, Vector3 to, float radius)
+        int Split(SkillStep step, Vector3 from, Enemy original)
         {
-            var line = Flat(to - from);
-            if (line.sqrMagnitude > radius * radius)
-                return false;
-            if (!arena.Chapter)
-                return true;
-            float length = line.magnitude;
-            if (length < .001f)
-                return true;
-            var dir = line / length;
-            for (float t = .1f; t < length; t += .1f)
-                if (arena.room.Solid(from + t * dir, 0))
-                    return false;
-            return true;
+            Enemy first = null, second = null;
+            float d1 = float.PositiveInfinity, d2 = float.PositiveInfinity;
+            foreach (var target in arena.enemies)
+            {
+                if (target == original || target.cloaked || !arena.Visible(from, target.t.position, step.radius)) continue;
+                float d = Flat(target.t.position - from).sqrMagnitude;
+                if (d < d1) { second = first; d2 = d1; first = target; d1 = d; }
+                else if (d < d2) { second = target; d2 = d; }
+            }
+            if (first == null) return 0;
+            void Fire(Enemy target)
+            {
+                scene.fx.Shard(from, target.t.position, step.color);
+                damage.Hit(target, step.amount, secondary: true, origin: from);
+            }
+            Fire(first);
+            if (second == null) return 1;
+            Fire(second);
+            return 2;
         }
 
         int Arc(SkillStep step, Vector3 from, Enemy original)
@@ -103,11 +112,11 @@ namespace SkyDeck
                 float best = float.PositiveInfinity;
                 foreach (var e in arena.enemies)
                 {
-                    if (e == original || arcTargets.Contains(e))
+                    if (e.cloaked || e == original || arcTargets.Contains(e))
                         continue;
                     var end = e.t.position;
                     float d = Flat(end - from).sqrMagnitude;
-                    if (d >= best || !WithinReach(from, end, step.radius))
+                    if (d >= best || !arena.Visible(from, end, step.radius))
                         continue;
                     best = d;
                     nearest = e;
@@ -129,7 +138,7 @@ namespace SkyDeck
                     previous = p;
                 }
 
-                damage.Hit(nearest, step.amount);
+                damage.Hit(nearest, step.amount, secondary: true, origin: from);
                 from = to;
             }
 

@@ -54,6 +54,11 @@ namespace SkyDeck
             evadeWindow = Mathf.Min(evadeWindow, dashImmunity);
         }
 
+        [Header("特殊敌人")]
+        [Min(1)] public int bulwark = 170, medic = 88, mortar = 110, phantom = 80;
+        [Min(1)] public int turret = 130, carrier = 210, elite = 520, eliteShield = 140;
+        [Min(1)] public int mortarDamage = 20, healAmount = 24;
+
         public int EnemyHealth(int kind)
         {
             switch ((EnemyKind)kind)
@@ -63,6 +68,13 @@ namespace SkyDeck
                 case EnemyKind.Marksman: return marksman;
                 case EnemyKind.Mine: return mine;
                 case EnemyKind.Sentinel: return sentinel;
+                case EnemyKind.Bulwark: return bulwark;
+                case EnemyKind.Medic: return medic;
+                case EnemyKind.Mortar: return mortar;
+                case EnemyKind.Phantom: return phantom;
+                case EnemyKind.Turret: return turret;
+                case EnemyKind.Carrier: return carrier;
+                case EnemyKind.Elite: return elite;
                 default: throw new System.ArgumentOutOfRangeException(nameof(kind));
             }
         }

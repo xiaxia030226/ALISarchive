@@ -15,10 +15,12 @@ namespace SkyDeck
             this.arena = arena;
             this.combat = combat;
             projectiles = new EnemyAttacks(scene, arena, combat);
+            patrol = new PatrolAI(scene, arena, combat, projectiles, SpawnEnemy);
             boss = new SentinelBoss(scene, arena, combat, projectiles, SpawnEnemy);
         }
 
         readonly EnemyAttacks projectiles;
+        readonly PatrolAI patrol;
         public readonly SentinelBoss boss;
         public void Tick(float dt)
         {
@@ -34,6 +36,11 @@ namespace SkyDeck
                     Enemy e = arena.enemies[i];
                     if (e.kind == EnemyKind.Sentinel)
                         boss.Tick(e, dt);
+                    else if (e.Specialist)
+                    {
+                        Hover(e, dt);
+                        patrol.Tick(e, dt);
+                    }
                     else if (e.kind == EnemyKind.Marksman || e.kind == EnemyKind.Mine)
                         Special(e, dt);
                     else
@@ -55,13 +62,16 @@ namespace SkyDeck
             {
                 EnemyKind.Sentinel => arena.Chapter.sentinel,
                 EnemyKind.Mine => arena.Chapter.mine,
-                EnemyKind.Marksman => arena.Chapter.sniper,
-                EnemyKind.Guard => scene.guard,
-                EnemyKind.Scout => scene.scout,
+                EnemyKind.Marksman or EnemyKind.Turret => arena.Chapter.sniper,
+                EnemyKind.Guard or EnemyKind.Bulwark or EnemyKind.Mortar or EnemyKind.Elite => scene.guard,
+                EnemyKind.Scout or EnemyKind.Medic or EnemyKind.Phantom or EnemyKind.Carrier => scene.scout,
                 _ => throw new System.ArgumentOutOfRangeException(nameof(kind))
             };
             int life = scene.balance.EnemyHealth((int)kind);
-            arena.enemies.Add(new Enemy(template, kind, point, arena.Pos, life, 1.65f + .41f * (order % 3), order));
+            var enemy = new Enemy(template, kind, point, arena.Pos, life, 1.65f + .41f * (order % 3), order);
+            if (enemy.Specialist) RobotTrim.Equip(enemy, scene.fx);
+            if (kind == EnemyKind.Elite) enemy.shield = scene.balance.eliteShield;
+            arena.enemies.Add(enemy);
             scene.fx.Ring(Flat(point) + Vector3.up * .05f, 1.35f, PulseFX.Coral, .56f);
         }
 
@@ -69,6 +79,8 @@ namespace SkyDeck
         {
             var p = e.t.position;
             p.y = e.kind == EnemyKind.Mine ? .49f + .042f * Sin(arena.clock * 18 + e.phase) : .88f + .105f * Sin(arena.clock * 3 + e.phase);
+            if (e.kind == EnemyKind.Turret || e.kind == EnemyKind.Mortar) p.y = .88f;
+            if (e.kind == EnemyKind.Carrier) p.y += .4f;
             e.t.position = p;
             if (e.rig)
                 e.rig.Animate(arena.clock, e.phase, e.timer, e.Flash, e.wind, dt: dt);

@@ -7,7 +7,7 @@ Shader "SkyDeck/EvadeEcho" {
    #pragma vertex vert
    #pragma fragment frag
    #include "UnityCG.cginc"
-   float _Fade;
+   float _Fade, _Cloak;
    struct v2f { float4 pos:SV_POSITION; float rim:TEXCOORD0; };
    v2f vert(appdata_base v){
      v2f o;
@@ -16,7 +16,8 @@ Shader "SkyDeck/EvadeEcho" {
      return o;
    }
    float4 frag(v2f i):SV_Target {
-     return float4(.06,.46+.52*i.rim,1,_Fade*(.3+.55*i.rim));
+     float3 color=lerp(float3(.06,.46+.52*i.rim,1),float3(.55+.35*i.rim,.22,1),_Cloak);
+     return float4(color,_Fade*(.3+.55*i.rim));
    }
    ENDCG
   }

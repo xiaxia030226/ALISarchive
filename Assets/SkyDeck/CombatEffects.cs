@@ -7,7 +7,17 @@ namespace SkyDeck
     {
         SkinnedMeshRenderer[] skins;
         Mesh[] snapshots;
-        Material ghost,shock;
+        Material ghost,shock,cloak;
+        internal Material CloakMaterial {
+            get {
+                if(!cloak){
+                    cloak=new Material(Resources.Load<Shader>("EvadeEcho"));
+                    cloak.SetFloat("_Fade",.38f);
+                    cloak.SetFloat("_Cloak",1);
+                }
+                return cloak;
+            }
+        }
         Mesh quad;
         float echoLife,shockLife;
         Matrix4x4[] poses;
@@ -87,6 +97,7 @@ namespace SkyDeck
         void DisposeEffects(){
             if(snapshots!=null)foreach(var mesh in snapshots)Destroy(mesh);
             if(ghost)Destroy(ghost);
+            if(cloak)Destroy(cloak);
             if(shock)Destroy(shock);
             if(quad)Destroy(quad);
         }

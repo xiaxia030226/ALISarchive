@@ -25,14 +25,20 @@ namespace SkyDeck
             batch = 0;
             encounter = 0;
             encounters.boss.Reset();
-            if (!State.Clear(Area))
+            if (Area == Sector.Trial || !State.Clear(Area))
                 SpawnGroup();
         }
 
         public bool JustCleared(float dt)
         {
-            if (arena.enemies.Count != 0 || State.Clear(Area))
+            if (arena.enemies.Count != 0 || (Area != Sector.Trial && State.Clear(Area)))
                 return false;
+            if (Area == Sector.Trial && batch == Groups - 1)
+            {
+                arena.ClearRounds();
+                State.cleared |= 1 << Area;
+                return true;
+            }
             if (encounter <= 0)
             {
                 encounter = 1.25f;
@@ -58,12 +64,13 @@ namespace SkyDeck
         {
             System.Array.Empty<EnemyKind>(),
             new[] { Scout, Scout, Scout, Guard, Scout, Scout },
-            new[] { Scout, Guard, Scout, Mine, Guard, Mine, Marksman, Scout, Guard },
-            new[] { Mine, Scout, Mine, Guard, Marksman, Mine },
-            new[] { Marksman, Scout, Mine, Marksman, Guard, Marksman, Mine, Guard, Guard },
+            new[] { Scout, Guard, Scout, Mine, Guard, Mine, Marksman, Medic, Guard },
+            new[] { Mine, Scout, Mine, Bulwark, Mortar, Mine },
+            new[] { Marksman, Scout, Mine, Turret, Guard, Marksman, Mine, Phantom, Guard },
             System.Array.Empty<EnemyKind>(),
             new[] { Sentinel },
-            System.Array.Empty<EnemyKind>()
+            System.Array.Empty<EnemyKind>(),
+            new[] { Bulwark, Medic, Mortar, Phantom, Turret, Carrier, Scout, Elite, Guard }
         };
 
         public int Groups => (Patrols[Area].Length + 2) / 3;

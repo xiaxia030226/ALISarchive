@@ -16,12 +16,13 @@ namespace SkyDeck
 
     public sealed class Sector : MonoBehaviour
     {
+        public const int Trial = 8;
         public int index;
         public Vector2 limits=new Vector2(12,6);
         public List<Rect> walls=new List<Rect>();
         public List<Station> stations=new List<Station>();
-        public static readonly string[] Titles={"游戏开发部","教学楼屋顶","晴空训练场","物资仓库","空中连廊","维修站","安保中枢","中央广场"};
-        public static readonly string[] Scenes={"Club","Rooftop","Court","Depot","Skywalk","Workshop","Sentinel","Plaza"};
+        public static readonly string[] Titles={"游戏开发部","教学楼屋顶","晴空训练场","物资仓库","空中连廊","维修站","安保中枢","中央广场","限时挑战"};
+        public static readonly string[] Scenes={"Club","Rooftop","Court","Depot","Skywalk","Workshop","Sentinel","Plaza","Trial"};
         public const string Directory="Assets/Adventure/Areas/";
         public static string Path(int id)=>Directory+Scenes[id]+".unity";
         public bool Annex=>index==1||index==3||index==4;

@@ -8,7 +8,17 @@ namespace SkyDeck
         readonly Progress state;
         public ChipCatalog Catalog { get; }
         public int Used { get; private set; }
-        public int MaxHealth => 100 + (Equipped(ChipCatalog.Armor) ? Catalog.healthBonus : 0);
+        public int Capacity => Catalog.capacity + state.Expansions;
+        public int MaxHealth => 100 + (Equipped(ChipCatalog.Armor) ? Catalog.healthBonus : 0)
+            - (Equipped(ChipCatalog.Glass) ? Catalog.healthPenalty : 0);
+        public float ExtraWindow => Equipped(ChipCatalog.Reload) ? Catalog.extraWindow : 0;
+        public int ScaleDamage(int damage, int hp)
+        {
+            float bonus = Equipped(ChipCatalog.Glass) ? Catalog.glassBonus : 0;
+            if (Equipped(ChipCatalog.Heart))
+                bonus += Catalog.heartBonus * (1 - Mathf.Clamp01((float)hp / MaxHealth));
+            return Mathf.RoundToInt(damage * (1 + bonus));
+        }
         public int DamageBonus => Equipped(ChipCatalog.Rounds) ? Catalog.damageBonus : 0;
         public float ChargeTime(float seconds) => Equipped(ChipCatalog.Charge) ? seconds * (100 - Catalog.chargeReduction) / 100 : seconds;
         public float DashTime(float seconds) => Equipped(ChipCatalog.Dash) ? seconds * (100 - Catalog.dashReduction) / 100 : seconds;
@@ -26,7 +36,22 @@ namespace SkyDeck
 
         public bool Equipped(int id) => state.Using(id);
         public bool CanEquip(int id) => state.Has(id, state.found) && !Equipped(id)
-            && Used + Catalog[id].cost <= Catalog.capacity;
+            && Used + Catalog[id].cost <= Capacity;
+
+        public bool TryPreset(int[] ids)
+        {
+            int mask = 0, cost = 0;
+            foreach (int id in ids)
+            {
+                if (!state.Has(id, state.found) || state.Has(id, mask)) return false;
+                cost += Catalog[id].cost;
+                mask |= 1 << id;
+            }
+            if (cost > Capacity) return false;
+            Used = cost;
+            state.equipped = mask;
+            return true;
+        }
 
         public bool Toggle(int id)
         {

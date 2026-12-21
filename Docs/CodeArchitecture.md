@@ -21,6 +21,9 @@
 | 命中范围、穿透与墙体遮挡 | [PlayerWeapons](../Assets/SkyDeck/PlayerWeapons.cs)、[BattleMath](../Assets/SkyDeck/BattleMath.cs)、[ChapterDevices](../Assets/Adventure/ChapterDevices.cs) |
 | 普通敌人移动、特殊敌人、首领招式 | [Enemy](../Assets/SkyDeck/Enemy.cs)、[Encounters](../Assets/Adventure/Encounters.cs)、[SentinelBoss](../Assets/Adventure/SentinelBoss.cs) |
 | 冒险刷怪组合 | [ChapterWaves.Patrols](../Assets/Adventure/ChapterWaves.cs)，按区域编号排列，每三只为一组 |
+| 七种新敌人的行为和外观 | [PatrolAI](../Assets/Adventure/PatrolAI.cs) 负责移动、攻击和增援，[RobotTrim](../Assets/SkyDeck/RobotTrim.cs) 为原机体添加装备 |
+| 容量、奖励与搭配 | [ChipProgression](../Assets/Adventure/ChipProgression.cs) 计算解锁和预设，[ChipLoadout](../Assets/Adventure/ChipLoadout.cs) 校验消耗并计算属性，[ChipSupport](../Assets/SkyDeck/ChipSupport.cs) 驱动无人机和残响 |
+| 限时挑战 | [TrialRun](../Assets/Adventure/TrialRun.cs) 根据活动时间倒计时，[ChapterFlow](../Assets/Adventure/ChapterFlow.cs) 处理进出、重试、首胜和存档 |
 | 出口限制、机关与换区 | [Progress.LockReason](../Assets/Adventure/Progress.cs)、[ChapterDevices](../Assets/Adventure/ChapterDevices.cs)、[ChapterFlow.Travel](../Assets/Adventure/ChapterFlow.cs)、[SectorLoader](../Assets/Adventure/SectorLoader.cs) |
 | 芯片装备、技能图、重建备份 | [技能编辑与调参说明](SkillStudio.md) |
 
@@ -30,6 +33,10 @@
 
 [Progress](../Assets/Adventure/Progress.cs) 的字段沿用原 JSON 名称和位编号。[ChapterSave](../Assets/Adventure/ChapterSave.cs) 先读主文件，再尝试备份。写入时先生成临时文件，再替换主文件。存档恢复的是终端位置与章节进度，当前房间中的敌人、弹幕和技能冷却不会写入存档。
 
+v0.3 继续用 `found` 和 `equipped` 的第 0 至 4 位表示原有芯片，新增芯片使用第 5 至 14 位。挑战房追加为区域 8，`cleared` 第 8 位只表示历史首胜。每次进入重新生成三波敌人，当前挑战状态不落盘。扩容点数从隐藏区宝箱数量和历史首胜推导，重复加载不会多发。新的普通击破、满蓄命中等效果经技能图执行，无人机和残响等二次伤害明确跳过击破事件。
+
 ## 回归检查
+
+[Version03Tests](../Assets/SkyDeck/Editor/Version03Tests.cs) 覆盖旧档补发、预设切换、属性叠加、挑战倒计时、技能图绑定、双向出口和机型生命配置。
 
 在 Unity Test Runner 的 EditMode 下运行 `SkyDeck.Tests`。[BattleTests](../Assets/SkyDeck/Editor/BattleTests.cs) 覆盖伤害、芯片和技能图，[BattleFlowTests](../Assets/SkyDeck/Editor/BattleFlowTests.cs) 覆盖关卡门锁、存档回退、首领阶段、换区与复活重置、直线命中范围。

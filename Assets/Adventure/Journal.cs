@@ -21,8 +21,11 @@ namespace SkyDeck
 
         string Objective()
         {
+            if (chapterFlow.Area == Sector.Trial)
+                return chapterFlow.trial.Completed ? "挑战成功  ·  西侧返回维修站" :
+                    $"限时挑战    {Min(3, chapterFlow.waves.batch + 1)} / 3     {CeilToInt(chapterFlow.trial.Remaining)} 秒";
             if (chapterFlow.State.complete)
-                return chapterFlow.State.Count(chapterFlow.State.found) == 5 ? "全芯片收集完成" : "自由探索   ·   找齐五枚芯片";
+                return chapterFlow.State.Count(chapterFlow.State.found) == ChipCatalog.Count ? "全芯片收集完成" : "自由探索   ·   找齐十五枚芯片";
             if (chapterFlow.Area == 7)
                 return "前往喷泉旁的通讯台";
             if (chapterFlow.State.dash)
@@ -135,7 +138,7 @@ namespace SkyDeck
             ui.Text(Sector.Titles[chapterFlow.Area], 102, 21, 175, 57, 21, Snow);
             ui.Panel(ui.uiWidth - 353, 22, 330, 57, Amber);
             ui.Text(Objective(), ui.uiWidth - 349, 21, 323, 57, 17, Snow);
-            if (chapterFlow.notice > 0 || arena.Chapter.SaveError)
+            if (chapterFlow.notice > 0 && !arena.paused && !arena.finished || arena.Chapter.SaveError)
             {
                 ui.Panel(mid - 320, bottom - 64, 640, 42, Amber);
                 ui.Text(arena.Chapter.SaveError ? "无法写入进度，请检查存档目录" : chapterFlow.message, mid - 317, bottom - 64, 634, 42, 17, Snow);
@@ -148,13 +151,20 @@ namespace SkyDeck
                     Atlas(mid);
                 else if (chapterFlow.page == ChapterPage.Chips)
                     Inventory(mid);
+                else if (arena.finished && chapterFlow.Area == Sector.Trial)
+                {
+                    float y = ui.uiHeight * .5f - 100;
+                    ui.Panel(mid - 300, y, 600, 200, Amber);
+                    ui.Text(chapterFlow.trial.Expired ? "挑战超时" : "挑战中断", mid - 300, y + 26, 600, 55, 30, Snow);
+                    ui.Text("R  重新挑战         F  返回维修站", mid - 300, y + 98, 600, 53, 21, Aqua);
+                }
                 else
                 {
                     float y = ui.uiHeight * .5f - 142;
                     ui.Panel(mid - 315, y, 630, 284, combat.hp <= 0 ? Red : Aqua);
                     ui.Text(chapterFlow.ending ? "第一章   /   晴空之下的勇者" : arena.paused ? "冒险暂停" : "信号中断", mid - 300, y + 24, 600, 59, 30, Snow);
                     ui.Text(chapterFlow.ending ? "信号恢复了！下一站，中央数据塔。" : "最近终端    " + Sector.Titles[chapterFlow.State.checkpoint], mid - 300, y + 89, 600, 40, 20, Aqua);
-                    ui.Text("芯片   " + chapterFlow.State.Count(chapterFlow.State.found) + " / 5       隐藏区域   " + chapterFlow.State.Count(chapterFlow.State.secrets) + " / 3", mid - 300, y + 135, 600, 39, 19, Snow);
+                    ui.Text("芯片   " + chapterFlow.State.Count(chapterFlow.State.found) + " / 15       隐藏区域   " + chapterFlow.State.Count(chapterFlow.State.secrets) + " / 3", mid - 300, y + 135, 600, 39, 19, Snow);
                     ui.Text(chapterFlow.ending ? "Enter  继续探索     R  返回终端" : arena.paused ? "Esc  继续     R  返回终端     H  显隐操作提示" : "R  在终端复活", mid - 305, y + 184, 610, 44, 19, Amber);
                     if (arena.paused)
                     {
@@ -168,28 +178,75 @@ namespace SkyDeck
                 ui.Fill(0, 0, ui.uiWidth, ui.uiHeight, new Color(.77f, .94f, 1, chapterFlow.transition * 2.5f));
         }
 
+        static string SkillCaption(SkillGraph graph) => graph.trigger switch
+        {
+            SkillEvent.NormalHit => "普通射击命中时触发",
+            SkillEvent.FullHit => "蓄满后命中时触发",
+            SkillEvent.ChargedHit => "蓄力命中时触发",
+            SkillEvent.PerfectHit => "完美蓄力命中时触发",
+            SkillEvent.Kill => "直接击破时触发",
+            SkillEvent.PerfectDodge => "极限闪避时触发",
+            SkillEvent.Pulse => "释放脉冲时触发",
+            _ => "G  主动释放"
+        };
+
         void Inventory(float mid)
         {
-            float y = ui.uiHeight * .5f - 245;
-            ui.Panel(mid - 355, y, 710, 490, Aqua);
-            var catalog = combat.loadout.Catalog;
-            ui.Text("芯片管理       能量  " + combat.loadout.Used + " / " + catalog.capacity, mid - 340, y + 19, 680, 56, 27, Snow);
-            for (int i = 0; i < ChipCatalog.Count; i++)
+            var set = combat.loadout;
+            var catalog = set.Catalog;
+            int page = chapterFlow.chipPage;
+            float top = ui.uiHeight * .5f - 316;
+            float x = mid - 522;
+            ui.Panel(x, top, 1044, 632, Aqua);
+            ui.Text("芯 片 管 理", x + 22, top + 16, 192, 53, 26, Snow);
+            ui.Text($"已收集   {chapterFlow.State.Count(chapterFlow.State.found)} / 15", x + 216, top + 23, 154, 39, 17, Aqua);
+            ui.Text($"装备容量   {set.Used} / {set.Capacity}", x + 576, top + 21, 191, 42, 19, Amber);
+            for (int k = 0; k < 6; k++)
+                ui.Fill(x + 782 + k * 38, top + 33, 33, 15, k < set.Used ? Amber : k < set.Capacity ? Aqua : new Color(.24f,.34f,.46f));
+            ui.Fill(x + 30, top + 81, 984, 1, new Color(.34f,.56f,.7f));
+            string tab = page == 0 ? "基础强化" : page == 1 ? "技能改造" : "战斗特性";
+            ui.Text($"〈   {tab}    {page + 1} / 3   〉", x + 30, top + 90, 646, 42, 19, Aqua);
+            ui.Text("快速搭配", x + 700, top + 90, 314, 42, 19, Snow);
+            for (int i = 0; i < 5; i++)
             {
-                float row = y + 90 + i * 65;
-                bool owned = chapterFlow.State.Has(i, chapterFlow.State.found);
-                ui.Fill(mid - 320, row, 640, 55, new Color(.14f, .31f, .48f, .93f));
-                ui.Text((i + 1) + "    " + (owned ? catalog[i].title : "未发现"), mid - 315, row, 175, 55, 18, owned ? Snow : Color.gray);
-                var graph = owned ? catalog[i].skill : null;
-                string effect = owned ? catalog.Effect(i) : "探索 " + Sector.Titles[new[] { 2, 3, 4, 5, 1 }[i]];
-                ui.Text(effect, mid - 140, row, 245, graph ? 28 : 55, 17, Snow);
-                if (graph)
-                    ui.Text((graph.trigger == SkillEvent.Manual ? "G  " : "") + graph.name, mid - 140, row + 26, 245, 26, 14, Aqua);
-                ui.Text("消耗 " + catalog[i].cost, mid + 100, row, 93, 55, 16, Amber);
-                ui.Text(combat.loadout.Equipped(i) ? "已装备" : owned ? (combat.loadout.CanEquip(i) ? "可装备" : "能量不足") : "—", mid + 190, row, 128, 55, 17, Aqua);
+                int id = page * 5 + i;
+                float row = top + 141 + i * 71;
+                bool owned = chapterFlow.State.Has(id, chapterFlow.State.found);
+                bool on = set.Equipped(id);
+                var tint = on ? Aqua : owned ? Snow : new Color(.63f,.73f,.83f);
+                ui.Fill(x + 30, row, 646, 63, on ? new Color(.09f,.34f,.48f) : new Color(.11f,.23f,.37f));
+                ui.Fill(x + 30, row, 4, 63, tint);
+                ui.Text((i + 1).ToString(), x + 37, row, 40, 63, 20, tint);
+                ui.Text(catalog[id].title, x + 77, row, 133, 63, 19, tint);
+                string effect = owned ? catalog.Effect(id) : "获取  ·  " + ChipProgression.Sources[id];
+                var graph = owned ? catalog[id].skill : null;
+                ui.Text(effect, x + 210, row, 321, graph ? 36 : 63, 15, tint);
+                if (graph) ui.Text(SkillCaption(graph),
+                    x + 210, row + 33, 321, 24, 13, Aqua);
+                ui.Text(catalog[id].cost.ToString(), x + 530, row, 36, 63, 19, Amber);
+                ui.Text(on ? "已装备" : !owned ? "未解锁" : set.CanEquip(id) ? "可装备" : "容量不足", x + 570, row, 98, 63, 16, tint);
             }
-
-            ui.Text("按 1–5 装备或卸下芯片        Tab 返回", mid - 320, y + 425, 640, 42, 17, Amber);
+            for (int n = 0; n < 4; n++)
+            {
+                float row = top + 141 + n * 89;
+                var preset = ChipProgression.Presets[n];
+                int cost = 0, mask = 0;
+                foreach (int id in preset) { cost += catalog[id].cost; mask |= 1 << id; }
+                bool ready = (mask & chapterFlow.State.found) == mask && set.Capacity >= cost;
+                bool active = chapterFlow.State.equipped == mask;
+                ui.Fill(x + 700, row, 314, 79, new Color(.11f,.23f,.37f));
+                ui.Text($"F{n+1}    {ChipProgression.Styles[n]}   /   " + (active ? "使用中" : ready ? "可切换" : cost + " 点"), x + 700, row + 3, 314, 29, 17, active ? Amber : ready ? Aqua : Snow);
+                for (int k = 0; k < preset.Length; k++)
+                {
+                    int id = preset[k];
+                    ui.Text(catalog[id].title, x + 700 + k % 2 * 157, row + 31 + k / 2 * 21, 157, 20, 14,
+                        chapterFlow.State.Has(id, chapterFlow.State.found) ? Aqua : new Color(.63f,.73f,.83f));
+                }
+            }
+            string hint = chapterFlow.chipHint ?? "前两个隐藏区宝箱各扩容 1 点，维修站限时挑战首胜再扩容 1 点";
+            ui.Text(hint, x + 20, top + 501, 1004, 41, 17, Amber);
+            ui.Fill(x + 30, top + 555, 984, 1, new Color(.34f,.56f,.7f));
+            ui.Text("A / D  或  ← / →  翻页      1–5  装卸本页芯片      F1–F4  切换搭配      Tab  返回", x + 20, top + 565, 1004, 52, 17, Snow);
         }
 
         void Atlas(float mid)
@@ -197,7 +254,7 @@ namespace SkyDeck
             float y = ui.uiHeight * .5f;
             ui.Panel(mid - 600, y - 266, 1200, 532, Aqua);
             ui.Text("校园导览   /   第一章", mid - 570, y - 247, 1140, 48, 26, Snow);
-            ui.Text((chapterFlow.State.dash ? "电磁冲刺" : "基础冲刺") + "  /  光之剑" + (combat.CanCharge ? "  /  贯穿炮" : "") + (combat.CanPulse ? "  /  电磁脉冲" : ""), mid + 126, y + 87, 423, 50, 17, Aqua);
+            ui.Text((chapterFlow.State.dash ? "电磁冲刺" : "基础冲刺") + "  /  光之剑" + (combat.CanCharge ? "  /  贯穿炮" : "") + (combat.CanPulse ? "  /  电磁脉冲" : ""), mid + 80, y + 158, 455, 50, 17, Aqua);
             float[] x =
             {
                 -490,
@@ -207,7 +264,8 @@ namespace SkyDeck
                 95,
                 290,
                 485,
-                -295
+                -295,
+                290
             };
             float[] z =
             {
@@ -218,7 +276,8 @@ namespace SkyDeck
                 0,
                 0,
                 0,
-                -116
+                -116,
+                116
             };
             ui.Fill(mid - 490, y - 2, 975, 4, Aqua);
             ui.Fill(mid - 102, y, 4, 116, Aqua);
@@ -231,17 +290,18 @@ namespace SkyDeck
                 ui.Text("升降梯捷径", mid - 80, y - 198, 160, 32, 16, Amber);
             }
 
-            for (int i = 0; i < 8; i++)
+            ui.Fill(mid + 288, y, 4, 116, Amber);
+            for (int i = 0; i < Sector.Scenes.Length; i++)
             {
                 float a = mid + x[i], b = y + z[i];
                 bool seen = chapterFlow.State.Has(i, chapterFlow.State.visited);
                 ui.Fill(a - 82, b - 35, 164, 70, i == chapterFlow.Area ? new Color(.04f, .72f, .85f) : seen ? new Color(.14f, .39f, .57f) : new Color(.17f, .23f, .35f));
                 ui.Text(Sector.Titles[i], a - 80, b - 29, 160, 32, 19, Snow);
-                string line = i == chapterFlow.Area ? "当前位置" : i == chapterFlow.State.checkpoint ? "存档点" : !seen ? "未探索" : chapterFlow.State.Clear(i) ? "安全" : "未清除";
+                string line = i == chapterFlow.Area ? "当前位置" : i == Sector.Trial ? chapterFlow.State.TrialWon ? "已通关" : "限时挑战" : i == chapterFlow.State.checkpoint ? "存档点" : !seen ? "未探索" : chapterFlow.State.Clear(i) ? "安全" : "未清除";
                 ui.Text(line, a - 80, b + 2, 160, 29, 15, i == chapterFlow.Area ? Navy : Aqua);
             }
 
-            ui.Text("隐藏区域  " + chapterFlow.State.Count(chapterFlow.State.secrets) + " / 3       芯片  " + chapterFlow.State.Count(chapterFlow.State.found) + " / 5       M 返回", mid - 390, y + 192, 780, 48, 18, Amber);
+            ui.Text("隐藏区域  " + chapterFlow.State.Count(chapterFlow.State.secrets) + " / 3       芯片  " + chapterFlow.State.Count(chapterFlow.State.found) + " / 15       M 返回", mid - 390, y + 192, 780, 48, 18, Amber);
         }
     }
 }

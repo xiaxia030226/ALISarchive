@@ -81,6 +81,14 @@ namespace SkyDeck
         public void Ring(Vector3 p,float radius,Color c,float life=.32f){
             Spawn(hoop,p,Quaternion.identity,Vector3.one*.25f,Vector3.one*radius,c,life,Vector3.zero);
         }
+        public void Shard(Vector3 start, Vector3 end, Color color){
+            var delta=end-start;
+            if(delta.sqrMagnitude<.001f)return;
+            float duration=Mathf.Max(.04f,delta.magnitude/42);
+            Ray(start,end,.035f,color,duration);
+            Spawn(rod,start,Quaternion.LookRotation(delta),new Vector3(.13f,.13f,.42f),
+                new Vector3(.08f,.08f,.28f),color,duration,delta/duration);
+        }
         public void Dot(Vector3 p,float r,Color c,float life=.12f){
             Spawn(ball,p,Quaternion.identity,Vector3.one*r,Vector3.zero,c,life,Vector3.zero);
         }

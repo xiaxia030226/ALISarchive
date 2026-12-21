@@ -17,8 +17,10 @@ namespace SkyDeck
             this.skills = skills;
         }
 
-        public void Hit(Enemy e, int damage, float distance = -1, float energy = 0, bool perfect = false, bool sword = false)
+        public void Hit(Enemy e, int damage, float distance = -1, float energy = 0, bool perfect = false, bool sword = false, bool secondary = false, Vector3? origin = null)
         {
+            if (combat.loadout != null) damage = combat.loadout.ScaleDamage(damage, combat.hp);
+            damage = e.Mitigate(damage, origin ?? arena.Pos);
             bool core = e.kind == EnemyKind.Sentinel && e.wind > 0;
             if (core)
             {
@@ -41,7 +43,7 @@ namespace SkyDeck
             if (e.hp > 0)
                 return;
             arena.kills++;
-            if (!sword)
+            if (!sword && !secondary)
                 skills.Signal(SkillEvent.Kill, e.t.position, e);
             combat.Knockout(e, sword);
             arena.enemies.Remove(e);

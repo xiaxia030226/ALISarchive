@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace SkyDeck
 {
-    public enum SkillEvent { NormalHit, ChargedHit, PerfectHit, Kill, PerfectDodge, Pulse, Manual }
-    public enum SkillOp { Trigger, Cooldown, Chance, LowHealth, Arc, Blast, Energy, Heal, DashRefund, ClearBullets, Ring }
+    public enum SkillEvent { NormalHit, ChargedHit, PerfectHit, Kill, PerfectDodge, Pulse, Manual, FullHit }
+    public enum SkillOp { Trigger, Cooldown, Chance, LowHealth, Arc, Blast, Energy, Heal, DashRefund, ClearBullets, Ring, Split }
 
     [Serializable]
     public sealed class SkillStep
@@ -17,9 +17,9 @@ namespace SkyDeck
         public float radius=5, seconds=.6f;
         public Color color=new Color(.12f,.85f,1);
         public bool Branch=>op==SkillOp.Cooldown||op==SkillOp.Chance||op==SkillOp.LowHealth;
-        public bool HasRadius=>op==SkillOp.Arc||op==SkillOp.Blast||op==SkillOp.ClearBullets||op==SkillOp.Ring;
+        public bool HasRadius=>op==SkillOp.Split||op==SkillOp.Arc||op==SkillOp.Blast||op==SkillOp.ClearBullets||op==SkillOp.Ring;
         public bool HasColor=>HasRadius&&op!=SkillOp.ClearBullets;
-        public bool HasAmount=>op==SkillOp.Chance||op==SkillOp.LowHealth||op==SkillOp.Arc||
+        public bool HasAmount=>op==SkillOp.Split||op==SkillOp.Chance||op==SkillOp.LowHealth||op==SkillOp.Arc||
             op==SkillOp.Blast||op==SkillOp.Energy||op==SkillOp.Heal;
         public SkillStep Copy()=>(SkillStep)MemberwiseClone();
     }

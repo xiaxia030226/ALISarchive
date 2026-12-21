@@ -20,9 +20,11 @@ namespace SkyDeck
             this.skills = skills;
             this.mode = mode;
             this.camera = camera;
+            support = new ChipSupport(scene, arena, combat, damage);
             weapons = new PlayerWeapons(scene, arena, combat, skills, mode, damage);
         }
 
+        readonly ChipSupport support;
         readonly PlayerWeapons weapons;
         Vector3 dashDir;
         float stride;
@@ -43,6 +45,7 @@ namespace SkyDeck
                 dashDir = move.sqrMagnitude > .1f ? move : Flat(cursor - arena.Pos).normalized;
                 if (dashDir.sqrMagnitude < .001f)
                     dashDir = combat.look;
+                support.OnDash();
                 combat.StartEvade(dashDir);
                 combat.dodge = scene.balance.dashDuration;
                 combat.dash = combat.DashLimit;
@@ -94,6 +97,7 @@ namespace SkyDeck
                 skills.Signal(SkillEvent.Manual, arena.Pos + Vector3.up * .84f);
             if (!casting && combat.CanPulse && input.pulse && combat.pulse <= 0)
                 weapons.Pulse();
+            support.Tick(dt);
         }
 
         void BeginSword(Vector3 target)
