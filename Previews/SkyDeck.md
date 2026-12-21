@@ -4,7 +4,7 @@
 
 [实机演示](SkyDeck.mp4) · [初始画面](SkyDeck.png) · [射击画面](SkyDeckBattle.png)
 
-演示由独立测试版本以模拟输入录制，时长约 14 秒，无声。试玩版使用键鼠控制，含音效。项目保留原来 2D 训练场的构建顺序。若要在 Unity 里重新打包 3D 版，请在 Build Settings 中单独勾选 SkyDeck 场景。
+演示由独立测试版本以模拟输入录制，时长约 14 秒，无声。试玩版使用键鼠控制，含音效。项目的默认构建入口已切换至[冒险第一章](Adventure.md)。要单独打包训练场，可在 Unity 的 Build Settings 中只勾选 SkyDeck。
 
 ## 玩法
 

@@ -56,9 +56,9 @@ namespace SkyDeck
             }
             for(int i=0;i<sides;i++) for(int j=0;j<6;j++) Quad(P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1),color);
         }
-        public GameObject Bake(string name,Material material,Transform parent=null,bool shadows=true)
+        public GameObject Bake(string name,Material material,Transform parent=null,bool shadows=true,string directory="Assets/SkyDeck/Generated/")
         {
-            var path="Assets/SkyDeck/Generated/"+name+".asset";
+            var path=directory+name+".asset";
             var m=AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if(!m){m=new Mesh(); AssetDatabase.CreateAsset(m,path);}
             m.Clear();

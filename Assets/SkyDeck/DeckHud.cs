@@ -66,8 +66,10 @@ namespace SkyDeck
             canvas.scaleFactor=scale;
             uiWidth=Screen.width/scale;uiHeight=Screen.height/scale;
             float mid=uiWidth*.5f,bottom=uiHeight-79;
+            if(chapter && loading){Fill(0,0,uiWidth,uiHeight,Navy);Text("千 年   /   区 域 连 接 中",0,uiHeight*.5f-30,uiWidth,60,24,Aqua);HideUnused();return;}
             if(hurt>0)Fill(0,0,uiWidth,uiHeight,new Color(1,.08f,.12f,hurt*.52f));
             foreach(var e in enemies){
+                if(e.kind==4){BossBar(e);continue;}
                 Vector2 p=Pixel(e.t.position+Vector3.up*(e.Heavy?.98f:.81f));
                 if(p.x<32||p.x>uiWidth-32||p.y<35||p.y>uiHeight-35){
                     var edge=p-new Vector2(mid,uiHeight*.5f);
@@ -78,7 +80,8 @@ namespace SkyDeck
                 }
                 float w=e.Heavy?76:57;
                 Fill(p.x-w*.5f-2,p.y-2,w+4,9,Navy);Fill(p.x-w*.5f,p.y,w*e.hp/e.max,5,e.hit>0?Snow:e.Heavy?Amber:Red);
-                if(e.timer<.55f){
+                if(e.kind==2&&e.timer<.82f)Sight(e);
+                if(e.kind!=3&&e.timer<.55f){
                     Fill(p.x-11,p.y-32,22,25,Red);Text("!",p.x-11,p.y-34,22,26,21,Snow);
                     var from=Pixel(e.t.position);var to=Pixel(e.t.position+e.aim*8);
                     for(int i=1;i<19;i++){
@@ -87,6 +90,8 @@ namespace SkyDeck
                     }
                 }
             }
+            if(chapter)ChapterHud(mid,bottom);
+            else{
             Panel(28,24,239,53,Aqua);Text("01",41,22,52,54,27,Aqua);
             Fill(103,37,2,26,new Color(.65f,.81f,1,.45f));
             Text("晴空训练场",109,23,147,53,21,Snow);
@@ -107,6 +112,7 @@ namespace SkyDeck
                 Panel(mid-155,y,310,42,Amber);
                 Text(!started?"移动或开火，开始训练":rest>0?"区域安全    +20 HP":"第 "+wave+" 波   /   清除训练机",mid-153,y-1,306,42,18,Snow);
             }
+            }
             if(!paused&&!finished){
                 float x=Input.mousePosition.x/scale,y=uiHeight-Input.mousePosition.y/scale;
                 Color c=hitMark>0?Red:charge>=.75f?Amber:Aqua;
@@ -118,7 +124,7 @@ namespace SkyDeck
                 }
                 Fill(x-2,y-2,4,4,Navy);
                 if(charge>0){Fill(x-41,y+26,82,9,Navy);Fill(x-39,y+28,78*charge,5,c);}
-            }else{
+            }else if(!chapter){
                 Fill(0,0,uiWidth,uiHeight,new Color(.04f,.12f,.22f,.43f));
                 float y=uiHeight*.5f-106;
                 Panel(mid-248,y,496,212,hp<=0?Red:Aqua);
@@ -126,6 +132,9 @@ namespace SkyDeck
                 Text("击破  "+kills+"     /     用时  "+elapsed.ToString("0.0")+" s",mid-240,y+79,480,43,21,Aqua);
                 Text(paused?"ESC  继续       R  重新开始":"R  重新开始",mid-240,y+136,480,47,20,Amber);
             }
+            HideUnused();
+        }
+        void HideUnused(){
             for(int i=used;i<elements.Count;i++)elements[i].gameObject.SetActive(false);
         }
     }

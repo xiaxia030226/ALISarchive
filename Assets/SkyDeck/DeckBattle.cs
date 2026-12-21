@@ -17,6 +17,8 @@ namespace SkyDeck
             public int hp,max;
             public float timer,phase,hit;
             public Vector3 aim;
+            public int kind;
+            public float wind, rush;
             public bool Heavy=>max>65;
         }
         class Round{
@@ -37,7 +39,8 @@ namespace SkyDeck
         void Start(){
             scout.SetActive(false);guard.SetActive(false);bolt.SetActive(false);
             InitHud();
-            ResetRun();
+            chapter=GetComponent<Expedition>();
+            if(chapter)BeginChapter();else ResetRun();
         }
         void OnDisable(){Cursor.visible=true;}
         void ResetRun(){
@@ -74,7 +77,7 @@ namespace SkyDeck
         }
         void Follow(float dt){
             var goal=Pos+look*1.32f;
-            goal.z=Clamp(goal.z*.7f,-3.45f,3.45f);
+            goal.z=chapter?Clamp(goal.z,-4.25f,8.8f):Clamp(goal.z*.7f,-3.45f,3.45f);
             goal.x=Clamp(goal.x,-11.7f,11.7f);
             focus=Vector3.Lerp(focus,goal,1-Exp(-6*dt));
             view.orthographicSize=Max(zoom,5.5f/view.aspect);
@@ -84,8 +87,9 @@ namespace SkyDeck
         void Update(){TickBattle();DrawHud();}
         void TickBattle()
         {
-            if(Input.GetKeyDown(KeyCode.R)){ResetRun();return;}
-            if(!finished&&Input.GetKeyDown(KeyCode.Escape))paused=!paused;
+            if(chapter){if(ChapterInput())return;}
+            else if(Input.GetKeyDown(KeyCode.R)){ResetRun();return;}
+            if(!chapter&&!finished&&Input.GetKeyDown(KeyCode.Escape))paused=!paused;
             if(Input.GetKeyDown(KeyCode.H))help=!help;
             Cursor.visible=paused||finished||!Application.isFocused;
             if(paused||finished)return;
@@ -112,36 +116,41 @@ namespace SkyDeck
             Follow(dt);
             var ray=view.ScreenPointToRay(Input.mousePosition);
             cursor=ray.GetPoint((.84f-ray.origin.y)/ray.direction.y);
-            if(dash<=0&&(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.LeftShift))){
+            if((!chapter||State.dash)&&dash<=0&&(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.LeftShift))){
                 dashDir=move.sqrMagnitude>.1f?move:Flat(cursor-Pos).normalized;
-                dodge=.16f;dash=dashCooldown;immune=.33f;fx.Sound(3);
+                dodge=.16f;dash=DashLimit;immune=.33f;fx.Sound(3);
                 fx.Ring(Pos+Vector3.up*.045f,1.65f,PulseFX.Cyan);
             }
             if(dodge>0){
                 move=dashDir;
                 fx.Dot(Pos+Vector3.up*.43f,.31f,PulseFX.Cyan,.16f);
             }
-            player.transform.position=Constrain(Pos+move*(dodge>0?18:moveSpeed)*(charge>0&&dodge<=0?.63f:1)*dt);
+            Vector3 step=move*(dodge>0?18:moveSpeed)*(charge>0&&dodge<=0?.63f:1)*dt;
+            if(chapter)MoveInRoom(step);
+            else player.transform.position=Constrain(Pos+step);
             Vector3 toMouse=Flat(cursor-Pos);
             if(toMouse.sqrMagnitude>.025f)look=toMouse.normalized;
             // Compensate for the weapon being carried beside the body.
             player.transform.rotation=Quaternion.LookRotation(look)*Quaternion.Euler(0,-Asin(.337f/Max(1.4f,toMouse.magnitude))*Rad2Deg,0);
             stride+=dt*move.magnitude*15;
-            if(Input.GetMouseButton(1))charge=Min(1,charge+dt/.98f);
+            if(CanCharge&&Input.GetMouseButton(1))charge=Min(1,charge+dt/(Chip(2)?.686f:.98f));
             player.Pose(clock,stride,move,kick,charge,dodge/.16f);
             orb.gameObject.SetActive(charge>0);
             orb.position=player.Muzzle;orb.localScale=Vector3.one*(.09f+charge*.25f+.03f*Sin(clock*28));
             if(charge>0&&!Input.GetMouseButton(1)){
                 Fire(charge);charge=0;orb.gameObject.SetActive(false);
             }else if(shot<=0&&charge<=0&&Input.GetMouseButton(0))Fire(0);
-            if(Input.GetKeyDown(KeyCode.E)&&pulse<=0){
-                pulse=pulseCooldown;shake=.105f;fx.Sound(1);
-                fx.Ring(Pos+Vector3.up*.07f,4.75f,PulseFX.Cyan);
-                fx.Ring(Pos+Vector3.up*.12f,4.6f,Color.white,.4f);
+            if(CanPulse&&Input.GetKeyDown(KeyCode.E)&&pulse<=0){
+                pulse=pulseCooldown;
+                if(chapter)PowerNearby();
+                shake=.105f;fx.Sound(1);
+                fx.Ring(Pos+Vector3.up*.07f,PulseRadius,PulseFX.Cyan);
+                fx.Ring(Pos+Vector3.up*.12f,PulseRadius-.15f,Color.white,.4f);
                 ClearRounds();
                 for(int i=enemies.Count-1;i>=0;i--)
-                    if(Flat(enemies[i].t.position-Pos).magnitude<=4.75f)Hit(enemies[i],60);
+                    if(Flat(enemies[i].t.position-Pos).magnitude<=PulseRadius)Hit(enemies[i],60);
             }
+            if(chapter){RunSector(dt);return;}
             foreach(var enemy in enemies)Think(enemy,dt);
             Fly(dt);
             if(hp<=0){finished=true;Cursor.visible=true;return;}
@@ -160,18 +169,18 @@ namespace SkyDeck
             bool strong=energy>=.75f;
             var start=player.Muzzle;
             Vector3 dir=player.transform.forward;
-            float distance=26;
+            float distance=chapter?ShotDistance(start,dir,strong):26;
             Enemy nearest=null;
             for(int i=enemies.Count-1;i>=0;i--){
                 var e=enemies[i];
                 Vector3 off=Flat(e.t.position-start);
                 float along=Vector3.Dot(off,dir);
-                float radius=(e.Heavy?.85f:.67f)+energy*.36f;
+                float radius=e.kind==4?1.68f:(e.Heavy?.85f:.67f)+energy*.36f;
                 if(along< -1.23f||along>distance||(off-along*dir).sqrMagnitude>radius*radius)continue;
                 if(strong)Hit(e,RoundToInt(energy*120));
                 else{nearest=e;distance=Max(.08f,along);}
             }
-            if(nearest!=null)Hit(nearest,16+RoundToInt(70*energy));
+            if(nearest!=null)Hit(nearest,(Chip(1)?21:16)+RoundToInt(70*energy));
             Vector3 end=start+dir*distance;
             end.y=.87f;
             float width=.095f+.43f*energy;
@@ -182,6 +191,7 @@ namespace SkyDeck
             shot=.155f+.24f*energy;shake=.026f+.124f*energy;kick=.58f+.42f*energy;
         }
         void Hit(Enemy e,int damage){
+            if(e.kind==4 && e.wind>0)damage=Mathf.RoundToInt(damage*1.6f);
             e.hp-=damage;e.hit=.115f;hitMark=.12f;
             fx.Burst(e.t.position,e.hp<=0,e.hp<=0?new Color(1,.65f,.09f):PulseFX.Cyan);
             if(e.hp>0)return;
@@ -203,7 +213,7 @@ namespace SkyDeck
                     var away=Flat(p-other.t.position);
                     if(away.magnitude<1.88f)velocity+=away.normalized*(1.88f-away.magnitude)*2;
                 }
-                e.t.position=Constrain(p+velocity*dt);
+                e.t.position=chapter?room.Slide(p,velocity*dt):Constrain(p+velocity*dt);
                 e.aim=d;
             }
             Hover(e);
@@ -220,10 +230,9 @@ namespace SkyDeck
         void Fly(float dt){
             for(int i=rounds.Count-1;i>=0;i--){
                 var r=rounds[i];var p=r.t.position+r.velocity*dt;r.t.position=p;
-                if(Abs(p.x)<16&&Abs(p.z)<6.6f){
+                if(chapter?!room.Solid(p,.07f):Abs(p.x)<16&&Abs(p.z)<6.6f){
                     if(Flat(Pos-p).sqrMagnitude>.29f||immune>0)continue;
-                    hp=Max(0,hp-12);immune=.68f;hurt=.34f;shake=.09f;
-                    fx.Burst(Pos+Vector3.up,false,PulseFX.Coral);fx.Sound(2);
+                    Hurt(12);
                 }
                 Destroy(r.t.gameObject);rounds.RemoveAt(i);
             }
