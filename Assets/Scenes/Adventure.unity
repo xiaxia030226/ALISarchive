@@ -1279,6 +1279,7 @@ MonoBehaviour:
   moveSpeed: 5.6
   dashCooldown: 1.6
   pulseCooldown: 5
+  balance: {fileID: 11400000, guid: 5d48b274d58b24f46bbc2128654474b6, type: 2}
   portrait: {fileID: 2800000, guid: c4b61081884c0e1428c3da66bf429730, type: 3}
 --- !u!4 &954555673
 Transform:
@@ -1310,6 +1311,7 @@ MonoBehaviour:
   sniper: {fileID: 1842429217}
   mine: {fileID: 1836651029}
   sentinel: {fileID: 1203521605}
+  chips: {fileID: 11400000, guid: 842b9fff9dc551943be45a5da93ce448, type: 2}
 --- !u!1 &1044902945
 GameObject:
   m_ObjectHideFlags: 0

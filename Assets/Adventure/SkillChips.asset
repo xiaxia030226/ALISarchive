@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d94bf0e37f512d14bbf36029b3a05c53, type: 3}
+  m_Name: SkillChips
+  m_EditorClassIdentifier: 
+  capacity: 3
+  armor:
+    title: "\u5F3A\u5316\u88C5\u7532"
+    cost: 1
+    skill: {fileID: 0}
+  healthBonus: 30
+  rounds:
+    title: "\u8D85\u5BFC\u5F39\u5934"
+    cost: 2
+    skill: {fileID: 11400000, guid: d8775526cd681834184fb6b907cb0608, type: 2}
+  damageBonus: 5
+  charge:
+    title: "\u5FEB\u901F\u5145\u80FD"
+    cost: 1
+    skill: {fileID: 0}
+  chargeReduction: 30
+  pulse:
+    title: "\u8109\u51B2\u589E\u5E45"
+    cost: 1
+    skill: {fileID: 11400000, guid: 79c1b317a5f0b15409fb510978c71423, type: 2}
+  pulseIncrease: 35
+  dash:
+    title: "\u5FEB\u901F\u63A8\u8FDB"
+    cost: 1
+    skill: {fileID: 11400000, guid: 2a98a1280b8950245869bb7ddc03d8ea, type: 2}
+  dashReduction: 35

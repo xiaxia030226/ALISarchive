@@ -50,10 +50,11 @@ namespace SkyDeck
         [MenuItem("Sky Deck/Rebuild generated scene")]
         static void Rebuild(){
             if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo() &&
-               EditorUtility.DisplayDialog("Rebuild SkyDeck","Overwrite the generated SkyDeck scene and meshes?","Rebuild","Cancel"))Create();
+               EditorUtility.DisplayDialog("Rebuild SkyDeck","Back up the SkyDeck scene and meshes to LocalBackups, then replace them?","Rebuild","Cancel"))Create();
         }
         public static void Create()
         {
+            var settings = SceneRebuild.Prepare(scene, new[] { scene }, folder);
             Directory.CreateDirectory(folder);
             AssetDatabase.Refresh();
             var world=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
@@ -91,6 +92,7 @@ namespace SkyDeck
             guard.transform.localScale=Vector3.one*1.24f;
             scout.transform.rotation=guard.transform.rotation=Quaternion.Euler(0,-90,0);
             var battle=new GameObject("Flight deck | Survival").AddComponent<DeckBattle>();
+            settings.Apply(battle);
             battle.portrait=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/ArisIcon.png");
             battle.view=cam;battle.player=actor;battle.scout=scout;battle.guard=guard;
             var fx=new GameObject("Ion trails").AddComponent<PulseFX>();

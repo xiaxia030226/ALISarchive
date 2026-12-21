@@ -10,6 +10,7 @@
 # Local builds
 /[Bb]uild/
 /[Bb]uilds/
+/LocalBackups/
 
 # IDE caches and Unity-generated project files
 /.vs/

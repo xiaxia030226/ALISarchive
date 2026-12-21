@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3afb8605a4e883649b1cbc6bc5142f6b, type: 3}
+  m_Name: DefaultBalance
+  m_EditorClassIdentifier: 
+  normalDamage: 16
+  partialChargeBonus: 70
+  fullDamage: 120
+  perfectDamage: 180
+  shotInterval: 0.155
+  chargeDelay: 0.24
+  chargeTime: 0.98
+  piercingThreshold: 0.75
+  perfectWindow: 0.2
+  pulseDamage: 60
+  swordDamage: 420
+  pulseRadius: 4.75
+  swordWindup: 0.68
+  swordRadius: 1.28
+  trainingScout: 48
+  trainingGuard: 100
+  scout: 72
+  guard: 160
+  marksman: 95
+  mine: 48
+  sentinel: 2550
+  scoutInterval: 3.1
+  guardInterval: 3.7
+  marksmanInterval: 3.3
+  waveAcceleration: 0.22
+  bulletDamage: 12
+  laserDamage: 18
+  mineDamage: 18
+  barrierDamage: 10
+  rushDamage: 20
+  sweepDamage: 14
+  coreMultiplier: 1.6
+  dashSpeed: 18
+  dashDuration: 0.16
+  dashImmunity: 0.33
+  evadeWindow: 0.12
+  evadeRefund: 0.45
+  evadeEnergy: 20
+  normalEnergy: 2
+  pierceEnergy: 15
+  killEnergy: 8
+  coreEnergy: 10
+  secondStage: 0.7
+  thirdStage: 0.35
+  attackInterval: 2.15
+  stageAcceleration: 0.19
+  barrageCount: 16
+  sweepDuration: 1.32
+  sweepRecovery: 1.6
+  rushSpeed: 13
+  rushDuration: 0.55
+  rushRecovery: 1

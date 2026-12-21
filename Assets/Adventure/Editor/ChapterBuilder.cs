@@ -24,9 +24,10 @@ namespace SkyDeck
         [MenuItem("Sky Deck/Rebuild chapter one")]
         static void Rebuild(){
             if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()&&EditorUtility.DisplayDialog("Chapter 1",
-                "Overwrite Adventure, its eight areas and generated meshes?","Rebuild","Cancel"))Create();
+                "Back up Adventure, its eight areas and generated meshes to LocalBackups, then replace them?","Rebuild","Cancel"))Create();
         }
         public static void Create(){
+            var settings = SceneRebuild.Prepare(Entry, Paths, Generated);
             Directory.CreateDirectory(Generated);
             Directory.CreateDirectory(Sector.Directory);
             AssetDatabase.Refresh();
@@ -35,6 +36,7 @@ namespace SkyDeck
             var world=EditorSceneManager.OpenScene(Training);
             var battle=Object.FindObjectOfType<DeckBattle>();
             var mode=battle.gameObject.AddComponent<Expedition>();
+            settings.Apply(battle);
             var campus=world.GetRootGameObjects().Single(t=>t.name.StartsWith("Skyline"));
             Object.DestroyImmediate(campus);
             battle.guard.SetActive(false);battle.scout.SetActive(false);
@@ -60,7 +62,9 @@ namespace SkyDeck
             }
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(Entry);
-            EditorBuildSettings.scenes=Paths.Concat(new[]{Training}).Select(path=>new EditorBuildSettingsScene(path,true)).ToArray();
+            var managed = Paths.Concat(new[]{Training}).ToArray();
+            EditorBuildSettings.scenes = managed.Select(path => new EditorBuildSettingsScene(path,true))
+                .Concat(EditorBuildSettings.scenes.Where(s => !managed.Contains(s.path))).ToArray();
         }
         [MenuItem("Sky Deck/Build chapter one for Windows")]
         public static void Build(){

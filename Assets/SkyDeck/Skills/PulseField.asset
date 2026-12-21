@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aaba665567a440338215737b825da541, type: 3}
+  m_Name: PulseField
+  m_EditorClassIdentifier: 
+  trigger: 6
+  steps:
+  - id: 1
+    next: 2
+    otherwise: 0
+    position: {x: 48, y: 90}
+    op: 0
+    amount: 12
+    jumps: 2
+    radius: 5
+    seconds: 0.6
+    color: {r: 0.12, g: 0.85, b: 1, a: 1}
+  - id: 2
+    next: 3
+    otherwise: 0
+    position: {x: 294, y: 90}
+    op: 1
+    amount: 12
+    jumps: 2
+    radius: 5
+    seconds: 3
+    color: {r: 0.12, g: 0.85, b: 1, a: 1}
+  - id: 3
+    next: 4
+    otherwise: 0
+    position: {x: 540, y: 90}
+    op: 9
+    amount: 12
+    jumps: 2
+    radius: 5
+    seconds: 0.6
+    color: {r: 0.12, g: 0.85, b: 1, a: 1}
+  - id: 4
+    next: 5
+    otherwise: 0
+    position: {x: 786, y: 90}
+    op: 5
+    amount: 35
+    jumps: 2
+    radius: 5
+    seconds: 0.6
+    color: {r: 0.78, g: 0.32, b: 1, a: 1}
+  - id: 5
+    next: 6
+    otherwise: 7
+    position: {x: 540, y: 300}
+    op: 3
+    amount: 40
+    jumps: 2
+    radius: 5
+    seconds: 0.6
+    color: {r: 0.12, g: 0.85, b: 1, a: 1}
+  - id: 6
+    next: 0
+    otherwise: 0
+    position: {x: 786, y: 300}
+    op: 7
+    amount: 20
+    jumps: 2
+    radius: 5
+    seconds: 0.6
+    color: {r: 0.12, g: 0.85, b: 1, a: 1}
+  - id: 7
+    next: 0
+    otherwise: 0
+    position: {x: 786, y: 489}
+    op: 6
+    amount: 10
+    jumps: 2
+    radius: 5
+    seconds: 0.6
+    color: {r: 0.12, g: 0.85, b: 1, a: 1}
