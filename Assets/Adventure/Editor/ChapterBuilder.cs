@@ -38,7 +38,9 @@ namespace SkyDeck
             var campus=world.GetRootGameObjects().Single(t=>t.name.StartsWith("Skyline"));
             Object.DestroyImmediate(campus);
             battle.guard.SetActive(false);battle.scout.SetActive(false);
-            mode.mine=Robot(3);mode.sniper=Robot(2);mode.sentinel=Robot(4);
+            mode.mine=ChapterArt.Robot("Mine");
+            mode.sniper=ChapterArt.Robot("Marksman");
+            mode.sentinel=ChapterArt.Robot("Sentinel");
             battle.view.transform.rotation=Quaternion.Euler(38,14,0);
             EditorSceneManager.SaveScene(world,Entry,true);
             for(id=0;id<8;id++){
@@ -64,45 +66,6 @@ namespace SkyDeck
         public static void Build(){
             var report=BuildPipeline.BuildPlayer(Paths,"Build/Adventure/Adventure.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
             if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Chapter build failed");
-        }
-        static GameObject Robot(int type){
-            bool boss=type==4;
-            m=new DeckMesh();
-            if(type==3){
-                m.Orb(0,0,0,.43f,.43f,.43f,ink);
-                m.Orb(0,.06f,0,.46f,.29f,.46f,0xfb536b);
-                m.Orb(0,.33f,0,.21f,.22f,.21f,gold);
-                for(int k=0;k<6;k++){
-                    m.At(0,0,k*60);
-                    m.Box(0,0,.45f,.16f,.21f,.37f,ink);
-                    m.Box(0,0,.65f,.17f,.22f,.06f,gold);
-                }
-            }else{
-                int body=boss?0x282b52:0x51439c;
-                int trim=boss?0xfe5561:0xd584ff;
-                m.Orb(0,0,0,.64f,.55f,.56f,body,14);
-                m.Orb(0,.19f,-.06f,.62f,.43f,.56f,white,14);
-                m.Box(0,.02f,.47f,.93f,.32f,.2f,ink);
-                m.Box(0,.03f,.59f,.8f,.084f,.045f,trim);
-                m.Orb(0,.04f,.61f,.18f,.16f,.1f,gold);
-                m.Box(0,.594f,-.03f,.19f,.084f,.35f,trim);
-                for(int s=-1;s<=1;s+=2){
-                    m.Box(s*.67f,0,0,.44f,.23f,.22f,steel);
-                    m.Box(s*.84f,.07f,-.1f,.32f,.62f,.9f,body,0,0,-18*s);
-                    m.Box(s*.92f,.36f,-.12f,.46f,.15f,.95f,trim,0,0,-18*s);
-                    m.Box(s*.87f,.52f,-.34f,.13f,.42f,.32f,white,0,0,-25*s);
-                    m.Box(s*.79f,-.24f,.32f,.29f,.26f,1.16f,ink);
-                    m.Box(s*.79f,-.24f,.91f,.21f,.14f,.05f,trim);
-                    if(boss){
-                        m.Box(s*1.15f,.12f,-.46f,.58f,.15f,1.3f,white,-35*s,15,-22*s);
-                        for(int k=0;k<3;k++)m.Box(s*1.18f,.24f,-.58f+k*.22f,.33f,.08f,.09f,ink);
-                    }
-                }
-                if(boss)m.Ring(0,.99f,0,1.02f,.96f,trim,54);
-            }
-            var g=Bake(boss?"Sentinel":type==3?"Mine":"Marksman");
-            if(boss)g.transform.localScale=Vector3.one*1.77f;
-            g.SetActive(false);return g;
         }
         static void Place(){
             float edge=room.limits.x-1.35f;

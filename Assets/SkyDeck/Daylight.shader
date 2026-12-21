@@ -6,6 +6,7 @@ Shader "SkyDeck/Daylight" {
   _Edge ("Edge",Float)=0
   _Smile ("Smile",Float)=0
   _Face ("Face",Float)=0
+  _Cutout ("Mouth alpha cutoff",Float)=0
  }
  SubShader{
  Tags { "RenderType"="Opaque" }
@@ -37,7 +38,7 @@ Shader "SkyDeck/Daylight" {
   struct data { float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 normal:TEXCOORD1;float4 col:COLOR;SHADOW_COORDS(2) };
   sampler2D _MainTex;
   float4 _Tint;
-  float _Unlit,_Face,_Smile;
+  float _Unlit,_Face,_Smile,_Cutout;
   data vert(appdata_full v){
    data o;o.pos=UnityObjectToClipPos(v.vertex);o.normal=UnityObjectToWorldNormal(v.normal);
    o.uv=v.texcoord.xy;o.col=v.color;
@@ -45,7 +46,9 @@ Shader "SkyDeck/Daylight" {
    return o;
   }
   fixed4 frag(data i):SV_Target{
-   float3 albedo=tex2D(_MainTex,i.uv).rgb*_Tint.rgb*lerp(i.col.rgb,1.0,_Face);
+   float4 texel=tex2D(_MainTex,i.uv);
+   clip(texel.a-_Cutout);
+   float3 albedo=texel.rgb*_Tint.rgb*lerp(i.col.rgb,1.0,_Face);
    if (_Smile>.5 && i.uv.y<.17 && i.uv.x<.25) {
     float2 m=i.uv-float2(.125,.107);
     float smile=length(float2(max(abs(m.x)-.023,0),m.y-10*m.x*m.x));

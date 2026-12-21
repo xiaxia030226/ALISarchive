@@ -14,8 +14,11 @@ namespace SkyDeck
         public float moveSpeed=5.6f, dashCooldown=1.6f, pulseCooldown=5;
         class Enemy{
             public Transform t;
+            public ScoutFlight flight;
+            public SecurityRig rig;
             public int hp,max;
             public float timer,phase,hit;
+            public float Flash=>hit>.115f?0:hit;
             public Vector3 aim;
             public int kind;
             public float wind, rush;
@@ -53,7 +56,7 @@ namespace SkyDeck
             player.transform.SetPositionAndRotation(new Vector3(-3.5f,0,0),Quaternion.Euler(0,145,0));
             look=player.transform.forward;
             focus=Pos+Vector3.right*2.6f;
-            player.Pose(0,0,Vector3.zero,0,0,0);
+            player.ResetPose();
             Follow(0);
             NextWave();
         }
@@ -71,7 +74,7 @@ namespace SkyDeck
                 t.position=point;
                 t.rotation=Quaternion.LookRotation(Flat(Pos-point));
                 int life=heavy?100:48;
-                enemies.Add(new Enemy{t=t,hp=life,max=life,timer=2+i*.61f,phase=i*2.4f});
+                enemies.Add(new Enemy{t=t,flight=t.GetComponent<ScoutFlight>(),rig=t.GetComponent<SecurityRig>(),hp=life,max=life,timer=2+i*.61f,phase=i*2.4f});
                 fx.Ring(Flat(point)+Vector3.up*.04f,1.1f,PulseFX.Coral,.6f);
             }
         }
@@ -84,7 +87,14 @@ namespace SkyDeck
             view.transform.position=focus+Vector3.up*1.28f-view.transform.forward*23+
                 view.transform.right*(shake*Sin(clock*156))+view.transform.up*(shake*.56f*Cos(clock*198));
         }
-        void Update(){TickBattle();DrawHud();}
+        void Update(){
+            TickBattle();
+            if(finished && !loading){
+                orb.gameObject.SetActive(false);
+                player.Finish(hp>0,Min(Time.deltaTime,.05f));
+            }
+            DrawHud();
+        }
         void TickBattle()
         {
             if(chapter){if(ChapterInput())return;}
@@ -100,9 +110,9 @@ namespace SkyDeck
             if(!started&&!Input.GetMouseButton(0)&&!Input.GetMouseButton(1)&&!Input.GetKey(KeyCode.Space)&&
                 !Input.GetKey(KeyCode.LeftShift)&&!Input.GetKey(KeyCode.E)&&!Input.GetKey(KeyCode.W)&&
                 !Input.GetKey(KeyCode.S)&&!Input.GetKey(KeyCode.A)&&!Input.GetKey(KeyCode.D)){
-                player.Pose(clock,0,Vector3.zero,0,0,0);
+                player.Pose(dt,clock,0,Vector3.zero,0,0,false);
                 Follow(0);
-                foreach(var e in enemies)Hover(e);
+                foreach(var e in enemies)Hover(e,dt);
                 return;
             }
             started=true;
@@ -118,28 +128,34 @@ namespace SkyDeck
             cursor=ray.GetPoint((.84f-ray.origin.y)/ray.direction.y);
             if((!chapter||State.dash)&&dash<=0&&(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.LeftShift))){
                 dashDir=move.sqrMagnitude>.1f?move:Flat(cursor-Pos).normalized;
+                if(dashDir.sqrMagnitude<.001f)dashDir=look;
+                player.BeginRoll(dashDir);
                 dodge=.16f;dash=DashLimit;immune=.33f;fx.Sound(3);
                 fx.Ring(Pos+Vector3.up*.045f,1.65f,PulseFX.Cyan);
             }
             if(dodge>0){
                 move=dashDir;
-                fx.Dot(Pos+Vector3.up*.43f,.31f,PulseFX.Cyan,.16f);
+                fx.Dot(Pos+Vector3.up*.28f,.16f,PulseFX.Cyan,.16f);
             }
             Vector3 step=move*(dodge>0?18:moveSpeed)*(charge>0&&dodge<=0?.63f:1)*dt;
             if(chapter)MoveInRoom(step);
             else player.transform.position=Constrain(Pos+step);
             Vector3 toMouse=Flat(cursor-Pos);
             if(toMouse.sqrMagnitude>.025f)look=toMouse.normalized;
-            // Compensate for the weapon being carried beside the body.
-            player.transform.rotation=Quaternion.LookRotation(look)*Quaternion.Euler(0,-Asin(.337f/Max(1.4f,toMouse.magnitude))*Rad2Deg,0);
             stride+=dt*move.magnitude*15;
             if(CanCharge&&Input.GetMouseButton(1))charge=Min(1,charge+dt/(Chip(2)?.686f:.98f));
-            player.Pose(clock,stride,move,kick,charge,dodge/.16f);
+            bool release=charge>0&&!Input.GetMouseButton(1);
+            bool shoot=release||(shot<=0&&charge<=0&&Input.GetMouseButton(0));
+            player.Pose(dt,clock,stride,move,kick,charge,shoot);
+            // Compensate for the animated weapon offset without turning the body as the gun swings during a run.
+            float offset=shoot||charge>0?player.MuzzleOffset:.265f;
+            player.transform.rotation=Quaternion.LookRotation(look)*Quaternion.Euler(0,-Asin(Clamp(offset/Max(1.4f,toMouse.magnitude),-1,1))*Rad2Deg,0);
+            player.AnimateRoll(dt);
             orb.gameObject.SetActive(charge>0);
             orb.position=player.Muzzle;orb.localScale=Vector3.one*(.09f+charge*.25f+.03f*Sin(clock*28));
-            if(charge>0&&!Input.GetMouseButton(1)){
+            if(release){
                 Fire(charge);charge=0;orb.gameObject.SetActive(false);
-            }else if(shot<=0&&charge<=0&&Input.GetMouseButton(0))Fire(0);
+            }else if(shoot)Fire(0);
             if(CanPulse&&Input.GetKeyDown(KeyCode.E)&&pulse<=0){
                 pulse=pulseCooldown;
                 if(chapter)PowerNearby();
@@ -177,28 +193,37 @@ namespace SkyDeck
                 float along=Vector3.Dot(off,dir);
                 float radius=e.kind==4?1.68f:(e.Heavy?.85f:.67f)+energy*.36f;
                 if(along< -1.23f||along>distance||(off-along*dir).sqrMagnitude>radius*radius)continue;
-                if(strong)Hit(e,RoundToInt(energy*120));
+                if(strong)Hit(e,RoundToInt(energy*120),Max(0,along),energy);
                 else{nearest=e;distance=Max(.08f,along);}
             }
-            if(nearest!=null)Hit(nearest,(Chip(1)?21:16)+RoundToInt(70*energy));
+            if(nearest!=null){
+                Hit(nearest,(Chip(1)?21:16)+RoundToInt(70*energy),distance,energy);
+            }
             Vector3 end=start+dir*distance;
-            end.y=.87f;
-            float width=.095f+.43f*energy;
-            fx.Ray(start,end,width,PulseFX.Cyan,.14f+energy*.18f);
-            fx.Ray(start+Vector3.up*width*.48f,end+Vector3.up*width*.48f,width*.53f,Color.white,.12f+energy*.14f);
-            fx.Dot(start,.23f+.28f*energy,Color.white);
+            end.y=Lerp(start.y,.87f,Clamp01(distance/2));
+            if(nearest==null&&distance<26)fx.rail.Impact(end,distance,energy*.5f);
+            fx.rail.Launch(start,end,energy,view.transform);
             fx.Sound(strong?1:0);
             shot=.155f+.24f*energy;shake=.026f+.124f*energy;kick=.58f+.42f*energy;
         }
-        void Hit(Enemy e,int damage){
+        void Hit(Enemy e,int damage,float distance=-1,float energy=0){
             if(e.kind==4 && e.wind>0)damage=Mathf.RoundToInt(damage*1.6f);
-            e.hp-=damage;e.hit=.115f;hitMark=.12f;
-            fx.Burst(e.t.position,e.hp<=0,e.hp<=0?new Color(1,.65f,.09f):PulseFX.Cyan);
+            e.hp-=damage;
+            e.hit=.115f+RailFX.Flight(distance);
+            hitMark=.12f;
+            // Retire a defeated target from combat immediately. Its shell stays
+            // visible until the slug arrives, even on a multi-target shot.
+            if(distance>=0)fx.rail.Impact(e.t.position,distance,energy,e.hp<=0?e.t.gameObject:null);
+            else fx.Burst(e.t.position,e.hp<=0,e.hp<=0?new Color(1,.65f,.09f):PulseFX.Cyan);
             if(e.hp>0)return;
-            fx.Sound(2);kills++;enemies.Remove(e);Destroy(e.t.gameObject);
+            kills++;
+            enemies.Remove(e);
+            if(distance<0){fx.Sound(2);Destroy(e.t.gameObject);}
         }
-        void Hover(Enemy e){
-            var p=e.t.position;p.y=.88f+.105f*Sin(clock*3+e.phase);e.t.position=p;
+        void Hover(Enemy e,float dt){
+            var p=e.t.position;p.y=e.kind==3?.49f+.042f*Sin(clock*18+e.phase):.88f+.105f*Sin(clock*3+e.phase);e.t.position=p;
+            if(e.rig)e.rig.Animate(clock,e.phase,e.timer,e.Flash,e.wind,dt:dt);
+            if(e.flight)e.flight.Animate(clock,e.phase,e.timer,e.Flash);
         }
         void Think(Enemy e,float dt){
             Vector3 p=e.t.position;
@@ -216,15 +241,17 @@ namespace SkyDeck
                 e.t.position=chapter?room.Slide(p,velocity*dt):Constrain(p+velocity*dt);
                 e.aim=d;
             }
-            Hover(e);
-            if(e.aim.sqrMagnitude>.5f)e.t.rotation=Quaternion.LookRotation(e.aim)*Quaternion.Euler(-10,0,e.hit>0?16:5*Sin(clock*3+e.phase));
+            Hover(e,dt);
+            if(e.aim.sqrMagnitude>.5f)e.t.rotation=Quaternion.LookRotation(e.aim)*Quaternion.Euler(-10,0,e.Flash>0?16:5*Sin(clock*3+e.phase));
             if(e.timer>0)return;
             for(int i=e.Heavy?-1:0;i<=(e.Heavy?1:0);i++){
                 var t=Instantiate(bolt,e.t.position,Quaternion.identity).transform;
                 t.gameObject.SetActive(true);
                 rounds.Add(new Round{t=t,velocity=Quaternion.Euler(0,14*i,0)*e.aim*(3.5f+wave*.45f)});
             }
-            fx.Dot(e.t.position+e.aim*.51f,.33f,PulseFX.Coral);
+            if(e.flight)e.flight.Shoot(clock);
+            if(e.rig)e.rig.Fire(clock);
+            fx.Dot(e.flight?e.flight.muzzle.position:e.t.position+e.aim*.51f,.33f,PulseFX.Coral);
             e.timer=(e.Heavy?3.7f:3.1f)-wave*.22f;
         }
         void Fly(float dt){

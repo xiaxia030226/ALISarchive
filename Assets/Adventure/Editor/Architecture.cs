@@ -5,9 +5,9 @@ namespace SkyDeck
 {
     public static partial class ChapterBuilder
     {
-        static void Block(float x,float z,float w,float d,float h,int color){
-            m.Box(x,h/2,z,w,h,d,color);
-            room.walls.Add(new Rect(x-w/2,z-d/2,w,d));
+        static void Prop(string name,float x,float z,float w=0,float d=0){
+            ChapterArt.Place(room.transform,name,x,z);
+            if(w>0)room.walls.Add(new Rect(x-w/2,z-d/2,w,d));
         }
         static void Tree(float x,float z,bool sakura){
             m.Box(x,.78f,z,.24f,1.56f,.25f,0x986659);
@@ -18,12 +18,7 @@ namespace SkyDeck
             }
             m.Orb(x,2.57f,z,1.15f,.85f,1.12f,sakura?0xffd4e7:0xc1ed78);
         }
-        static void Planter(float x,float z,bool cherry){
-            Block(x,z,2.75f,1.27f,.53f,white);
-            m.Box(x,.54f,z,2.6f,.08f,1.13f,0x51b78a);
-            for(int i=-3;i<=3;i++)m.Orb(x+i*.35f,.64f,z-.32f,.34f,.3f,.36f,i%2==0?0x87db82:0x60cd99,6);
-            Tree(x,z,cherry);
-        }
+        static void Planter(float x,float z,bool cherry)=>Prop(cherry?"Cherry":"Garden",x,z,2.75f,1.27f);
         static void Rail(float x,float z,float length,float yaw=0){
             m.At(x,z,yaw);
             m.Box(0,.1f,0,length,.23f,.24f,steel);
@@ -33,26 +28,7 @@ namespace SkyDeck
             for(int i=0;i<=count;i++)m.Box((i/(float)count-.5f)*length,.51f,0,.11f,1,.15f,ink);
             m.At(0,0);
         }
-        static void Crate(float x,float z){
-            Block(x,z,1.9f,1.32f,1.08f,ink);
-            m.Box(x,1.1f,z,1.94f,.17f,1.36f,accent);
-            m.Box(x,.57f,z-.679f,1.66f,.75f,.04f,steel);
-            for(int i=-1;i<=1;i+=2)m.Box(x+i*.64f,.64f,z,.14f,1.26f,1.4f,white);
-            m.Box(x,.63f,z-.73f,.68f,.16f,.04f,gold);
-        }
-        static void Cabinet(float x,float z){
-            Block(x,z,1.2f,1.18f,1.18f,ink);
-            m.Box(x,1.89f,z+.18f,1.2f,1.44f,.8f,accent);
-            m.Box(x,1.87f,z-.275f,1.04f,.97f,.16f,ink,0,-9);
-            m.Box(x,1.88f,z-.37f,.91f,.81f,.07f,0x5fd7f0,0,-9);
-            for(int k=-1;k<=1;k++)m.Box(x+k*.22f,1.88f,z-.43f,.13f,.42f,.07f,white,0,-9,-32);
-            m.Box(x,1.16f,z-.48f,1.23f,.16f,.53f,white);
-            m.Box(x,2.57f,z-.07f,1.23f,.34f,.91f,ink);
-            m.Box(x,2.56f,z-.54f,.92f,.16f,.03f,gold);
-            m.Box(x-.32f,1.38f,z-.53f,.06f,.27f,.06f,ink);
-            m.Orb(x-.32f,1.54f,z-.53f,.11f,.11f,.11f,pink);
-            m.Orb(x+.25f,1.27f,z-.51f,.12f,.08f,.12f,blue);
-        }
+        static void Crate(float x,float z)=>Prop("Freight",x,z,1.9f,1.32f);
         static void MakeArea(){
             var root=room.transform;
             bool interior=id==0||id==3||id==5;
@@ -125,22 +101,9 @@ namespace SkyDeck
                 m.Box(0,.023f,0,6.8f,.024f,4.5f,0x419ccc);
                 m.Box(0,.038f,0,6.49f,.008f,4.22f,0x63d2d5);
                 for(int i=-1;i<=1;i++)m.Box(i*.69f,.048f,0,.36f,.011f,1.73f,white,33);
-                for(int i=0;i<3;i++)Cabinet(-6+i*1.45f,4.51f);
-                for(int k=-1;k<=1;k+=2){
-                    float x=k*5;
-                    Block(x,-3.88f,4,1.49f,.89f,0xc7825c);
-                    m.Box(x,.94f,-3.88f,4.11f,.15f,1.55f,0xfbd293);
-                    for(int j=-1;j<=1;j+=2){
-                        m.Box(x+j*.95f,1.47f,-4.26f,1.27f,.82f,.13f,ink);
-                        m.Box(x+j*.95f,1.47f,-4.34f,1.1f,.66f,.03f,blue);
-                        m.Box(x+j*.95f,1.12f,-4.25f,.12f,.4f,.16f,steel);
-                        m.Box(x+j*.95f,1.04f,-3.68f,.96f,.07f,.31f,ink);
-                    }
-                }
-                Block(3.3f,4.2f,4,1.35f,.67f,0x357bc3);
-                m.Box(3.3f,1,4.75f,4,.98f,.39f,0x357bc3);
-                for(int i=0;i<3;i++)m.Box(2+i*1.3f,.71f,4,1.25f,.24f,1.04f,0x71bcf6);
-                m.Box(2,.99f,4.2f,.75f,.67f,.32f,gold,0,0,13);
+                for(int i=0;i<3;i++)Prop(i==1?"Candy":"Arcade",-6+i*1.45f,4.51f,1.2f,1.18f);
+                for(int k=-1;k<=1;k+=2)Prop("Desk",5*k,-3.88f,4,1.49f);
+                Prop("Lounge",3.3f,4.2f,4,1.35f);
                 Planter(8.5f,4.4f,false);
             }
             if(id==1){
@@ -152,41 +115,26 @@ namespace SkyDeck
             if(id==3){
                 for(int s=-1;s<=1;s+=2)for(int j=-1;j<=1;j+=2){
                     Crate(5*s,3*j);Crate(7*s,3*j);
-                    for(int k=-1;k<=1;k+=2)m.Box(s*6+k*2,1.08f,3*j,.13f,2.16f,.17f,gold);
-                    m.Box(s*6,1.57f,3*j,4.22f,.16f,1.41f,steel);
-                    m.Box(s*6,1.95f,3*j,2.61f,.68f,1.21f,0xb7804b);
+                    Prop("Shelf",s*6,3*j);
                 }
             }
             if(id==5){
-                for(int i=0;i<4;i++){
-                    float x=i*3-4;
-                    Block(x,4.6f,2.1f,1.43f,1.66f,white);
-                    m.Box(x,.99f,3.83f,1.73f,1,.14f,ink);
-                    m.Box(x,.99f,3.73f,.67f,.17f,.05f,cyan);
-                    m.Box(x,.99f,3.73f,.17f,.67f,.05f,cyan);
-                    m.Box(x,1.72f,4.6f,2.19f,.16f,1.46f,accent);
-                }
+                for(int i=0;i<4;i++)Prop("Service",i*3-4,4.6f,2.1f,1.43f);
                 Planter(-6,-3.95f,false);
             }
             if(id==7){
-                Block(0,1,3.9f,3.9f,.39f,white);
-                m.Box(0,.41f,1,3.7f,.1f,3.7f,cyan);
-                m.Orb(0,.45f,1,1.02f,.36f,1.02f,blue);
-                m.Box(0,1.1f,1,.28f,1.62f,.28f,white);
-                m.Orb(0,1.9f,1,.83f,.21f,.83f,white);
-                m.Orb(0,2.32f,1,.43f,.46f,.43f,gold);
-                for(int i=0;i<10;i++)m.Box(.61f*Cos(i*.63f),1.22f,1+.61f*Sin(i*.63f),.064f,1.37f,.06f,cyan);
+                Prop("Spring",0,1,3.9f,3.9f);
                 for(int j=-1;j<=1;j+=2){Planter(6*j,4.6f,true);Planter(6*j,-4.5f,true);}
             }
-            Bake(Sector.Scenes[id]+" Furnishing",root);
+            if(interior||id==1)Bake(Sector.Scenes[id]+" Furnishing",root);
             m=new DeckMesh();
+            if(id==4||id==1){
+                for(int s=-1;s<=1;s+=2)for(int k=0;k<2;k++)
+                    Prop("Tower",s*(3.86f+k*6.42f),6.86f);
+            }
             if(id==6){
-                for(int k=-4;k<=4;k++){
-                    m.Box(k*3,1.6f,7.75f,2.9f,4.9f,1.7f,ink);
-                    m.Box(k*3,1.6f,6.85f,2.5f,2.01f,.19f,0x465579);
-                    for(int j=-1;j<=1;j++)m.Box(k*3+j*.53f,1.72f,6.73f,.27f,1.04f,.08f,accent,0,0,-25);
-                    m.Box(k*3,.39f,6.72f,2.75f,.11f,.14f,gold);
-                }
+                for(int k=-4;k<=4;k++)Prop("Server",k*3,8.34f);
+                Prop("Reactor",0,7.33f);
             }
             for(int k=-6;k<=6;k++)for(int s=-1;s<=1;s+=2){
                 float z=s*(13+Abs(k%3)*1.6f);

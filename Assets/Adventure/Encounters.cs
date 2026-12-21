@@ -30,7 +30,7 @@ namespace SkyDeck
             t.position=point;
             t.rotation=Quaternion.LookRotation(Flat(Pos-point));
             int life=kind==4?2550:kind==3?48:kind==2?95:kind==1?160:72;
-            enemies.Add(new Enemy{t=t,hp=life,max=life,kind=kind,timer=1.65f+.41f*(order%3),phase=order,aim=t.forward});
+            enemies.Add(new Enemy{t=t,flight=t.GetComponent<ScoutFlight>(),rig=t.GetComponent<SecurityRig>(),hp=life,max=life,kind=kind,timer=1.65f+.41f*(order%3),phase=order,aim=t.forward});
             fx.Ring(Flat(point)+Vector3.up*.05f,1.35f,PulseFX.Coral,.56f);
         }
         void Hurt(int damage){
@@ -63,11 +63,11 @@ namespace SkyDeck
             var p=e.t.position;
             var delta=Flat(Pos-p);
             var d=delta.normalized;
-            e.hit-=dt;Hover(e);
+            e.hit-=dt;Hover(e,dt);
             if(e.kind==3){
                 if(e.wind<=0&&delta.magnitude>1.6f){
                     e.t.position=room.Slide(e.t.position,d*3.5f*dt);
-                    e.t.Rotate(0,135*dt,0);
+                    e.t.rotation=Quaternion.LookRotation(d);
                     e.timer=1;
                 }else{
                     if(e.wind==0){e.wind=.78f;fx.Ring(Flat(p)+Vector3.up*.08f,2.28f,PulseFX.Coral,.78f);}
@@ -85,7 +85,7 @@ namespace SkyDeck
                 e.t.position=room.Slide(e.t.position,(d*Clamp(delta.magnitude-7,-1,1)+Vector3.Cross(d,Vector3.up)*Sin(clock+e.phase))*dt);
             }
             if(e.aim.sqrMagnitude>.1f)e.t.rotation=Quaternion.LookRotation(e.aim);
-            if(e.timer<=0){Laser(e,.26f);e.timer=3.3f;}
+            if(e.timer<=0){if(e.rig)e.rig.Fire(clock);Laser(e,.26f);e.timer=3.3f;}
         }
         float sweep;
         Vector3 sweepOrigin;
@@ -124,6 +124,7 @@ namespace SkyDeck
                 }else Tell("第三阶段   /   旋转弹幕结束后瞄准核心！",2);
             }
             e.hit-=dt;
+            if(e.rig)e.rig.Animate(clock,e.phase,e.timer,e.Flash,e.wind,stage,e.rush>0,sweep>0,dt);
             if(sweep>0){Sweep(e,dt);return;}
             if(e.wind>0){
                 e.wind-=dt;
@@ -147,6 +148,7 @@ namespace SkyDeck
             }
             if(e.timer>0)return;
             cycles++;
+            if(e.rig)e.rig.Fire(clock);
             e.timer=2.15f-stage*.19f;
             if(stage==2&&cycles%2==1){e.rush=.55f;fx.Sound(3);return;}
             if(stage==3){

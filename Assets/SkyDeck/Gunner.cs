@@ -1,99 +1,122 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace SkyDeck
 {
-    public sealed class Gunner : MonoBehaviour
+    public sealed partial class Gunner : MonoBehaviour
     {
         public Transform model;
-        [SerializeField] Transform[] joints;
-        [SerializeField] Quaternion[] rotations;
-        [SerializeField] Vector3[] positions;
-        readonly Dictionary<string,Transform> nodes = new Dictionary<string,Transform>();
-        readonly List<Transform> hair = new List<Transform>();
-        Transform Bone(string key) => nodes[key];
-        public Vector3 Muzzle => Bone("fire_01").position;
+        public AnimationClip[] clips;
+        public Vector3 Muzzle => muzzle.position;
+        public float MuzzleOffset => transform.InverseTransformPoint(Muzzle).x;
 
-        // Retain the FBX rest pose even when the scene is saved in a ready stance.
-        public void Bind()
+        readonly Dictionary<string,AnimationClip> motions = new Dictionary<string,AnimationClip>();
+        Transform muzzle;
+        Transform[] joints, legs;
+        PoseData[] rest, previous, step;
+        string current;
+        float transition, recovery, fireTime, outro;
+        bool charged;
+
+        struct PoseData
         {
-            joints = model.GetComponentsInChildren<Transform>(true);
-            rotations = new Quaternion[joints.Length];
-            positions = new Vector3[joints.Length];
+            Vector3 position,scale;
+            Quaternion rotation;
+            public PoseData(Transform t){
+                position=t.localPosition;rotation=t.localRotation;scale=t.localScale;
+            }
+            public void Restore(Transform t){
+                t.SetLocalPositionAndRotation(position,rotation);
+                t.localScale=scale;
+            }
+            public void BlendFrom(Transform t,float weight){
+                t.SetLocalPositionAndRotation(Vector3.Lerp(t.localPosition,position,weight),
+                    Quaternion.Slerp(t.localRotation,rotation,weight));
+                t.localScale=Vector3.Lerp(t.localScale,scale,weight);
+            }
+        }
+
+        void Awake(){
+            foreach(var clip in clips)motions.Add(clip.name,clip);
+            joints=model.GetComponentsInChildren<Transform>(true);
+            rest=new PoseData[joints.Length];
+            previous=new PoseData[joints.Length];
+            var lower=new List<Transform>();
             for(int i=0;i<joints.Length;i++){
-                rotations[i]=joints[i].localRotation;
-                positions[i]=joints[i].localPosition;
+                Transform t=joints[i];
+                rest[i]=new PoseData(t);
+                if(t.name=="fire_01")muzzle=t;
+                if(t.name=="Bip001 L Thigh"||t.name=="Bip001 R Thigh")
+                    lower.AddRange(t.GetComponentsInChildren<Transform>(true));
             }
-            Index();
+            legs=lower.ToArray();
+            step=new PoseData[legs.Length];
+            ResetPose();
+            roll=new DodgeRoll(transform,joints);
         }
 
-        void Awake() => Index();
-        void Index()
-        {
-            nodes.Clear(); hair.Clear();
-            foreach(var t in joints){
-                nodes[t.name]=t;
-                if(t.name.StartsWith("bone_hair_b_") || t.name.StartsWith("bone_hair_l_")) hair.Add(t);
-            }
+        public void ResetPose(){
+            roll?.Cancel();
+            current=null;
+            recovery=outro=transition=fireTime=0;
+            charged=false;
+            Sample("Normal_Idle",0,0,false,0,true);
         }
 
-        void Turn(Transform t, float x, float y=0, float z=0)
-        {
-            t.rotation=transform.rotation * Quaternion.Euler(x,y,z) * Quaternion.Inverse(transform.rotation) * t.rotation;
+        // Sample against the battle clock so pausing the map or a chip menu also freezes the rig.
+        void Sample(string name,float time,float dt,bool running,float cycle,bool instant=false){
+            if(instant || current!=name){
+                transition=instant?0:.1f;
+                if(!instant)for(int i=1;i<joints.Length;i++)previous[i]=new PoseData(joints[i]);
+                current=name;
+            }
+            // Individual clips omit constant channels. Restore those before sampling.
+            for(int i=0;i<joints.Length;i++)rest[i].Restore(joints[i]);
+            bool layer=running && name!="Move_Ing";
+            if(layer){
+                motions["Move_Ing"].SampleAnimation(model.gameObject,cycle);
+                for(int i=0;i<legs.Length;i++)step[i]=new PoseData(legs[i]);
+                for(int i=1;i<joints.Length;i++)rest[i].Restore(joints[i]);
+            }
+            motions[name].SampleAnimation(model.gameObject,time);
+            if(transition>0){
+                transition=Mathf.Max(0,transition-dt);
+                for(int i=1;i<joints.Length;i++)previous[i].BlendFrom(joints[i],transition*10);
+            }
+            if(layer)for(int i=0;i<legs.Length;i++)step[i].Restore(legs[i]);
         }
 
-        void Arm(string side,Vector3 target,float sign)
-        {
-            var upper=Bone("Bip001 "+side+" UpperArm");
-            var elbow=Bone("Bip001 "+side+" Forearm");
-            var hand=Bone("Bip001 "+side+" Hand");
-            float a=Vector3.Distance(upper.position,elbow.position);
-            float b=Vector3.Distance(elbow.position,hand.position);
-            Vector3 delta=target-upper.position;
-            float d=Mathf.Clamp(delta.magnitude,.03f,a+b-.001f);
-            Vector3 dir=delta.normalized;
-            float along=(a*a-b*b+d*d)/(2*d);
-            var pole=Vector3.ProjectOnPlane(transform.TransformDirection(new Vector3(sign,-.45f,-.65f)),dir).normalized;
-            var bend=dir*along+pole*Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
-            upper.rotation=Quaternion.FromToRotation(elbow.position-upper.position,bend)*upper.rotation;
-            elbow.rotation=Quaternion.FromToRotation(hand.position-elbow.position,target-elbow.position)*elbow.rotation;
+        public void Pose(float dt,float clock,float stride,Vector3 motion,float kick,float charge,bool shoot){
+            roll.Restore();
+            bool running=motion.sqrMagnitude>.01f&&!roll.Active;
+            float cycle=Mathf.Repeat(stride/(2*Mathf.PI),1)*motions["Move_Ing"].length;
+            recovery-=dt;
+            if(shoot){
+                charged=charge>=.75f;
+                recovery=charged?.42f:.23f;
+                fireTime=0;
+            }
+            if(charge>0&&!shoot){
+                recovery=fireTime=0;
+                if(charge<.28f)Sample("Normal_Attack_Start",charge/.28f*motions["Normal_Attack_Start"].length,dt,running,cycle);
+                else Sample("Normal_Attack_Ing",(charge-.28f)*1.24f,dt,running,cycle);
+            }else if(recovery>0){
+                // Fire on the input frame. Use the railgun's big recoil only for a charged shot.
+                Sample("Normal_Attack_Ing",charged?1.04f+fireTime*3.6f:fireTime*3,dt,running,cycle,shoot);
+                fireTime+=dt;
+            }else if(!running && recovery>-.18f && fireTime>0){
+                Sample("Normal_Attack_End",-recovery/.18f*motions["Normal_Attack_End"].length,dt,false,0);
+            }else if(running)Sample("Move_Ing",cycle,dt,false,0);
+            else Sample("Normal_Idle",Mathf.Repeat(clock,motions["Normal_Idle"].length),dt,false,0);
+            model.localPosition+=Vector3.back*(.085f*kick);
         }
 
-        public void Pose(float clock,float stride,Vector3 motion,float kick,float charge,float dodge)
-        {
-            if(nodes.Count==0) Index();
-            for(int i=0;i<joints.Length;i++){
-                joints[i].SetLocalPositionAndRotation(positions[i],rotations[i]);
-            }
-            float speed=motion.magnitude;
-            var direction=transform.InverseTransformDirection(motion);
-            float breath=Mathf.Sin(clock*3.6f);
-            float bob=.012f*breath+speed*(.049f*Mathf.Abs(Mathf.Sin(stride))-.023f)-.115f*dodge;
-            Bone("Bip001").position+=Vector3.up*bob;
-            for(int i=0;i<2;i++){
-                float swing=(i==0?1:-1)*Mathf.Sin(stride);
-                float lift=Mathf.Max(0,(i==0?1:-1)*Mathf.Cos(stride))*speed;
-                string leg=i==0?"Bip001 L ":"Bip001 R ";
-                Turn(Bone(leg+"Thigh"),-36*swing*direction.z-30*lift-22*dodge,0,32*swing*direction.x);
-                Turn(Bone(leg+"Calf"),55*lift+43*dodge);
-                Turn(Bone(leg+"Foot"),-18*lift);
-            }
-            Turn(Bone("Bip001 Spine"),8*speed+15*dodge-6*kick,29,-4*direction.x);
-            Turn(Bone("Bip001 Head"),-11-7*speed,-22,2*breath);
-            Turn(Bone("bone_hair_f_01"),0,0,6);
-            for(int i=0;i<hair.Count;i++){
-                Turn(hair[i],speed*6+3*Mathf.Sin(clock*4-i*.55f)+5*dodge,0,1.4f*Mathf.Sin(clock*3-i*.46f)-direction.x*4);
-            }
-            Turn(Bone("HaloRoot"),34);
-            Bone("HaloRoot").position+=Vector3.up*(bob+.035f*Mathf.Sin(clock*2.7f));
-            Transform weapon=Bone("Bip001_Weapon");
-            Vector3 pivot=transform.TransformPoint(.337f,.67f+bob-.03f*speed,-.025f-.11f*kick);
-            // The imported barrel points along model Y; both grips extend along -Z.
-            var barrel=transform.rotation * Quaternion.Euler(6*speed-5*kick-3*charge,0,0);
-            weapon.SetPositionAndRotation(pivot,barrel*Quaternion.LookRotation(Vector3.right,Vector3.forward)
-                * Quaternion.Euler(-90,90,0));
-            Arm("L",pivot+barrel*new Vector3(-.238f,.048f,.208f),-1);
-            Arm("R",pivot+barrel*new Vector3(-.139f,.046f,-.195f),1);
+        public void Finish(bool won,float dt){
+            roll.Cancel();
+            outro+=dt;
+            if(!won)Sample("Vital_Death",Mathf.Min(outro,motions["Vital_Death"].length),dt,false,0);
+            else if(outro<motions["Victory_Start"].length)Sample("Victory_Start",outro,dt,false,0);
+            else Sample("Victory_End",Mathf.Repeat(outro-motions["Victory_Start"].length,motions["Victory_End"].length),dt,false,0);
         }
     }
 }

@@ -88,23 +88,11 @@ namespace SkyDeck
                     lights.Box(15.65f,1.3f,z,.22f,.11f,.2f,mint);
                 }
                 for(int j=-2;j<=2;j++){
-                    if(side==1)continue;
-                    float x=j*7+1;
-                    for(int k=0;k<(j==0?1:2);k++){
-                        float y=k*.54f;
-                        m.Box(x,y+.28f,6.57f,1.01f,.52f,.71f,blue);
-                        m.Box(x,y+.48f,6.57f,1.08f,.105f,.78f,sky);
-                        m.Box(x,y+.25f,6.19f,.46f,.12f,.055f,white);
-                        for(int t=-1;t<=1;t+=2)m.Box(x+t*.39f,y+.27f,6.18f,.063f,.49f,.05f,ink);
-                    }
-                }
-                for(int j=-2;j<=2;j++){
-                    float x=j*6.2f-1.15f;
-                    m.Box(x,.09f,5.96f,1.45f,.18f,.57f,steel);
-                    m.Box(x,.29f,5.96f,1.35f,.38f,.28f,gold);
-                    for(int k=-2;k<=2;k++)m.Box(x+k*.25f,.29f,5.96f,.12f,.39f,.29f,ink,0,0,-22);
+                    if(side==0)ChapterArt.Place(root,"Pads",j*7+1,6.52f,j%2*12);
+                    ChapterArt.Place(root,"Bumper",(j*6.2f-1.15f)*(side==1?-1:1),side==1?-5.96f:5.96f);
                 }
             }
+            for(int i=-2;i<=2;i++)ChapterArt.Place(root,"Gate",i*6,8.42f);
             m.Bake("Safety rails and equipment",day,root);
             lights.Bake("Signal strips",neon,root,false);
             Buildings(root,day);
@@ -169,39 +157,6 @@ namespace SkyDeck
                 }
             }
             m.Bake("Academy promenade",day,root,false);
-        }
-
-        public static GameObject Drone(Material day,bool heavy)
-        {
-            var m=new DeckMesh();
-            int accent=heavy?0xff9f22:0xff4262;
-            m.Orb(0,0,0,.51f,.38f,.43f,ink,12);
-            m.Orb(0,.135f,-.05f,.5f,.34f,.415f,white,12);
-            m.Box(0,.445f,-.04f,.22f,.08f,.39f,ink);
-            m.Box(0,.485f,-.04f,.105f,.045f,.255f,accent);
-            m.Box(0,.1f,-.436f,.32f,.124f,.085f,ink);
-            m.Box(0,.1f,-.488f,.2f,.043f,.035f,accent);
-            m.Box(0,.015f,.38f,.62f,.22f,.15f,0x15203f);
-            m.Box(0,.025f,.466f,.43f,.09f,.036f,accent);
-            m.Box(0,.03f,.49f,.15f,.06f,.027f,0xffecd6);
-            for(int j=-1;j<=1;j+=2){
-                m.Box(.54f*j,.02f,0,.27f,.17f,.27f,ink);
-                m.Box(.72f*j,.1f,-.08f,.28f,.56f,.59f,accent,0,0,-23*j);
-                m.Box(.81f*j,.32f,-.08f,.31f,.12f,.68f,white,0,0,-23*j);
-                m.Box(.68f*j,-.19f,-.07f,.24f,.14f,.43f,ink,0,0,-23*j);
-                m.Box(.65f*j,-.28f,-.07f,.185f,.09f,.34f,mint,0,0,-23*j);
-                m.Box(.83f*j,.385f,-.08f,.25f,.05f,.49f,ink,0,0,-23*j);
-                for(int k=-1;k<=1;k++)
-                    m.Box(.85f*j,.419f,-.08f+k*.127f,.17f,.032f,.051f,steel,0,0,-23*j);
-                m.Box(.85f*j,.058f,-.08f,.054f,.18f,.42f,ink,0,0,-23*j);
-                m.Box(.878f*j,.054f,-.08f,.06f,.064f,.24f,mint,0,0,-23*j);
-                if(heavy){
-                    m.Box(.4f*j,-.19f,.28f,.26f,.24f,.79f,steel);
-                    m.Box(.4f*j,-.19f,.62f,.31f,.285f,.21f,ink);
-                    m.Box(.4f*j,-.19f,.734f,.16f,.14f,.025f,accent);
-                }
-            }
-            return m.Bake(heavy?"Amber guard":"Coral scout",day);
         }
     }
 }

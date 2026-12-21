@@ -79,7 +79,7 @@ namespace SkyDeck
                     continue;
                 }
                 float w=e.Heavy?76:57;
-                Fill(p.x-w*.5f-2,p.y-2,w+4,9,Navy);Fill(p.x-w*.5f,p.y,w*e.hp/e.max,5,e.hit>0?Snow:e.Heavy?Amber:Red);
+                Fill(p.x-w*.5f-2,p.y-2,w+4,9,Navy);Fill(p.x-w*.5f,p.y,w*e.hp/e.max,5,e.Flash>0?Snow:e.Heavy?Amber:Red);
                 if(e.kind==2&&e.timer<.82f)Sight(e);
                 if(e.kind!=3&&e.timer<.55f){
                     Fill(p.x-11,p.y-32,22,25,Red);Text("!",p.x-11,p.y-34,22,26,21,Snow);

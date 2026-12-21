@@ -2,9 +2,9 @@
 
 在 Windows 上运行 [SkyDeck.exe](../Build/SkyDeck/SkyDeck.exe)，保留同目录的 DLL 和数据文件。也可以在 Unity 2022.3.10f1 双击 [SkyDeck.unity](../Assets/Scenes/SkyDeck.unity)，按 Play 后点击 Game 窗口。
 
-[实机演示](SkyDeck.mp4) · [初始画面](SkyDeck.png) · [射击画面](SkyDeckBattle.png)
+[侦察机动作预览](CS01.mp4) · [训练场截图](CS01-Training.png) · [当前角色动作预览](Arisu-GLB.mp4) · [旧版实机演示](SkyDeck.mp4)
 
-演示由独立测试版本以模拟输入录制，时长约 14 秒，无声。试玩版使用键鼠控制，含音效。项目的默认构建入口已切换至[冒险第一章](Adventure.md)。要单独打包训练场，可在 Unity 的 Build Settings 中只勾选 SkyDeck。
+动作预览在 Unity 运行模式中使用固定镜头和模拟动作录制，无声。试玩版使用键鼠控制，含音效。项目的默认构建入口已切换至[冒险第一章](Adventure.md)。要单独打包训练场，可在 Unity 的 Build Settings 中只勾选 SkyDeck。
 
 ## 玩法
 
@@ -16,14 +16,31 @@
 | 移动鼠标 | 独立瞄准，准星对准敌机机身 |
 | 按住左键 | 连续射击 |
 | 按住右键再松开 | 蓄力攻击，准星变黄后可以贯穿多个目标 |
-| 空格或左 Shift | 冲刺，短暂无敌。没有移动输入时向准星方向冲刺 |
+| 空格或左 Shift | 翻滚闪避，短暂无敌。没有移动输入时朝准星方向翻滚，期间仍可瞄准和射击 |
 | E | 清除场上敌弹，对附近敌机造成伤害 |
 | 滚轮 | 调整镜头远近 |
 | Esc / R / H | 暂停或继续 / 立即重开 / 显示或隐藏操作提示 |
 
 ## 编辑
 
-- [Gunner.cs](../Assets/SkyDeck/Gunner.cs) 用模型骨骼驱动双臂、跑步、后坐力、头发与光环。模型不含动作片段。嘴型由 [Daylight.shader](../Assets/SkyDeck/Daylight.shader) 绘制。
+[翻滚动作预览](Aris-Roll.mp4) 在 Unity 运行模式下用固定镜头录制。前半段以正常速度展示六个方向，后半段为四分之一速度回放。动作由 [GunnerRoll.cs](../Assets/SkyDeck/GunnerRoll.cs) 驱动，约 0.33 秒内完成收腿、翻滚和起身。位移仍在前 0.16 秒内完成。
+
+- [Gunner.cs](../Assets/SkyDeck/Gunner.cs) 从 24 段内置动画中使用 8 段。移动射击时腿部使用 Move_Ing，上身使用攻击动画。游戏以 fire_01 的实际位置计算枪口偏移。
+- [ArisuImporter.cs](../Assets/SkyDeck/Editor/ArisuImporter.cs) 专门读取同目录配对的 [Arisu.glb](../Assets/Art/Arisu.glb) 和 [Arisu.aris](../Assets/Art/Arisu.aris)。Unity 中展开 .aris 可查看材质、网格和动作。更新 GLB 后可在 .aris 上选择 Reimport。
 - [DeckBattle.cs](../Assets/SkyDeck/DeckBattle.cs) 管理战斗、镜头、波次与敌机。选中场景中的 Flight deck | Survival 可调整移速与技能冷却。
-- [Campus.cs](../Assets/SkyDeck/Editor/Campus.cs) 生成教学楼、跑道、护栏和无人机。普通编辑无需重新生成。使用 Sky Deck 菜单重建会覆盖 SkyDeck 场景和生成的网格，请先另存手工修改。
-- 角色来自项目内的 [Aris_Original](../Assets/Art/Aris_Original)。[模型发布页](https://www.aplaybox.com/details/model/0AEO88ZsQvyL) 标注禁止视频以外用途及二次配布。未取得额外游戏授权，请勿传播模型、工程或试玩包。对外发布前应取得相关许可或换用已获授权的角色与武器，并核对[国服同人创作指引](https://www.taptap.cn/moment/426033992362361796)。
+- [Campus.cs](../Assets/SkyDeck/Editor/Campus.cs) 生成教学楼、跑道、护栏和重装守卫。普通编辑无需重新生成。使用 Sky Deck 菜单重建会覆盖 SkyDeck 场景和生成的网格，请先另存手工修改。
+- 普通版来自本地 [BlueArchiveModel](https://github.com/kevsoft-dev/BlueArchiveModel) 仓库。原始 FBX 仅保留为备份。模型的游戏使用与分发授权尚未确认，公开发布前请核实授权。
+
+## CS-01 侦察机
+
+[Blender 源文件](../Models/CS01.blend) · [棚拍渲染](CS01.png) · [Unity 近景](CS01-Unity.png) · [共用预制体](../Assets/Art/Scout/CS01.prefab)
+
+训练场第一波的两架红白小型机使用 CS-01。冒险模式从教学楼屋顶开始出现。机身、左右风扇、镜头和炮管共五组网格，共用一份顶点色材质。旋翼、扫描、锁定灯和炮管后坐由 [ScoutFlight.cs](../Assets/SkyDeck/ScoutFlight.cs) 按战斗时间驱动。预览视频在 Unity 中用固定镜头和模拟开火展示模型，正式游戏沿用弹丸攻击。
+
+在 Blender 中可单独隐藏 Studio 集合查看机体。以下命令从脚本重新生成源文件、FBX 和预览，会覆盖手工修改，运行前请另存修改过的模型。请从项目根目录执行。
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/build_scout.py -- --render
+```
+
+FBX 导入完成后，在 Unity 选择 Sky Deck → Rebuild CS-01 scout prefab 更新预制体和炮口位置。保留 Airframe、Fan_L、Fan_R、Optic、Cannon 五个节点名及其旋转中心。

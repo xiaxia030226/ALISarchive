@@ -62,7 +62,7 @@ namespace SkyDeck
             player.transform.position=p;
             player.transform.rotation=Quaternion.Euler(0,145,0);
             look=player.transform.forward;focus=p+Vector3.right*1.5f;
-            player.Pose(clock,0,Vector3.zero,0,0,0);
+            player.ResetPose();
             Follow(0);
             RefreshDevices();
             if(!State.Clear(target))SpawnGroup();
@@ -94,7 +94,10 @@ namespace SkyDeck
             if(loading)return true;
             if(finished){
                 Cursor.visible=true;
-                if(ending && (Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.F)))finished=ending=false;
+                if(ending && (Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.F))){
+                    finished=ending=false;
+                    player.ResetPose();
+                }
                 else if(Input.GetKeyDown(KeyCode.R))StartCoroutine(Travel(State.checkpoint,-1));
                 return true;
             }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueArchiveModel · 本地模型清单</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182d4c;background:#f1f6fb;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1220px;margin:auto;padding:32px 24px}
+header{background:#112f54;color:white;padding:28px 32px;border-radius:16px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:240px;height:240px;border:36px solid #39d9ed40;right:-26px;top:-90px;transform:skew(-24deg) rotate(28deg);border-radius:18%}
+small{font-weight:700;letter-spacing:.16em;color:#79eafa}
+h1{font-size:29px;letter-spacing:.03em;margin:7px 0}
+p{margin:6px 0 0;color:#586c83;font-size:13px}header p{color:#d4eaff;position:relative;z-index:1;font-size:15px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 14px}
+input,select,button{font:inherit;color:inherit;border-radius:8px;padding:9px 12px;border:1px solid #c7d8e9;background:white;max-width:100%}
+input{flex:auto;min-width:200px}select,button,summary{cursor:pointer}
+button{background:#1664b1;color:white;font-weight:600;border:none}
+section{border:1px solid #dbe7f3;border-radius:14px;overflow:auto;background:#fff;margin:12px 0}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:14px}
+th,td{padding:12px 14px;border-bottom:1px solid #e5edf5}th{background:#e3eef8;color:#445d76;text-align:left}
+tr:hover{background:#f6fbff}td:first-child{font-weight:600}
+mark{display:inline-block;background:#e2f7f4;color:#097564;font-size:12px;border-radius:5px;padding:2px 7px}
+.dim{color:#728398;background:#edf2f7}
+.tag{background:#e0eeff;color:#195696;margin-left:6px}
+summary{color:#1567a8;font-weight:600}code{font-size:12px;color:#395474;display:block;line-height:1.9}details[open] code{white-space:normal;max-width:230px;overflow-wrap:anywhere}
+#count{font-weight:600;color:#23609a}
+@media(max-width:760px){main{padding:14px}header{padding:20px}h1{font-size:23px}input{width:100%}select{flex:auto}th,td{padding:10px}}
+</style>
+<main>
+<header><small>ALIS ARCHIVE　/　LOCAL ASSETS</small><h1>角色模型清单</h1><p id="stats"></p></header>
+<div class="controls">
+<input id="q" type="search" placeholder="搜索中文名、文件名、版本或动作，如 爱丽丝 / Move_Ing" aria-label="搜索模型">
+<select id="version" aria-label="版本"><option value="">全部版本</option></select>
+<select id="kind" aria-label="动作筛选">
+<option value="">全部模型</option><option value="core">待机、跑动、射击齐全</option><option value="pilot">主角所用 8 段同名动作</option><option value="muzzle">有 fire_01 节点</option><option value="none">无动画</option></select>
+<select id="order" aria-label="排序"><option value="">按角色分组</option><option value="count">动画数从多到少</option><option value="size">文件从大到小</option></select>
+<button id="reset">重置</button></div>
+<div id="count" aria-live="polite"></div>
+<p>展开动画数查看原始片段名。战斗三项按 Normal_Idle、Move_Ing 和 Normal_Attack_Ing 的精确名称检查。同名动作不保证骨骼兼容。</p>
+<section><table><thead><tr><th>角色</th><th>版本</th><th>源文件</th><th>战斗三项</th><th>动画</th><th>关节</th><th>网格</th><th>贴图</th><th>MiB</th></tr></thead><tbody id="list"></tbody></table></section>
+<p>来源为本地 BlueArchiveModel 目录。角色按文件名去掉括号后缀分组，中文名仅供检索。关节数按蒙皮去重。清单不包含模型文件或发布许可。</p>
+</main>
+<script>
+const models=__DATA__;
+const el=id=>document.getElementById(id);
+el("stats").textContent=models.length+" 个 GLB　 /　"+new Set(models.map(m=>m.base)).size+" 组角色　 /　"+models.filter(m=>m.core).length+" 个含战斗三项　 /　"+models.reduce((n,m)=>n+m.count,0).toLocaleString()+" 段动画";
+for(const v of [...new Set(models.map(m=>m.version))].sort((a,b)=>a.localeCompare(b,'zh'))){
+ el('version').add(new Option(v,v));
+}
+function render(){
+ const words=el('q').value.trim().toLowerCase().split(/\s+/), k=el('kind').value,v=el('version').value,o=el('order').value;
+ const rows=models.filter(m=>(!v||m.version===v)&&(!k||(k==='none'?m.count===0:m[k]))&&words.every(w=>[m.name,m.file,m.version,...m.clips].join(' ').toLowerCase().includes(w)));
+ if(o)rows.sort((a,b)=>b[o]-a[o]);
+ el("count").textContent="显示 "+rows.length+" / "+models.length+" 个模型";
+ el("list").replaceChildren();
+ for(const m of rows){
+  const tr=el("list").insertRow();
+  const cell=(text='')=>{let x=tr.insertCell();x.textContent=text;return x};
+  const add=(parent,tag,text,cls='')=>{let x=document.createElement(tag);x.className=cls;x.textContent=text;parent.append(x);return x};
+  const name=cell(m.name);if(m.file==='Arisu.glb')add(name,'mark','当前主角','tag');
+  cell(m.version);cell(m.file);add(cell(),'mark',m.core?'齐全':'未集齐',m.core?'':'dim');
+  if(m.count){const d=add(cell(),'details','');add(d,'summary',m.count+' 段');for(const c of m.clips)add(d,'code',c)}else cell('0');
+  cell(m.bones);cell(m.meshes);cell(m.images);cell(m.size.toFixed(2));
+ }
+}
+for(const id of ['q','version','order','kind'])el(id).oninput=render;
+el('reset').onclick=()=>{for(const id of ['q','version','order','kind'])el(id).value='';render()};
+render();
+</script></html>

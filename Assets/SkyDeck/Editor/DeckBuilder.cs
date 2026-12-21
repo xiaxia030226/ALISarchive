@@ -9,9 +9,8 @@ namespace SkyDeck
     public static class DeckBuilder
     {
         const string folder="Assets/SkyDeck/Generated/";
-        const string source="Assets/Art/Aris_Original/Aris_Original";
         const string scene="Assets/Scenes/SkyDeck.unity";
-        static Material Mat(string key,float unlit=0,bool actor=false)
+        static Material Mat(string key,float unlit=0)
         {
             string path=folder+key+".mat";
             var m=AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -20,15 +19,32 @@ namespace SkyDeck
                 AssetDatabase.CreateAsset(m,path);
             }
             m.SetFloat("_Unlit",unlit);
-            m.SetFloat("_Face",actor?1:0);
-            if(actor){
-                m.mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Aris_Original/"+key+".png");
-                m.SetFloat("_Smile",key.EndsWith("EyeMouth")?1:0);
-                m.SetFloat("_Edge",key.EndsWith("Body")||key.EndsWith("Weapon")||key.EndsWith("Hair")?.0022f:0);
-                m.SetColor("_Tint",key.EndsWith("Halo")?new Color(.28f,.89f,1):key.EndsWith("Eyebrow")?new Color(.17f,.18f,.3f):key.EndsWith("Glow")?new Color(.1f,.86f,1):Color.white);
-            }
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        static void AttachRig(Gunner actor){
+            var source=AssetDatabase.LoadAssetAtPath<GameObject>(ArisuImporter.AssetPath);
+            if(!source)throw new InvalidDataException("Import Arisu.glb and Arisu.aris before building the deck.");
+            var instance=(GameObject)PrefabUtility.InstantiatePrefab(source,actor.transform);
+            actor.model=instance.transform;
+            actor.model.localScale=Vector3.one*1.9f;
+            actor.model.localPosition=Vector3.up*.03f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(actor.model);
+            actor.clips=AssetDatabase.LoadAllAssetsAtPath(ArisuImporter.AssetPath).OfType<AnimationClip>()
+                .OrderBy(clip=>clip.name,System.StringComparer.Ordinal).ToArray();
+            EditorUtility.SetDirty(actor);
+        }
+
+        public static void ReplacePilot(){
+            foreach(string file in new[]{scene,"Assets/Scenes/Adventure.unity"}){
+                var world=EditorSceneManager.OpenScene(file);
+                var actor=Object.FindObjectOfType<Gunner>();
+                var old=actor.model;
+                AttachRig(actor);
+                if(old)Object.DestroyImmediate(old.gameObject);
+                if(!EditorSceneManager.SaveScene(world))throw new IOException(file);
+            }
         }
 
         [MenuItem("Sky Deck/Rebuild generated scene")]
@@ -58,19 +74,7 @@ namespace SkyDeck
             cam.orthographic=true;
             cam.orthographicSize=4.85f;
             var actor=new GameObject("Aris | Railgun").AddComponent<Gunner>();
-            var model=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(source+".fbx"));
-            PrefabUtility.UnpackPrefabInstance(model,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
-            actor.model=model.transform;
-            model.transform.SetParent(actor.transform,false);
-            model.transform.localScale=Vector3.one*190;
-            foreach(var r in model.GetComponentsInChildren<Renderer>(true)){
-                r.sharedMaterials=r.sharedMaterials.Select(m=>Mat(m.name,m.name.Contains("Face")||m.name.Contains("Eye")||m.name.Contains("Halo")||m.name.Contains("Glow")?1:.38f,true)).ToArray();
-                if(r is SkinnedMeshRenderer skin)skin.updateWhenOffscreen=true;
-            }
-            var animator=model.GetComponent<Animator>();
-            if(animator)Object.DestroyImmediate(animator);
-            actor.Bind();
-            actor.Pose(.2f,0,Vector3.zero,0,0,0);
+            AttachRig(actor);
             actor.transform.rotation=Quaternion.Euler(0,132,0);
             cam.transform.rotation=Quaternion.Euler(33,20,0);
             cam.transform.position=Vector3.up*.83f-cam.transform.forward*23;
@@ -80,8 +84,8 @@ namespace SkyDeck
             Campus.Make(day,neon);
             actor.transform.position=new Vector3(-3.5f,0,0);
             actor.transform.rotation=Quaternion.Euler(0,145,0);
-            var scout=Campus.Drone(day,false);
-            var guard=Campus.Drone(day,true);
+            var scout=ScoutBuilder.InstantiateScout();
+            var guard=ChapterArt.Robot("Guard",true);
             scout.transform.position=new Vector3(3,.87f,1.7f);
             guard.transform.position=new Vector3(5,.88f,-2);
             guard.transform.localScale=Vector3.one*1.24f;

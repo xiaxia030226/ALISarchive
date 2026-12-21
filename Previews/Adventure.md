@@ -2,7 +2,7 @@
 
 从游戏开发部出发，调查校园断电的原因，找回武器能力，把联络信号送到中央广场。
 
-[Windows 试玩版](../Build/Adventure/Adventure.exe) · [实机片段](Adventure.mp4) · [Unity 入口](../Assets/Scenes/Adventure.unity)
+[Windows 试玩版](../Build/Adventure/Adventure.exe) · [新版战斗录像](Chapter-Combat.mp4) · [八区全景](Chapter-Areas.png) · [当前角色动作预览](Arisu-GLB.mp4) · [旧版实机片段](Adventure.mp4) · [Unity 入口](../Assets/Scenes/Adventure.unity)
 
 直接运行 Adventure.exe，保留同目录的数据文件。用 Unity 2022.3.10f1 编辑时，打开 Adventure.unity 后按 Play。关卡在运行时按需加载，编辑单个关卡请打开 [Areas](../Assets/Adventure/Areas)。原有 [SkyDeck 训练场](../Assets/Scenes/SkyDeck.unity) 可单独运行。
 
@@ -15,7 +15,7 @@
 | WASD、鼠标移动 | 沿屏幕方向移动、独立瞄准 |
 | 左键、右键 | 连射、蓄力后松开。准星变黄时可贯穿 |
 | E | 电磁脉冲，清除敌弹、攻击周围敌人，触发部分机关 |
-| 空格或左 Shift | 向移动方向冲刺，静止时朝准星冲刺 |
+| 空格或左 Shift | 取得冲刺核心后，沿移动方向翻滚闪避。静止时朝准星翻滚，期间仍可瞄准和射击 |
 | F | 过门、操作终端、拾取芯片与能力核心 |
 | M | 查看区域连通关系、探索状态与收集进度 |
 | Tab、数字 1–5 | 打开芯片面板、装备或卸下对应芯片。共 3 点装备容量 |
@@ -27,7 +27,7 @@
 
 两个绿色终端分别位于游戏开发部和维修站。靠近按 F 回满生命并设置复活地点。换区、清除整区、触发机关、获得与更换芯片时自动保存。重新启动从最近终端开始，未清完的战区会重新布置敌人。
 
-Windows 默认存档文件为 `%USERPROFILE%\AppData\LocalLow\DefaultCompany\ALISarchive\Skyline-Chapter1.json`，同名 .bak 保留上一次写入的版本。需要重新开始时，先按 Esc，再长按 N 两秒。此操作会清空本章进度。
+Windows 版从 0.1.0 起使用 `%USERPROFILE%\AppData\LocalLow\ALISarchive\晴空之下的勇者\Skyline-Chapter1.json` 存档，同名 .bak 保留上一次写入的版本。旧版存档位于 `%USERPROFILE%\AppData\LocalLow\DefaultCompany\ALISarchive`。需要重新开始时，先按 Esc，再长按 N 两秒。此操作会清空本章进度。
 
 <details>
 <summary>卡关提示与收集路线（包含剧透）</summary>
@@ -39,10 +39,38 @@ Windows 默认存档文件为 `%USERPROFILE%\AppData\LocalLow\DefaultCompany\ALI
 5. 在安保中枢中央领取冲刺核心，乘南侧升降梯回到开发部。再去屋顶，在电网前向北冲刺。拿到快速推进芯片，前往广场，绕过喷泉后操作东侧通讯台。
 </details>
 
+## 第一章场景与战斗表现
+
+[四种小怪](Security.png) · [巡航守卫](Sentinel.png) · [蓄力贯穿](Railgun.png)
+
+新版录像来自 Unity 运行模式。为看清动作，测试脚本隐藏了界面，安排了目标位置、开火和 Boss 阶段切换。正式游戏仍由你控制爱丽丝。
+
+- 重装机双弹舱会抬升、后坐。狙击机瞄准时展开翼面并伸出导轨。自爆机接近时收腿，环灯加速。
+- 巡航守卫会在生命降至 70% 和 35% 时切换阶段。冲撞或扫射结束后，核心放大，此时伤害提高 60%。
+- 普通炮弹停在首个命中点。蓄力达到 75% 后贯穿敌人，依然受墙和机关阻挡。伤害在开火帧结算，弹芯飞到时播放受击效果。
+
+[Blender 源文件](../Models)和 [Unity 模型](../Assets/Art/Chapter)分别存放。用 Blender 5.3 在项目根目录运行以下命令可以重新生成文件，运行前请备份手改的模型。
+
+```powershell
+$blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
+foreach ($model in 'Guard','Marksman','Mine','Sentinel') {
+    & $blender -b --factory-startup --python-exit-code 1 -P Tools/build_security.py -- $model
+}
+& $blender -b --factory-startup --python-exit-code 1 -P Tools/build_campus.py
+```
+
+保留 FBX 部件名称和轴心。改动模块布局或节点后，先在 Unity 里执行 Sky Deck → Rebuild generated scene，再执行 Rebuild chapter one。这两步会覆盖生成场景。动作代码见 [SecurityRig.cs](../Assets/SkyDeck/SecurityRig.cs)，弹道绘制见 [RailFX.cs](../Assets/SkyDeck/RailFX.cs)。
+
 ## 工程与验证
 
 默认构建入口为 Adventure。Unity 菜单 Sky Deck → Build chapter one for Windows 可单独构建第一章。Rebuild chapter one 会重建入口、8 个区域及生成网格，手工修改关卡前请备份。
 
-游戏使用项目自带角色、武器、训练场及原有控制脚本。新增场景布局和网格生成代码在 [Editor](../Assets/Adventure/Editor)，战斗与地图逻辑在 [Adventure](../Assets/Adventure)。演示片段为测试版本模拟键鼠输入录制的无声剪辑。Windows 试玩版使用手动输入，有游戏音效。
+游戏使用项目自带角色、武器、训练场及原有控制脚本。新增场景布局和网格生成代码在 [Editor](../Assets/Adventure/Editor)，战斗与地图逻辑在 [Adventure](../Assets/Adventure)。旧版实机片段为模拟键鼠输入录制的无声剪辑。Windows 试玩版使用手动输入，有游戏音效。
 
-[角色模型发布页](https://www.aplaybox.com/details/model/0AEO88ZsQvyL) 标注禁止视频以外用途和二次配布。尚未确认额外游戏授权，请勿分发工程或试玩包。对外发布前需解决模型和角色授权问题。
+冒险和训练场共用普通版 [Arisu.glb](../Assets/Art/Arisu.glb) 与[角色动画控制器](../Assets/SkyDeck/Gunner.cs)。[模型来源](https://github.com/kevsoft-dev/BlueArchiveModel)未明确授予游戏分发许可，公开发布前请核实授权。
+
+## 模型目录
+
+[可搜索的离线清单](BlueArchiveModel.html) · [Excel 可读的 CSV](BlueArchiveModel.csv)
+
+在项目根目录运行 `python Tools/model_catalog.py` 可重新扫描同级的 BlueArchiveModel 目录。也可将其他目录路径作为第一个参数传入。脚本只读取 GLB 的 JSON 头，不会复制或改动原仓库的文件。动作名称匹配仅用于初选，仍需分别检查骨骼、握持姿势和材质。

@@ -21,7 +21,9 @@ namespace SkyDeck
         MaterialPropertyBlock tint;
         AudioSource audioSource;
 
+        internal RailFX rail;
         void Awake(){
+            rail=new RailFX(this);
             tint=new MaterialPropertyBlock();
             audioSource=gameObject.AddComponent<AudioSource>();
             for(int k=0;k<5;k++){
@@ -40,7 +42,7 @@ namespace SkyDeck
             }
         }
         public void Sound(int key)=>audioSource.PlayOneShot(sounds[key],key==0?.23f:.4f);
-        void OnDestroy(){foreach(var clip in sounds.Values)Destroy(clip);}
+        void OnDestroy(){rail?.Dispose();foreach(var clip in sounds.Values)Destroy(clip);}
         void Spawn(Mesh mesh,Vector3 p,Quaternion rot,Vector3 size,Vector3 finish,Color color,float duration,Vector3 velocity)
         {
             Flash f=null;
@@ -57,6 +59,7 @@ namespace SkyDeck
             tint.SetColor("_Tint",color);f.renderer.SetPropertyBlock(tint);
         }
         public void Tick(float dt){
+            rail.Tick(dt);
             foreach(var f in pool){
                 if(!f.t.gameObject.activeSelf)continue;
                 f.age+=dt;
@@ -64,7 +67,7 @@ namespace SkyDeck
                 else{f.t.position+=f.velocity*dt;f.t.localScale=Vector3.Lerp(f.size,f.finish,f.age/f.duration);}
             }
         }
-        public void Clear(){foreach(var f in pool)f.t.gameObject.SetActive(false);}
+        public void Clear(){rail.Clear();foreach(var f in pool)f.t.gameObject.SetActive(false);}
         public void Ring(Vector3 p,float radius,Color c,float life=.32f){
             Spawn(hoop,p,Quaternion.identity,Vector3.one*.25f,Vector3.one*radius,c,life,Vector3.zero);
         }
