@@ -11,7 +11,7 @@ namespace SkyDeck
         struct Event {
             public Vector3 start,end;
             public float energy,age,travel;
-            public bool impact;
+            public bool impact,perfect,sword;
             public GameObject wreck;
         }
         readonly List<Event> events=new List<Event>(16);
@@ -54,9 +54,9 @@ namespace SkyDeck
         public void Impact(Vector3 point,float distance,float energy,GameObject wreck=null){
             events.Add(new Event{impact=true,wreck=wreck,start=point,age=-Flight(distance),energy=energy});
         }
-        public void Launch(Vector3 a,Vector3 b,float energy,Transform camera){
+        public void Launch(Vector3 a,Vector3 b,float energy,Transform camera,bool perfect=false,bool sword=false){
             right=camera.right;up=camera.up;eye=-camera.forward;
-            events.Add(new Event{start=a,end=b,travel=Flight((b-a).magnitude),energy=energy});
+            events.Add(new Event{start=a,end=b,perfect=perfect,sword=sword,travel=Flight((b-a).magnitude),energy=energy});
             Tick(0);
         }
         public void Tick(float dt){
@@ -75,6 +75,7 @@ namespace SkyDeck
                 events[i]=e;
                 if(e.age<0)continue;
                 if(e.impact)Detonate(e.start,e.age,e.energy);
+                else if(e.sword)LightSword(e);
                 else Shell(e);
             }
             renderer.enabled=vertices.Count>0;
@@ -152,11 +153,39 @@ namespace SkyDeck
             Glow(head,.39f*scale,Blue,fade);
             Glow(head,.268f*scale,Cyan,fade);
             Glow(head,.198f*scale,White,fade);
+            if(e.perfect){
+                for(int i=-1;i<=1;i+=2){
+                    Vector3 edge=side*(i*w*1.7f);
+                    Streak(tail+edge,head+edge*.34f,0,.105f,Amber,fade);
+                    Hoop(head-forward*length*(.36f+.09f*i),side,across,w*2,.066f,Amber,fade);
+                }
+            }
             if(e.energy>=.75f){
                 Hoop(head-forward*length*.13f,side,across,w*1.43f,.046f,Cyan,fade);
                 Hoop(head-forward*length*.26f,side,across,w*1.73f,.028f,Violet,fade);
             }
         }
+        void LightSword(Event e){
+            float a=Clamp01(1-Max(0,e.age-e.travel)/.26f);
+            float width=a*(1.32f+.085f*Sin(e.age*91));
+            Vector3 beam=e.end-e.start,dir=beam.normalized;
+            Vector3 side=Vector3.Cross(dir,eye).normalized,across=Vector3.Cross(side,dir);
+            var tip=e.start+beam*Clamp01((e.age+.012f)/Max(.001f,e.travel));
+            Streak(e.start,tip,2*width,2.45f*width,Blue,a);
+            Streak(e.start,tip,1.24f*width,1.66f*width,Cyan,a);
+            Streak(e.start,tip,width*.82f,width,White,a);
+            for(int i=0;i<6;i++){
+                float angle=i*PI/3+e.age*20;
+                var d=(side*Cos(angle)+across*Sin(angle))*width;
+                Streak(e.start+d*.58f,tip+d*1.21f,.032f,.091f,i%2==0?White:Cyan,a);
+                float t=Repeat(i/6f+e.age*1.82f,1);
+                Hoop(Vector3.Lerp(e.start,tip,t),side,across,width*(.88f+t*.6f),.059f,Cyan,a);
+            }
+            Glow(tip,width*1.94f,White,a);
+            Glow(e.start,width*1.43f,Cyan,a);
+            Glow(e.start,width*.85f,White,a);
+        }
+
         void Detonate(Vector3 point,float t,float energy){
             // Bias towards the camera so the burst is visible over the target shell.
             var p=point+eye*1.34f;

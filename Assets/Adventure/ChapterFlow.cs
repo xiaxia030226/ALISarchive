@@ -36,7 +36,7 @@ namespace SkyDeck
         }
         IEnumerator Travel(int target,int from){
             loading=true;
-            EmptyArena();
+            EmptyArena();ResetCombat(from<0);
             if(room)yield return SceneManager.UnloadSceneAsync(room.gameObject.scene);
             #if UNITY_EDITOR
             if(SceneUtility.GetBuildIndexByScenePath(Sector.Path(target))<0)
@@ -47,6 +47,7 @@ namespace SkyDeck
                 yield return SceneManager.LoadSceneAsync(Sector.Path(target),LoadSceneMode.Additive);
             foreach(var root in SceneManager.GetSceneByPath(Sector.Path(target)).GetRootGameObjects())
                 if(root.TryGetComponent<Sector>(out room))break;
+            if(!State.Has(target,State.visited))arrival=2.6f;
             State.visited|=1<<target;
             finished=paused=ending=false;page=Page.None;near=null;
             charge=shot=kick=shake=hurt=hitMark=dodge=rest=notice=0;
@@ -121,7 +122,7 @@ namespace SkyDeck
             holdReset=0;
             if(!CanCharge&&Input.GetMouseButton(1))Tell("在教学楼屋顶完成战斗，解锁蓄力贯穿炮。",1.5f);
             if(!CanPulse&&Input.GetKeyDown(KeyCode.E))Tell("在物资仓库找回供电模块，解锁电磁脉冲。");
-            if(!State.dash&&Input.GetKeyDown(KeyCode.Space))Tell("击败安保中枢的守卫，解锁电磁冲刺。");
+            if(Casting)return false;
             if(Input.GetKeyDown(KeyCode.F)&&near!=null&&near.model.gameObject.activeSelf){
                 Use(near);return true;
             }
@@ -146,7 +147,7 @@ namespace SkyDeck
             if(Area==6&&!State.won)return "安保封锁中";
             if(Area==2&&s.id==4&&!State.Has(7,State.gates))return "先去南侧仓库取供电模块";
             if(Area==4&&s.id==5&&!BridgeOn)return "射击两枚黄色开关";
-            if(s.id==7&&!State.Has(1,State.gates))return "需要穿越电网";
+            if(s.id==7&&(!State.dash||!State.Has(1,State.gates)))return "需要穿越电网";
             if((s.id>Area||Area==3)&&!State.Clear(Area))return "清除本区敌人";
             return null;
         }
@@ -162,17 +163,20 @@ namespace SkyDeck
                     hp=State.MaxHealth;State.checkpoint=Area;
                     Tell("维修完成，进度已保存。可以在暂停菜单返回这里。");break;
                 case Device.Archive:
+                    Reward("电磁脉冲","清除弹幕并打击周围敌人","E  释放");
                     State.gates|=1<<7;Tell("获得供电模块，解锁 E 电磁脉冲！返回训练场，向东走。",4);break;
                 case Device.Cache:
                     State.found|=1<<s.id;
                     if(room.Annex)State.secrets|=1<<Area;
                     bool fit=Loadout+Expedition.Costs[s.id]<=3;
                     if(fit){State.equipped|=1<<s.id;if(s.id==0)hp+=30;}
-                    Tell(Expedition.Names[s.id]+(fit?" 已装备   ·   ":" 已收集   ·   ")+Expedition.Effects[s.id]+"    [Tab] 管理",4);
+                    fx.OpenCache(s.Point);
+                    Reward(Expedition.Names[s.id],Expedition.Effects[s.id],(fit?"已装备":"已收集")+"   Tab  管理");
                     break;
                 case Device.Core:
                     State.dash=true;dash=0;hp=State.MaxHealth;
-                    Tell("解锁电磁冲刺！走南侧升降梯返回开发部，再去屋顶。",5);break;
+                    Reward("电磁冲刺","冲刺可穿越屋顶电网","空格  冲刺");
+                    Tell("冲刺已强化！走南侧升降梯返回开发部，再去屋顶。",5);break;
                 case Device.Console:
                     State.complete=true;ending=finished=true;break;
                 case Device.Barrier:
@@ -242,7 +246,7 @@ namespace SkyDeck
                     else{
                         State.cleared|=1<<Area;
                         if(Area==6){State.won=true;Tell("安保机停止运转。到场地中央领取冲刺核心。",5);}
-                        else if(Area==1)Tell("解锁蓄力贯穿炮！按住右键，准星变黄后松开。",5);
+                        else if(Area==1)Reward("蓄力贯穿炮","黄标贯穿，满蓄闪光时松开可增伤","按住右键");
                         else if(Groups>0)Tell("本区安全  ·  通行限制解除");
                         RefreshDevices();chapter.Save();if(Groups>0)fx.Sound(4);
                     }

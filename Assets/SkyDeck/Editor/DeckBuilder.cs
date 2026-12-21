@@ -91,6 +91,7 @@ namespace SkyDeck
             guard.transform.localScale=Vector3.one*1.24f;
             scout.transform.rotation=guard.transform.rotation=Quaternion.Euler(0,-90,0);
             var battle=new GameObject("Flight deck | Survival").AddComponent<DeckBattle>();
+            battle.portrait=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/ArisIcon.png");
             battle.view=cam;battle.player=actor;battle.scout=scout;battle.guard=guard;
             var fx=new GameObject("Ion trails").AddComponent<PulseFX>();
             fx.lightMaterial=neon;battle.fx=fx;

@@ -1,0 +1,31 @@
+Shader "SkyDeck/Shockwave" {
+ SubShader {
+  Tags { "Queue"="Transparent+5" "RenderType"="Transparent" }
+  GrabPass { "_SkyDeckFrame" }
+  Pass {
+   Cull Off ZWrite Off
+   CGPROGRAM
+   #pragma vertex vert
+   #pragma fragment frag
+   #include "UnityCG.cginc"
+   sampler2D _SkyDeckFrame;
+   float _Phase;
+   struct v2f { float4 pos:SV_POSITION; float4 grab:TEXCOORD0; float2 local:TEXCOORD1; };
+   v2f vert(appdata_base v){
+     v2f o;
+     o.pos=UnityObjectToClipPos(v.vertex);
+     o.grab=ComputeGrabScreenPos(o.pos);
+     o.local=v.vertex.xy;
+     return o;
+   }
+   float4 frag(v2f i):SV_Target{
+     float d=length(i.local)-(.16+.7*_Phase);
+     clip(.125-abs(d));
+     float ripple=(1-_Phase)*sin(d*25)*(1-abs(d)*8);
+     float2 uv=i.grab.xy/i.grab.w+i.local*float2(1,_ProjectionParams.x)*ripple*.036;
+     return tex2D(_SkyDeckFrame,uv)+float4(0,.09,.14,0)*abs(ripple);
+   }
+   ENDCG
+  }
+ }
+}

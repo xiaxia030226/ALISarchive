@@ -26,11 +26,11 @@ namespace SkyDeck
                 case Device.Exit:case Device.Lift:return Sector.Titles[s.id];
                 case Device.Clinic:return "维修 / 存档";
                 case Device.Cache:return "芯片箱";
-                case Device.Core:return "电磁冲刺";
+                case Device.Core:return "冲刺核心";
                 case Device.Archive:return "供电模块";
                 case Device.Console:return "发送信号";
                 case Device.Switch:return "射击";
-                case Device.Barrier:return Area==1?(State.dash?"空格  冲刺":"冲刺电网"):Area==3?"蓄力击破":"E  脉冲";
+                case Device.Barrier:return Area==1?(State.dash?"空格  冲刺":"需要冲刺核心"):Area==3?"蓄力击破":"E  脉冲";
                 default:return "";
             }
         }
@@ -48,7 +48,7 @@ namespace SkyDeck
             float x=uiWidth*.5f-233;
             Panel(x,22,466,58,Red);
             Text("巡航守卫    /    0"+stage+(e.wind>0?"    核心暴露！":e.rush>0?"    冲撞！":sweep>0?"    扫射！":""),x,24,466,33,18,e.wind>0?Amber:Snow);
-            Fill(x+14,63,438f*e.hp/e.max,8,Red);
+            HealthBar(x+14,63,438,8,e.hp,e.loss,e.max,Red);
             foreach(float r in new[]{.35f,.7f})Fill(x+14+438*r,61,2,12,Snow);
         }
         void ChapterHud(float mid,float bottom){
@@ -74,17 +74,6 @@ namespace SkyDeck
             Text(Sector.Titles[Area],102,21,175,57,21,Snow);
             Panel(uiWidth-353,22,330,57,Amber);
             Text(Objective(),uiWidth-349,21,323,57,17,Snow);
-            Panel(24,bottom,273,55,Aqua);
-            Text("爱丽丝      "+hp+" / "+State.MaxHealth,28,bottom,267,44,20,Snow);
-            Fill(33,bottom+44,256f*hp/State.MaxHealth,6,hp<30?Red:Aqua);
-            if(CanPulse)Meter(uiWidth-335,bottom,138,"E","脉冲",pulse,pulseCooldown);
-            else {Panel(uiWidth-335,bottom,138,53,CanCharge?Aqua:Amber);Text(CanCharge?"右键  贯穿":"基础炮",uiWidth-332,bottom,135,52,17,Snow);}
-            if(State.dash)Meter(uiWidth-182,bottom,158,"空","冲刺",dash,DashLimit);
-            else {Panel(uiWidth-182,bottom,158,53,Amber);Text("芯片   "+Loadout+" / 3",uiWidth-180,bottom,156,52,18,Snow);}
-            if(help){
-                Fill(mid-365,bottom+6,730,43,Navy);
-                Text("WASD 移动    左键 射击    "+(State.dash?"空格 冲刺":CanCharge?"右键 蓄力":"滚轮 缩放")+"    F 互动    M 地图    Tab 芯片    Esc 暂停",mid-365,bottom+6,730,43,16,Snow);
-            }
             if(notice>0||chapter.SaveError){
                 Panel(mid-320,bottom-64,640,42,Amber);
                 Text(chapter.SaveError?"无法写入进度，请检查存档目录":message,mid-317,bottom-64,634,42,17,Snow);
@@ -127,12 +116,12 @@ namespace SkyDeck
             float y=uiHeight*.5f;
             Panel(mid-600,y-266,1200,532,Aqua);
             Text("校园导览   /   第一章",mid-570,y-247,1140,48,26,Snow);
-            Text("基础炮   "+(CanCharge?"  +  贯穿炮":"")+(CanPulse?"  +  电磁脉冲":"")+(State.dash?"  +  冲刺":""),mid+126,y+87,423,50,17,Aqua);
+            Text((State.dash?"电磁冲刺":"基础冲刺")+"  /  光之剑"+(CanCharge?"  /  贯穿炮":"")+(CanPulse?"  /  电磁脉冲":""),mid+126,y+87,423,50,17,Aqua);
             float[] x={-490,-295,-100,-100,95,290,485,-295};
             float[] z={0,0,0,116,0,0,0,-116};
             Fill(mid-490,y-2,975,4,Aqua);Fill(mid-102,y,4,116,Aqua);
             Fill(mid-297,y-116,4,116,State.dash?Aqua:Color.gray);
-            if(State.won){
+            if(State.dash){
                 Fill(mid-490,y-166,975,3,Amber);
                 Fill(mid-490,y-166,3,166,Amber);Fill(mid+485,y-166,3,166,Amber);
                 Text("升降梯捷径",mid-80,y-198,160,32,16,Amber);

@@ -1361,6 +1361,7 @@ MonoBehaviour:
   moveSpeed: 5.6
   dashCooldown: 1.6
   pulseCooldown: 5
+  portrait: {fileID: 2800000, guid: c4b61081884c0e1428c3da66bf429730, type: 3}
 --- !u!4 &954555673
 Transform:
   m_ObjectHideFlags: 0

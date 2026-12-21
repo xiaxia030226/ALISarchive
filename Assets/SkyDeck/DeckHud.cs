@@ -22,6 +22,14 @@ namespace SkyDeck
         }
         T Take<T>(float x,float y,float w,float h,Color color,float angle=0) where T:Graphic
         {
+            // Reuse graphics even when floating labels change the draw order.
+            if(used<elements.Count && !(elements[used] is T)){
+                for(int i=used+1;i<elements.Count;i++)if(elements[i] is T){
+                    var found=elements[i];
+                    elements.RemoveAt(i);elements.Insert(used,found);
+                    found.transform.SetSiblingIndex(used);break;
+                }
+            }
             if(used>=elements.Count || !(elements[used] is T)){
                 var obj=new GameObject(typeof(T).Name,typeof(RectTransform));
                 obj.transform.SetParent(canvas.transform,false);obj.transform.SetSiblingIndex(used);
@@ -54,19 +62,14 @@ namespace SkyDeck
             var v=view.WorldToScreenPoint(p);
             return new Vector2(v.x/scale,uiHeight-v.y/scale);
         }
-        void Meter(float x,float y,float w,string key,string name,float time,float duration){
-            Panel(x,y,w,53,time>0?Color.gray:Aqua);
-            Fill(x+12,y+10,31,29,Snow);Text(key,x+12,y+9,31,29,17,Navy);
-            Text(time>0?time.ToString("0.0")+" s":name,x+43,y+2,w-43,42,17,Snow);
-            Fill(x+8,y+47,(w-12)*(1-time/duration),3,Aqua);
-        }
         void DrawHud(){
             used=0;
-            scale=Mathf.Min(Screen.width/1440f,Screen.height/810f);
+            scale=Mathf.Min(view.pixelWidth/1440f,view.pixelHeight/810f);
             canvas.scaleFactor=scale;
-            uiWidth=Screen.width/scale;uiHeight=Screen.height/scale;
+            uiWidth=view.pixelWidth/scale;uiHeight=view.pixelHeight/scale;
             float mid=uiWidth*.5f,bottom=uiHeight-79;
             if(chapter && loading){Fill(0,0,uiWidth,uiHeight,Navy);Text("千 年   /   区 域 连 接 中",0,uiHeight*.5f-30,uiWidth,60,24,Aqua);HideUnused();return;}
+            CombatHud(bottom,mid);
             if(hurt>0)Fill(0,0,uiWidth,uiHeight,new Color(1,.08f,.12f,hurt*.52f));
             foreach(var e in enemies){
                 if(e.kind==4){BossBar(e);continue;}
@@ -79,7 +82,7 @@ namespace SkyDeck
                     continue;
                 }
                 float w=e.Heavy?76:57;
-                Fill(p.x-w*.5f-2,p.y-2,w+4,9,Navy);Fill(p.x-w*.5f,p.y,w*e.hp/e.max,5,e.Flash>0?Snow:e.Heavy?Amber:Red);
+                Fill(p.x-w*.5f-2,p.y-2,w+4,9,Navy);HealthBar(p.x-w*.5f,p.y,w,5,e.hp,e.loss,e.max,e.Flash>0?Snow:e.Heavy?Amber:Red);
                 if(e.kind==2&&e.timer<.82f)Sight(e);
                 if(e.kind!=3&&e.timer<.55f){
                     Fill(p.x-11,p.y-32,22,25,Red);Text("!",p.x-11,p.y-34,22,26,21,Snow);
@@ -97,25 +100,24 @@ namespace SkyDeck
             Text("晴空训练场",109,23,147,53,21,Snow);
             Panel(uiWidth-310,24,201,53,Aqua);Text("WAVE   0"+wave+"  /  03",uiWidth-305,23,196,53,21,Snow);
             Panel(uiWidth-97,24,69,53,Amber);Text("× "+kills,uiWidth-94,23,65,53,19,Amber);
-            Panel(28,bottom,295,53,Aqua);
-            Text("爱丽丝",45,bottom,83,47,20,Snow);
-            Text("HP  "+hp+" / 100",140,bottom,164,47,18,hp<=28?Red:Snow);
-            Fill(36,bottom+44,281*hp/100f,6,hp<=28?Red:Aqua);
-            Meter(uiWidth-337,bottom,142,"E","脉冲",pulse,pulseCooldown);
-            Meter(uiWidth-182,bottom,154,"空","冲刺",dash,dashCooldown);
-            if(help){
-                Fill(mid-344,bottom+6,688,41,new Color(.055f,.14f,.27f,.82f));
-                Text("WASD  移动     左键  射击     右键  蓄力     空格  冲刺     E  脉冲     H  隐藏",mid-344,bottom+5,688,41,16,Snow);
-            }
             if(!started||rest>0||banner>0){
                 float y=94;
                 Panel(mid-155,y,310,42,Amber);
-                Text(!started?"移动或开火，开始训练":rest>0?"区域安全    +20 HP":"第 "+wave+" 波   /   清除训练机",mid-153,y-1,306,42,18,Snow);
+                Text(!started?"移动或开火，开始训练":rest>0?wave==Waves?"全部击破！":"区域安全    +20 HP":"第 "+wave+" 波   /   清除训练机",mid-153,y-1,306,42,18,Snow);
             }
             }
             if(!paused&&!finished){
-                float x=Input.mousePosition.x/scale,y=uiHeight-Input.mousePosition.y/scale;
-                Color c=hitMark>0?Red:charge>=.75f?Amber:Aqua;
+                var aim=Casting?Pixel(lockedTarget):new Vector2(Input.mousePosition.x/scale,uiHeight-Input.mousePosition.y/scale);
+                float x=aim.x,y=aim.y;
+                Color c=Perfect?Snow:hitMark>0?Red:charge>=.75f?Amber:Aqua;
+                if(Perfect){
+                    float r=22+fullAge*94;
+                    for(int i=0;i<4;i++){
+                        float a=i*Mathf.PI*.5f;
+                        Take<Image>(x-3+r*Mathf.Cos(a),y-3+r*Mathf.Sin(a),6,6,Amber,45);
+                    }
+                    Fill(x-38,y+39,76,24,Navy);Text("完美",x-38,y+39,76,24,16,Amber);
+                }
                 for(int i=0;i<4;i++){
                     float angle=i*90+(hitMark>0?45:0);
                     float cx=x+14*Mathf.Sin(angle*Mathf.Deg2Rad),cy=y-14*Mathf.Cos(angle*Mathf.Deg2Rad);

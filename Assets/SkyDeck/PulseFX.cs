@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace SkyDeck
 {
     // Shared pool for beams, ground rings and impact sparks.
-    public sealed class PulseFX : MonoBehaviour
+    public sealed partial class PulseFX : MonoBehaviour
     {
         public Material lightMaterial;
         public Mesh hoop,ball,rod;
@@ -14,7 +14,8 @@ namespace SkyDeck
             public MeshRenderer renderer;
             public MeshFilter filter;
             public Vector3 size,finish,velocity;
-            public float age,duration;
+            public float age,duration,spin;
+            public bool debris;
         }
         readonly List<Flash> pool=new List<Flash>();
         readonly Dictionary<int,AudioClip> sounds=new Dictionary<int,AudioClip>();
@@ -26,24 +27,27 @@ namespace SkyDeck
             rail=new RailFX(this);
             tint=new MaterialPropertyBlock();
             audioSource=gameObject.AddComponent<AudioSource>();
-            for(int k=0;k<5;k++){
-                int n=new[]{4900,13500,8100,6000,16000}[k];
+            int[] lengths={4900,13500,8100,6000,16000,6500,14700,16400,22500};
+            for(int k=0;k<lengths.Length;k++){
+                int n=lengths[k];
                 float[] samples=new float[n];
                 var noise=new System.Random(k);
                 float phase=0;
                 for(int i=0;i<n;i++){
                     float t=i/(float)n;
-                    phase+=Mathf.PI*2/24000f*(k==4?550+220*Mathf.Floor(t*4):k==3?250+t*500:
+                    phase+=Mathf.PI*2/24000f*(k==8?57+620*Mathf.Exp(-12*t):k==7?140+790*t*t:
+                        k==6?124+1240*Mathf.Exp(-7*t):k==5?t<.34f?1175:1760:k==4?550+220*Mathf.Floor(t*4):k==3?250+t*500:
                         (k==2?56:k==1?96:180)+(k==2?140:930)*Mathf.Exp(-9*t));
                     samples[i]=(.53f*Mathf.Sin(phase)+.17f*Mathf.Sin(phase*2)+
-                        (float)(noise.NextDouble()-.5)*(k==4?0:k==2?.84f:.27f))*Mathf.Exp(-4*t)*Mathf.Min(i/60f,1);
+                        (float)(noise.NextDouble()-.5)*(k==4||k==5||k==7?0:k==2||k==8?.84f:.27f))*
+                        (k==7?Mathf.Sin(t*3.14159f):Mathf.Exp(-4*t))*Mathf.Min(i/60f,1);
                 }
                 var clip=AudioClip.Create("Pulse "+k,n,1,24000,false);clip.SetData(samples,0);sounds[k]=clip;
             }
         }
         public void Sound(int key)=>audioSource.PlayOneShot(sounds[key],key==0?.23f:.4f);
-        void OnDestroy(){rail?.Dispose();foreach(var clip in sounds.Values)Destroy(clip);}
-        void Spawn(Mesh mesh,Vector3 p,Quaternion rot,Vector3 size,Vector3 finish,Color color,float duration,Vector3 velocity)
+        void OnDestroy(){DisposeEffects();rail?.Dispose();foreach(var clip in sounds.Values)Destroy(clip);}
+        Flash Spawn(Mesh mesh,Vector3 p,Quaternion rot,Vector3 size,Vector3 finish,Color color,float duration,Vector3 velocity)
         {
             Flash f=null;
             for(int i=0;i<pool.Count;i++) if(!pool[i].t.gameObject.activeSelf){f=pool[i];break;}
@@ -55,19 +59,25 @@ namespace SkyDeck
             }
             f.t.gameObject.SetActive(true);
             f.t.SetPositionAndRotation(p,rot);f.t.localScale=f.size=size;f.finish=finish;
-            f.filter.sharedMesh=mesh;f.duration=duration;f.age=0;f.velocity=velocity;
-            tint.SetColor("_Tint",color);f.renderer.SetPropertyBlock(tint);
+            f.filter.sharedMesh=mesh;f.duration=duration;f.age=0;f.velocity=velocity;f.spin=0;f.debris=false;
+            tint.SetColor("_Tint",color);f.renderer.SetPropertyBlock(tint);return f;
         }
         public void Tick(float dt){
-            rail.Tick(dt);
+            rail.Tick(dt);TickEffects(dt);
             foreach(var f in pool){
                 if(!f.t.gameObject.activeSelf)continue;
                 f.age+=dt;
                 if(f.age>=f.duration)f.t.gameObject.SetActive(false);
-                else{f.t.position+=f.velocity*dt;f.t.localScale=Vector3.Lerp(f.size,f.finish,f.age/f.duration);}
+                else{
+                    if(f.debris)f.velocity.y-=19*dt;
+                    if(f.spin!=0)f.t.Rotate(Vector3.right,f.spin*dt);
+                    f.t.position+=f.velocity*dt;
+                    if(f.debris&&f.t.position.y<.05f)f.t.gameObject.SetActive(false);
+                    f.t.localScale=Vector3.Lerp(f.size,f.finish,f.age/f.duration);
+                }
             }
         }
-        public void Clear(){rail.Clear();foreach(var f in pool)f.t.gameObject.SetActive(false);}
+        public void Clear(){rail.Clear();TickEffects(10);foreach(var f in pool)f.t.gameObject.SetActive(false);}
         public void Ring(Vector3 p,float radius,Color c,float life=.32f){
             Spawn(hoop,p,Quaternion.identity,Vector3.one*.25f,Vector3.one*radius,c,life,Vector3.zero);
         }
@@ -82,6 +92,7 @@ namespace SkyDeck
         }
         public void Burst(Vector3 p,bool large,Color c){
             Dot(p,large?.7f:.25f,Color.white);
+            if(large)Fragments(p);
             for(int i=0;i<(large?21:6);i++){
                 var v=Random.onUnitSphere;
                 Spawn(rod,p,Quaternion.LookRotation(v),new Vector3(.065f,.065f,large?.46f:.2f),Vector3.zero,

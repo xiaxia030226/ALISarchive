@@ -35,7 +35,7 @@ namespace SkyDeck
         }
         void Hurt(int damage){
             if(immune>0)return;
-            hp=Max(0,hp-damage);immune=.68f;hurt=.34f;shake=.09f;
+            playerLoss+=Min(hp,damage);hp=Max(0,hp-damage);immune=.68f;hurt=.34f;shake=.09f;
             fx.Burst(Pos+Vector3.up,false,PulseFX.Coral);fx.Sound(2);
         }
         void UpdateBeam(Station s){
@@ -43,7 +43,10 @@ namespace SkyDeck
             float phase=Repeat(clock+s.id*1.5f,3.1f);
             bool active=phase<1.36f;
             s.model.localScale=new Vector3(1,active?1:.04f,1);
-            if(active&&Abs(Pos.x-p.x)<.32f&&Abs(Pos.z)<3.2f)Hurt(10);
+            if(active&&Abs(Pos.x-p.x)<.32f&&Abs(Pos.z)<3.2f){
+                // Only a newly energised strip can award a dodge.
+                if(phase<.12f)Threat(true,false,10);else Hurt(10);
+            }
         }
         void Pellet(Vector3 p,Vector3 direction,float speed){
             var t=Instantiate(bolt,p,Quaternion.identity).transform;t.gameObject.SetActive(true);
@@ -55,9 +58,7 @@ namespace SkyDeck
             while(len<30&&!room.Solid(start+len*e.aim,.01f))len+=.1f;
             fx.Ray(start,start+len*e.aim,width*1.6f,PulseFX.Coral,.32f);
             fx.Sound(1);
-            var off=Flat(Pos-start);
-            float t=Vector3.Dot(off,e.aim);
-            if(t>0&&t<len&&(off-t*e.aim).magnitude<width+.29f)Hurt(18);
+            BeamThreat(start,e.aim,len,width+.29f,18);
         }
         void Special(Enemy e,float dt){
             var p=e.t.position;
@@ -73,7 +74,7 @@ namespace SkyDeck
                     if(e.wind==0){e.wind=.78f;fx.Ring(Flat(p)+Vector3.up*.08f,2.28f,PulseFX.Coral,.78f);}
                     e.wind-=dt;e.timer=e.wind;
                     if(e.wind<=0){
-                        if(delta.magnitude<2.28f)Hurt(18);
+                        Threat(delta.magnitude<2.28f,Flat(evadeOrigin-p).magnitude<2.28f,18);
                         fx.Burst(p,true,PulseFX.Coral);enemies.Remove(e);Destroy(e.t.gameObject);
                     }
                 }
@@ -88,6 +89,7 @@ namespace SkyDeck
             if(e.timer<=0){if(e.rig)e.rig.Fire(clock);Laser(e,.26f);e.timer=3.3f;}
         }
         float sweep;
+        bool sweepDodged;
         Vector3 sweepOrigin;
         void Sweep(Enemy e,float dt){
             sweep-=dt;
@@ -97,9 +99,13 @@ namespace SkyDeck
             float length=0;
             while(length<26 && !room.Solid(p+dir*length,.05f))length+=.2f;
             fx.Ray(p,p+dir*length,.22f,PulseFX.Coral,.07f);
-            var off=Flat(Pos-p);
-            float along=Vector3.Dot(dir,off);
-            if(along>0&&along<length&&(off-dir*along).magnitude<.41f)Hurt(14);
+            if(sweepDodged){
+                if(InLane(Pos,p,dir,length,.41f))Hurt(14);
+            }else{
+                bool eligible=evadeWindow>0;
+                BeamThreat(p,dir,length,.41f,14);
+                if(eligible&&evadeWindow==0)sweepDodged=true;
+            }
             if(sweep<=0)e.wind=1.6f;
         }
         void Boss(Enemy e,float dt){
@@ -135,7 +141,7 @@ namespace SkyDeck
             if(e.rush>0){
                 e.rush-=dt;
                 e.t.position=room.Slide(p,e.aim*dt*13);
-                if(Flat(e.t.position-Pos).magnitude<1.8f)Hurt(20);
+                Threat(Flat(e.t.position-Pos).magnitude<1.8f,Flat(e.t.position-evadeOrigin).magnitude<1.8f,20);
                 if(e.rush<=0)e.wind=1;
                 return;
             }
@@ -154,7 +160,7 @@ namespace SkyDeck
             if(stage==3){
                 int count=16;
                 for(int i=0;i<count;i++)Pellet(p,Quaternion.Euler(0,360f*i/count+cycles*13,0)*Vector3.forward,3.7f);
-                if(cycles%2==0){sweep=1.32f;sweepOrigin=e.aim;fx.Sound(1);}
+                if(cycles%2==0){sweep=1.32f;sweepDodged=false;sweepOrigin=e.aim;fx.Sound(1);}
                 return;
             }
             if(cycles%2==0) Laser(e,.36f);
