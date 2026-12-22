@@ -27,7 +27,7 @@ MonoBehaviour:
   - id: 2
     next: 3
     otherwise: 0
-    position: {x: 294, y: 90}
+    position: {x: 293, y: 90}
     op: 1
     amount: 12
     jumps: 2
@@ -37,7 +37,7 @@ MonoBehaviour:
   - id: 3
     next: 0
     otherwise: 0
-    position: {x: 540, y: 90}
+    position: {x: 541, y: 90}
     op: 4
     amount: 18
     jumps: 3

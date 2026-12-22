@@ -1,42 +1,40 @@
-# 战斗与第一章代码导览
+# ALISarchive MVC 代码导览
 
-从 [DeckBattle.Start](../Assets/SkyDeck/DeckBattle.cs) 开始读。场景仍然在这个组件上绑定玩家、相机、敌人模板、特效、平衡配置和常驻技能。它创建每局独立的普通 C# 对象。无需把这些类逐一挂到 GameObject 上。
+## 从一帧开始
 
-同一物体挂有 [Expedition](../Assets/Adventure/Expedition.cs) 时，游戏进入冒险模式。独立训练场使用 [TrainingFlow](../Assets/SkyDeck/TrainingFlow.cs)。冒险中的 Court 属于章节区域，与独立训练场的三波规则分开。
+1. [DeckBattle](../Assets/Scripts/Core/DeckBattle.cs) 保留 Unity 场景绑定和技能预览入口。[GameBootstrap](../Assets/Scripts/Core/GameBootstrap.cs) 创建本局对象，按同一物体上有无 Expedition 选冒险或独立训练。冒险中的晴空训练场仍是章节区域。
+2. [GameInput](../Assets/Scripts/System/Input/GameInput.cs) 和 [BattleInput](../Assets/Scripts/System/Input/BattleInput.cs) 每帧采样键鼠输入。[GameLoop](../Assets/Scripts/Core/GameLoop.cs) 先交给模式处理菜单、交互、加载、重开，再按当前状态推进时间。冒险模式按 F 使用缓存的最近机关时会消耗本帧。
+3. [PlayerController](../Assets/Scripts/Controller/Player/PlayerController.cs) 更新冷却、镜头、移动与出招。[PlayerView](../Assets/Scripts/View/Player/PlayerView.cs) 在射击判定前更新姿势和枪口偏移，[PlayerWeapons](../Assets/Scripts/Controller/Weapon/PlayerWeapons.cs) 用当前枪口执行命中。
+4. [ChapterFlow](../Assets/Scripts/Controller/Game/ChapterFlow.cs) 依次处理机关、超时、敌人、弹幕、死亡及波次。[TrainingFlow](../Assets/Scripts/Controller/Game/TrainingFlow.cs) 保留独立三波规则。
+5. [SkillRuntime](../Assets/Scripts/Controller/Skill/SkillRuntime.cs) 最后消费本帧已收集的技能事件。附加伤害不能递归入队。若附加技能击杀最后一个敌人，下一帧才检查清场。结算只执行一次，最后绘制 HUD。
 
-## 一帧的执行顺序
+## 哪些文件负责什么
 
-1. [模式接口](../Assets/SkyDeck/IBattleMode.cs) 先处理菜单、交互和重开。暂停及加载期间跳过战斗更新。
-2. [CombatSkills](../Assets/SkyDeck/CombatSkills.cs) 计算战斗时间并推进状态。施法前摇按实际时间倒计时，敌人移动、弹幕和技能图冷却使用战斗时间。单帧时间上限为 0.05 秒。
-3. [BattleInput](../Assets/SkyDeck/BattleInput.cs) 读取输入。[PlayerController](../Assets/SkyDeck/PlayerController.cs) 处理移动、瞄准、翻滚、蓄力与动作，再调用 [PlayerWeapons](../Assets/SkyDeck/PlayerWeapons.cs)。[BattleCamera](../Assets/SkyDeck/BattleCamera.cs) 控制跟随和缩放。
-4. 当前模式推进敌人和波次。[Encounters](../Assets/Adventure/Encounters.cs) 调用敌人 AI，[EnemyAttacks](../Assets/SkyDeck/EnemyAttacks.cs) 处理弹幕、激光和地面电网。冒险中倒序遍历敌人，允许地雷移除自身和首领召唤增援。
-5. [SkillRuntime](../Assets/SkyDeck/SkillRuntime.cs) 处理本帧队列，[SkillExecution](../Assets/SkyDeck/SkillExecution.cs) 把效果施加到场景。二次伤害沿用 [DamageResolver](../Assets/SkyDeck/DamageResolver.cs) 的击破逻辑，执行期间禁止再次入队。若附加技能击破最后一个敌人，下一帧检查清场。
-6. 战斗结束时执行一次结算。[DeckHud](../Assets/SkyDeck/DeckHud.cs) 负责组织绘制，[HudCanvas](../Assets/SkyDeck/HudCanvas.cs) 复用图元，[CombatHud](../Assets/SkyDeck/CombatHud.cs) 绘制战斗信息，[Journal](../Assets/Adventure/Journal.cs) 绘制章节提示、地图和背包。
+| 功能 | 数据及规则 | 操作、显示与系统 |
+|---|---|---|
+| 战场 | [BattleModel](../Assets/Scripts/Model/Battle/BattleModel.cs) 保存阶段、位置、敌人及弹幕 | [BattleArena](../Assets/Scripts/Core/BattleArena.cs) 配对每局的模型和场景实例，统一生成、移除和换区清理 |
+| 玩家 | [PlayerModel](../Assets/Scripts/Model/Player/PlayerModel.cs)、[HealthModel](../Assets/Scripts/Model/Player/HealthModel.cs)、[WeaponModel](../Assets/Scripts/Model/Weapon/WeaponModel.cs) | [CombatSkills](../Assets/Scripts/Controller/Player/CombatSkills.cs) 连接游戏时间和技能事件，[CombatFeedbackView](../Assets/Scripts/View/Battle/CombatFeedbackView.cs) 订阅受击、闪避、伤害等表现 |
+| 敌人 | [Enemy](../Assets/Scripts/Model/Enemy/Enemy.cs)、[BossModel](../Assets/Scripts/Model/Enemy/BossModel.cs) | [Encounters](../Assets/Scripts/Controller/Enemy/Encounters.cs)、[PatrolAI](../Assets/Scripts/Controller/Enemy/PatrolAI.cs)、[SentinelBoss](../Assets/Scripts/Controller/Enemy/SentinelBoss.cs)、[EnemyView](../Assets/Scripts/View/Enemy/EnemyView.cs) |
+| 伤害和弹幕 | [DamageResult](../Assets/Scripts/Model/Battle/DamageResult.cs)、[BattleMath](../Assets/Scripts/Common/BattleMath.cs) | [DamageResolver](../Assets/Scripts/Controller/Battle/DamageResolver.cs)、[EnemyAttacks](../Assets/Scripts/Controller/Battle/EnemyAttacks.cs)、[ProjectileView](../Assets/Scripts/View/Battle/ProjectileView.cs) |
+| 机关和墙体 | [DeviceModel](../Assets/Scripts/Model/Device/DeviceModel.cs)、[RoomModel](../Assets/Scripts/Model/Map/RoomModel.cs) | [DeviceTriggers](../Assets/Scripts/Controller/Device/DeviceTriggers.cs)、[ChapterDevices](../Assets/Scripts/Controller/Device/ChapterDevices.cs)、[DeviceInteractionController](../Assets/Scripts/Controller/Device/DeviceInteractionController.cs)、[LineOfSight](../Assets/Scripts/System/Collision/LineOfSight.cs) |
+| 换区 | [Progress](../Assets/Scripts/Model/Progress/Progress.cs)、[ChapterModel](../Assets/Scripts/Model/Game/ChapterModel.cs) | [RoomController](../Assets/Scripts/Controller/Map/RoomController.cs)、[SectorLoader](../Assets/Scripts/System/Scene/SectorLoader.cs)、[Sector](../Assets/Scripts/View/Map/Sector.cs)、[DeviceView](../Assets/Scripts/View/Device/DeviceView.cs) |
+| 训练和挑战 | [TrainingModel](../Assets/Scripts/Model/Game/TrainingModel.cs)、[TrialRun](../Assets/Scripts/Model/Challenge/TrialRun.cs) | [ChapterWaves](../Assets/Scripts/Controller/Battle/ChapterWaves.cs)、[ChallengeController](../Assets/Scripts/Controller/Challenge/ChallengeController.cs) |
+| 芯片和技能 | [ChipLoadout](../Assets/Scripts/Model/Chip/ChipLoadout.cs)、[ChipProgression](../Assets/Scripts/Model/Chip/ChipProgression.cs)、[SkillPlan](../Assets/Scripts/Model/Skill/SkillPlan.cs) | [ChipPanelController](../Assets/Scripts/Controller/UI/ChipPanelController.cs)、[ChipSupport](../Assets/Scripts/Controller/Chip/ChipSupport.cs)、[SkillExecution](../Assets/Scripts/Controller/Skill/SkillExecution.cs) |
+| UI | 读取本局模型和反馈状态 | [DeckHud](../Assets/Scripts/View/UI/DeckHud.cs)、[CombatHud](../Assets/Scripts/View/UI/CombatHud.cs)、[Journal](../Assets/Scripts/View/UI/Journal.cs)、[HudCanvas](../Assets/Scripts/View/UI/HudCanvas.cs) |
+| 调参 | [CombatBalance](../Assets/Scripts/Config/CombatBalance.cs)、[ChipCatalog](../Assets/Scripts/Config/ChipCatalog.cs)、[SkillGraph](../Assets/Scripts/Config/SkillGraph.cs) | [战斗默认值](../Assets/SkyDeck/DefaultBalance.asset)、[默认芯片](../Assets/Adventure/DefaultChips.asset)、[技能编辑说明](SkillStudio.md) |
 
-## 常见修改
+## 跨层协作约定
 
-| 要改的内容 | 优先查看 |
-| --- | --- |
-| 伤害、能量、冲刺、首领阶段与攻击参数 | [DefaultBalance.asset](../Assets/SkyDeck/DefaultBalance.asset) 与 [CombatBalance.cs](../Assets/SkyDeck/CombatBalance.cs) |
-| 命中范围、穿透与墙体遮挡 | [PlayerWeapons](../Assets/SkyDeck/PlayerWeapons.cs)、[BattleMath](../Assets/SkyDeck/BattleMath.cs)、[ChapterDevices](../Assets/Adventure/ChapterDevices.cs) |
-| 普通敌人移动、特殊敌人、首领招式 | [Enemy](../Assets/SkyDeck/Enemy.cs)、[Encounters](../Assets/Adventure/Encounters.cs)、[SentinelBoss](../Assets/Adventure/SentinelBoss.cs) |
-| 冒险刷怪组合 | [ChapterWaves.Patrols](../Assets/Adventure/ChapterWaves.cs)，按区域编号排列，每三只为一组 |
-| 七种新敌人的行为和外观 | [PatrolAI](../Assets/Adventure/PatrolAI.cs) 负责移动、攻击和增援，[RobotTrim](../Assets/SkyDeck/RobotTrim.cs) 为原机体添加装备 |
-| 容量、奖励与搭配 | [ChipProgression](../Assets/Adventure/ChipProgression.cs) 计算解锁和预设，[ChipLoadout](../Assets/Adventure/ChipLoadout.cs) 校验消耗并计算属性，[ChipSupport](../Assets/SkyDeck/ChipSupport.cs) 驱动无人机和残响 |
-| 限时挑战 | [TrialRun](../Assets/Adventure/TrialRun.cs) 根据活动时间倒计时，[ChapterFlow](../Assets/Adventure/ChapterFlow.cs) 处理进出、重试、首胜和存档 |
-| 出口限制、机关与换区 | [Progress.LockReason](../Assets/Adventure/Progress.cs)、[ChapterDevices](../Assets/Adventure/ChapterDevices.cs)、[ChapterFlow.Travel](../Assets/Adventure/ChapterFlow.cs)、[SectorLoader](../Assets/Adventure/SectorLoader.cs) |
-| 芯片装备、技能图、重建备份 | [技能编辑与调参说明](SkillStudio.md) |
+- 模型不持有场景对象，不读取 Unity 输入或帧时间。控制器决定顺序，调用模型规则。持续显示读取模型，瞬时反馈使用每局独立的 [BattleEvents](../Assets/Scripts/System/Event/BattleEvents.cs)。视图与该局一起创建和释放。独立于对局生命周期的监听需要主动退订。
+- 直接伤害在命中帧结算。致命轨道炮命中会立刻移除敌人逻辑，将模型外壳交给弹道特效延迟回收。其他击杀和清场由战场统一回收。不要在外部直接移除敌人或弹幕列表元素。
+- [GameTimeSystem](../Assets/Scripts/System/Time/GameTimeSystem.cs) 每帧只计算一次倍率。有效游戏时间每帧最多 0.05 秒。战斗时间按必杀 0.18、普通慢动作 0.32、正常 1 的优先级推进。慢动作和必杀前摇消耗有效时间，护盾、弹幕、蓄力、冷却消耗战斗时间。限时挑战只看累计有效游戏时间。训练待机只推进战斗时钟和表现。暂停菜单长按重置读取未裁剪的帧时间。
+- 房间加载时把场景中的 Station 绑定到 DeviceModel。场景中静态机关的位置在绑定时读取。激光按周期更新，射击机关检测射线，电网在位移与碰撞之前检测冲刺，脉冲按入口距离检测。新增移动机关时应更新模型坐标和表现同步方式。
+- 现有技能编辑、场景生成、导入和测试脚本继续使用 Unity 默认程序集及 SkyDeck 命名空间。保留组件文件名、序列化字段、脚本 .meta 和配置资产路径。
 
-## 状态与存档
+## 存档和回归
 
-[BattleArena](../Assets/SkyDeck/BattleArena.cs) 持有当前区域、敌人和子弹列表、时钟与流程标志。普通换区清理场上对象、技能节点冷却、蓄力和连击，保留生命、能量、冲刺和脉冲的剩余冷却。从终端复活时恢复生命，并清空能量和冷却。
+[ChapterSave](../Assets/Scripts/System/Save/ChapterSave.cs) 保持原 JSON 格式、区域与芯片编号、备份恢复机制。换区保留生命、能量、冲刺及脉冲冷却，清空蓄力、护盾、连击、技能图冷却和慢动作。复活额外重置生命、能量及冷却。试炼第 8 位只保存历史首胜，重新进入仍生成三波。
 
-[Progress](../Assets/Adventure/Progress.cs) 的字段沿用原 JSON 名称和位编号。[ChapterSave](../Assets/Adventure/ChapterSave.cs) 先读主文件，再尝试备份。写入时先生成临时文件，再替换主文件。存档恢复的是终端位置与章节进度，当前房间中的敌人、弹幕和技能冷却不会写入存档。
+在 Unity Test Runner 的 EditMode 运行 SkyDeck.Tests。[BattleTests](../Assets/Scripts/Tests/Editor/BattleTests.cs)、[BattleFlowTests](../Assets/Scripts/Tests/Editor/BattleFlowTests.cs)、[Version03Tests](../Assets/Scripts/Tests/Editor/Version03Tests.cs) 覆盖存档、技能、门锁与数值。[MvcRegressionTests](../Assets/Scripts/Tests/Editor/MvcRegressionTests.cs) 覆盖时间、伤害、机关、敌人和场景绑定。执行场景检查时只关闭测试自行打开的场景。
 
-v0.3 继续用 `found` 和 `equipped` 的第 0 至 4 位表示原有芯片，新增芯片使用第 5 至 14 位。挑战房追加为区域 8，`cleared` 第 8 位只表示历史首胜。每次进入重新生成三波敌人，当前挑战状态不落盘。扩容点数从隐藏区宝箱数量和历史首胜推导，重复加载不会多发。新的普通击破、满蓄命中等效果经技能图执行，无人机和残响等二次伤害明确跳过击破事件。
-
-## 回归检查
-
-[Version03Tests](../Assets/SkyDeck/Editor/Version03Tests.cs) 覆盖旧档补发、预设切换、属性叠加、挑战倒计时、技能图绑定、双向出口和机型生命配置。
-
-在 Unity Test Runner 的 EditMode 下运行 `SkyDeck.Tests`。[BattleTests](../Assets/SkyDeck/Editor/BattleTests.cs) 覆盖伤害、芯片和技能图，[BattleFlowTests](../Assets/SkyDeck/Editor/BattleFlowTests.cs) 覆盖关卡门锁、存档回退、首领阶段、换区与复活重置、直线命中范围。
+播放模式回归建议从独立训练场开始，检查待机、首波、清弹和下一波。冒险模式使用独立测试存档，检查换区、Boss 阶段、挑战超时与首胜、暂停和复活。技能预览仍仅在独立训练场生效。
