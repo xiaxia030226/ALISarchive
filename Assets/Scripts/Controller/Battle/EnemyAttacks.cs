@@ -4,6 +4,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 计算敌弹下一步、激光遮挡和地面激光周期，提交威胁。
     internal sealed class EnemyAttacks
     {
         readonly DeckBattle scene;
@@ -19,8 +20,10 @@ namespace SkyDeck
         public void UpdateBeam(DeviceModel s)
         {
             var p = s.Point;
+            // 共用战斗时钟，用编号错开激光周期，因此暂停和慢动作会同步影响所有光带。
             float phase = Repeat(arena.clock + s.id * 1.5f, 3.1f);
-            bool active = phase < 1.36f;
+            // The shot-counting tutorial needs a safe place to watch both demonstrations.
+            bool active = phase < 1.36f && arena.Chapter.data.book?.lesson != 11;
             s.SetBeam(active);
             if (active && Abs(arena.Pos.x - p.x) < .32f && Abs(arena.Pos.z) < 3.2f)
             {
@@ -35,6 +38,12 @@ namespace SkyDeck
         public void Pellet(Vector3 p, Vector3 direction, float speed)
         {
             arena.Shoot(p, direction * speed);
+            if (arena.Cores?.Double == true)
+            {
+                var side = Quaternion.Euler(0, 9, 0) * direction;
+                arena.Shoot(p, side * speed);
+                scene.fx.Ray(p, p + side, .08f, Color.yellow, .15f);
+            }
         }
 
         public void Laser(Enemy e, float width)
@@ -57,9 +66,11 @@ namespace SkyDeck
                 arena.Sync(r);
                 if (arena.Chapter ? !arena.room.Solid(p, .07f) : Abs(p.x) < 16 && Abs(p.z) < 6.6f)
                 {
+                    // 必须取命中前的值，因为这次受伤本身也可能启动无敌。
                     bool immuneBeforeHit = combat.Health.immune > 0;
                     bool contact = Flat(arena.Pos - p).sqrMagnitude <= .29f;
                     combat.Threat(contact, Flat(combat.evadeOrigin - p).sqrMagnitude <= .29f, scene.balance.bulletDamage);
+                    // 接触前已无敌时，子弹仍会继续飞行，之后可能再次碰到玩家。
                     if (!contact || immuneBeforeHit)
                         continue;
                 }

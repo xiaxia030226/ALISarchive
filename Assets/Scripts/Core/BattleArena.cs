@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace SkyDeck
 {
+    // 把活动敌人、子弹和各自画面配对，管理清理和延迟回收。
     internal sealed class BattleArena
     {
         readonly DeckBattle scene;
@@ -15,6 +16,7 @@ namespace SkyDeck
         }
 
         public Expedition Chapter => chapter;
+        public CoreRuntime Cores;
         public readonly BattleModel State = new BattleModel();
         public readonly GameTimeSystem Time = new GameTimeSystem();
         public Vector3 Pos => State.Position;
@@ -43,8 +45,10 @@ namespace SkyDeck
         }
 
         // A lethal rail hit transfers ownership of the shell to the delayed impact effect.
+        // 轨道炮命中会延迟显示，先移出战斗列表，把外壳交给命中特效回收。
         public void Retire(Enemy enemy, bool pendingImpact = false)
         {
+            Cores?.Salvage(enemy);
             if (!pendingImpact) Object.Destroy(views[enemy].t.gameObject);
             views.Remove(enemy);
             enemies.Remove(enemy);
@@ -62,6 +66,7 @@ namespace SkyDeck
 
         public void Sync(ProjectileModel round) => bolts[round].MoveTo(round.Position);
 
+        // 模型、显示和索引要同步清掉，否则下一帧仍可能判伤或留下残影。
         public void RemoveRound(int index)
         {
             var round = rounds[index];

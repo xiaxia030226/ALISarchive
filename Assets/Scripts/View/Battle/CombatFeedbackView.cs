@@ -5,6 +5,7 @@ using System.Collections.Generic;
 
 namespace SkyDeck
 {
+    // 根据命中距离安排数字和弹道表现，同时响应满蓄、免伤、护盾与受击。
     internal sealed class CombatFeedbackView
     {
         readonly DeckBattle scene;
@@ -57,6 +58,7 @@ namespace SkyDeck
             for (int i = labels.Count - 1; i >= 0; i--)
             {
                 var label = labels[i];
+                // 负值阶段等待弹道按战斗时间抵达，数字出现后按有效时间淡出。
                 label.age += label.age < 0 ? dt : real;
                 if (label.age > .68f)
                     labels.RemoveAt(i);

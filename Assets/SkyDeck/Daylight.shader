@@ -1,3 +1,4 @@
+// 先处理轮廓，再绘制主体。自发光权重决定表面保留多少环境光照变化。
 Shader "SkyDeck/Daylight" {
  Properties {
   _MainTex ("Albedo",2D)="white" {}

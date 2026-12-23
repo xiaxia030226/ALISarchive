@@ -1,3 +1,4 @@
+# 在 Blender 中制作侦察机和预览所用的灯光、相机，供 Unity 生成预制体。
 """Build the original CS-01 scout in Blender. Run with --background --factory-startup."""
 import sys
 from pathlib import Path

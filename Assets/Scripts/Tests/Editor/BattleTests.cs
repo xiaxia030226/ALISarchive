@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace SkyDeck.Tests
 {
+    // 验证基础伤害、装备、技能冷却和预览替换。
     public sealed class BattleTests
     {
         sealed class Target : ISkillHost

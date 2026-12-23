@@ -4,6 +4,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 用飞行延迟和复用网格呈现弹道、剑光、命中及延迟回收。
     // One reusable transparent mesh for every active shell, trail and impact.
     // Damage stays on the input frame. The visual packet catches up within a few frames.
     sealed class RailFX
@@ -50,6 +51,7 @@ namespace SkyDeck
             renderer.enabled=false;
         }
 
+        // 飞行延迟只控制表现，命中和击杀已在输入帧完成。
         public static float Flight(float distance)=>Max(0,distance)/100f;
         public void Impact(Vector3 point,float distance,float energy,GameObject wreck=null){
             events.Add(new Event{impact=true,wreck=wreck,start=point,age=-Flight(distance),energy=energy});

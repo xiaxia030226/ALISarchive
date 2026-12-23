@@ -7,6 +7,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 重建前备份，按资源路径恢复配置和常驻技能。
     // Only project assets and values survive a rebuild. Never retain scene objects.
     internal sealed class SceneRebuild
     {
@@ -16,6 +17,7 @@ namespace SkyDeck
         float moveSpeed, dashCooldown, pulseCooldown;
         bool hasSettings;
 
+        // 重建会替换场景，先备份场景及其标识、生成资源和构建列表。
         public static SceneRebuild Prepare(string entry, string[] scenes, string generated)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

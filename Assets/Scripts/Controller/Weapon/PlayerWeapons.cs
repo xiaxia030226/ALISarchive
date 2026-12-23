@@ -5,6 +5,7 @@ using static SkyDeck.BattleColors;
 
 namespace SkyDeck
 {
+    // 分别处理直线射击、宽通道必杀和圆形脉冲。
     internal sealed class PlayerWeapons
     {
         readonly DeckBattle scene;
@@ -29,8 +30,10 @@ namespace SkyDeck
             int pierced = 0;
             var start = scene.player.Muzzle;
             Vector3 dir = scene.player.transform.forward;
+            // 先结算墙和射击机关，再在剩余射程里选择敌人。
             float distance = mode.ShotDistance(start, dir, strong);
-            Enemy nearest = null;
+            Enemy nearest = null, first = null;
+            float closest = float.MaxValue;
             for (int i = arena.enemies.Count - 1; i >= 0; i--)
             {
                 var e = arena.enemies[i];
@@ -39,6 +42,8 @@ namespace SkyDeck
                 float radius = e.kind == EnemyKind.Sentinel ? 1.68f : (e.Large ? .85f : .67f) + energy * .36f;
                 if (along < -1.23f || along > distance || (off - along * dir).sqrMagnitude > radius * radius)
                     continue;
+                // 贯穿逐个结算并允许移除目标，非贯穿则不断缩短距离，只留下最近者。
+                if (along < closest) { closest = along; first = e; }
                 if (strong)
                 {
                     skills.Signal(SkillEvent.ChargedHit, e.Position, e);
@@ -46,6 +51,7 @@ namespace SkyDeck
                     if (perfect)
                         skills.Signal(SkillEvent.PerfectHit, e.Position, e);
                     damage.Hit(e, scene.balance.ShotDamage(energy, perfect, 0), Max(0, along), energy, perfect);
+                    // 每发只在穿到第二个目标时奖励一次，不按后续目标数累加。
                     if (++pierced == 2)
                         combat.Gain(scene.balance.pierceEnergy);
                 }
@@ -56,6 +62,7 @@ namespace SkyDeck
                 }
             }
 
+            if (first != null) arena.Cores?.TriggerAt(energy > 0 ? Trigger.Charge : Trigger.Shot, first.Position);
             if (nearest != null)
             {
                 if (energy == 0)
@@ -73,10 +80,30 @@ namespace SkyDeck
             if (nearest == null && distance < 26)
                 scene.fx.rail.Impact(end, distance, energy * .5f);
             scene.fx.rail.Launch(start, end, energy, scene.view.transform, perfect);
+            if (energy == 0 && arena.Cores?.Double == true)
+                SideShot(start, Quaternion.Euler(0, 4, 0) * dir);
             scene.fx.Sound(perfect ? 6 : strong ? 1 : 0);
             combat.Weapon.shot = scene.balance.shotInterval + scene.balance.chargeDelay * energy;
             combat.shake = .026f + .124f * energy;
             combat.kick = .58f + .42f * energy;
+        }
+
+        // 使用锁定方向上的宽攻击带，同时清理带内弹幕。
+        void SideShot(Vector3 start, Vector3 dir)
+        {
+            float length = mode.ShotDistance(start, dir, false);
+            Enemy target = null;
+            foreach (var e in arena.enemies)
+            {
+                var offset = Flat(e.Position - start);
+                float t = Vector3.Dot(offset, dir);
+                float width = e.kind == EnemyKind.Sentinel ? 1.68f : e.Large ? .85f : .67f;
+                if (t < -1.23f || t > length || (offset - t * dir).magnitude > width) continue;
+                length = Max(.08f, t);
+                target = e;
+            }
+            if (target != null) damage.Hit(target, scene.balance.ShotDamage(0, false, 0), length, secondary: true);
+            scene.fx.rail.Launch(start, start + dir * length, 0, scene.view.transform, false);
         }
 
         public void Sword()
@@ -118,10 +145,12 @@ namespace SkyDeck
             combat.pulse = scene.pulseCooldown;
             skills.Signal(SkillEvent.Pulse, arena.Pos + Vector3.up * .84f);
             mode.Pulse();
+            arena.Cores?.TriggerAt(Trigger.Pulse, arena.Pos);
             combat.shake = .105f;
             scene.fx.Sound(1);
             scene.fx.Ring(arena.Pos + Vector3.up * .07f, combat.PulseRadius, PulseFX.Cyan);
             scene.fx.Ring(arena.Pos + Vector3.up * .12f, combat.PulseRadius - .15f, Color.white, .4f);
+            // 脉冲清除当前全场弹幕，只有下方的敌人伤害受半径限制。
             arena.ClearRounds();
             for (int i = arena.enemies.Count - 1; i >= 0; i--)
                 if (Flat(arena.enemies[i].Position - arena.Pos).magnitude <= combat.PulseRadius)

@@ -3,6 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 根据房间制作地面、装饰、护栏与障碍等外观。
     public static partial class ChapterBuilder
     {
         static void Prop(string name,float x,float z,float w=0,float d=0){

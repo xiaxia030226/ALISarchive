@@ -2,6 +2,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 先检查无敌，再消耗护盾和生命，最后判断是否触发本房间的紧急护盾。
     internal sealed class HealthModel
     {
         readonly BattleEvents events;
@@ -33,6 +34,7 @@ namespace SkyDeck
         {
             if (immune > 0)
                 return;
+            // 先扣盾，完全吸收时只给短暂无敌，穿盾的余量才扣生命。
             if (Shield > 0)
             {
                 int absorbed = Min(Shield, damage);
@@ -43,6 +45,7 @@ namespace SkyDeck
             }
             playerLoss += Min(hp, damage);
             hp = Max(0, hp - damage);
+            // 护盾在扣血之后生成，不能抵消本次伤害或救回已死亡的角色。
             if (!shieldUsed && hp > 0 && hp * 100 <= maxHealth * 35 && loadout != null && loadout.Equipped(ChipCatalog.Shield))
             {
                 shieldUsed = true;

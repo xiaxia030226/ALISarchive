@@ -4,6 +4,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 决定一帧能做哪些动作，协调移动、出招和支援。
     internal sealed class PlayerController
     {
         readonly DeckBattle scene;
@@ -21,21 +22,21 @@ namespace SkyDeck
             this.mode = mode;
             this.camera = camera;
             view = new PlayerView(scene, arena, combat);
-            support = new ChipSupport(scene, arena, combat, damage);
             weapons = new PlayerWeapons(scene, arena, combat, skills, mode, damage);
         }
 
-        readonly ChipSupport support;
         readonly PlayerWeapons weapons;
         Vector3 dashDir;
         readonly PlayerView view;
         public void ResetStride() => view.ResetStride();
         public void Tick(BattleInput input, Vector3 pointer, float dt, float real)
         {
+            // 先扣本帧冷却，再接受操作，刚刚恢复的技能可以立即使用。
             combat.TickCooldowns(dt);
             var move = input.move;
             camera.Follow(dt);
             var cursor = view.ProjectCursor(pointer);
+            // 优先尝试必杀，成功后本帧禁止再进入冲刺和普通武器分支。
             if (input.sword && combat.power == 100 && combat.dodge <= 0 && !combat.Casting && mode.AllowSword)
                 BeginSword(cursor);
             if (combat.Casting)
@@ -45,7 +46,7 @@ namespace SkyDeck
                 dashDir = move.sqrMagnitude > .1f ? move : Flat(cursor - arena.Pos).normalized;
                 if (dashDir.sqrMagnitude < .001f)
                     dashDir = combat.look;
-                support.OnDash();
+                // 残响和极限闪避都要记住位移前的起点。
                 combat.StartEvade(arena.Pos, dashDir);
             }
 
@@ -64,8 +65,11 @@ namespace SkyDeck
             bool blast = casting && combat.Weapon.windup <= 0;
             if (!casting)
                 combat.Weapon.UpdateCharge(dt, combat.CanCharge && input.charge, combat.loadout);
+            // 松开已有蓄力独立触发，只有左键连射受普通射击间隔限制。
+            var guide = (mode as ChapterFlow)?.Chapter.Guide;
             bool release = !casting && combat.Weapon.charge > 0 && !input.charge;
-            bool shoot = casting ? blast : release || (combat.Weapon.shot <= 0 && combat.Weapon.charge <= 0 && input.fire);
+            bool shoot = casting ? blast : release || (combat.Weapon.shot <= 0 && combat.Weapon.charge <= 0 && input.fire && guide?.BlockFire != true && guide?.Testing != true);
+            // 先采样射击姿势再读取实际枪口，避免移动时弹道落后动画一帧。
             view.Pose(dt, real, move, toMouse, shoot, blast);
             if (blast)
                 weapons.Sword();
@@ -81,13 +85,13 @@ namespace SkyDeck
                 skills.Signal(SkillEvent.Manual, arena.Pos + Vector3.up * .84f);
             if (!casting && combat.CanPulse && input.pulse && combat.pulse <= 0)
                 weapons.Pulse();
-            support.Tick(dt);
         }
 
         void BeginSword(Vector3 target)
         {
             combat.power = 0;
             combat.Weapon.charge = combat.Weapon.fullAge = combat.evadeWindow = 0;
+            // 锁定施法开始时的目标，演出中移动鼠标不会改变这次攻击。
             combat.Weapon.lockedTarget = target;
             if (Flat(target - arena.Pos).sqrMagnitude > .025f)
                 combat.look = Flat(target - arena.Pos).normalized;

@@ -3,6 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 把攻击投到地面，用沿线和横向距离判定，限制训练场位置。
     internal static class BattleMath
     {
         public static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);

@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace SkyDeck
 {
+    // 组织加载、战斗、训练、冒险与准星绘制顺序。
     internal sealed class DeckHud
     {
         readonly DeckBattle scene;
@@ -39,6 +40,11 @@ namespace SkyDeck
                 return;
             }
 
+            if (journal != null && journal.ReadDialogue())
+            {
+                ui.HideUnused();
+                return;
+            }
             status.Draw(bottom, mid);
             if (combat.Health.hurt > 0)
                 ui.Fill(0, 0, ui.uiWidth, ui.uiHeight, new Color(1, .08f, .12f, combat.Health.hurt * .52f));

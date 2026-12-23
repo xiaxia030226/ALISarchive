@@ -4,6 +4,7 @@ using System.IO;
 
 namespace SkyDeck
 {
+    // 取章节点位需要的美术资源并放置模型。
     // Imported FBX parts have metre-scale pivots. The campus file is an exploded
     // source sheet, so keep the module mesh but discard its sheet position.
     static class ChapterArt

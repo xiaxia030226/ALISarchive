@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 判断从起点看不看得见目标，以及武器最远碰到哪堵墙。
     internal static class LineOfSight
     {
         public static bool Visible(RoomModel room, Vector3 from, Vector3 to, float radius)

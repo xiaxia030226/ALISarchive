@@ -2,9 +2,11 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 实例化机器人，订阅姿态和隐形变化，驱动外观。
     internal sealed class EnemyView
     {
         public readonly Transform t;
+        public readonly YuukaProjection projection;
         public readonly ScoutFlight flight;
         public readonly SecurityRig rig;
         public readonly EnemyKind kind;
@@ -17,6 +19,7 @@ namespace SkyDeck
             t.SetPositionAndRotation(model.Position, model.Rotation);
             flight = t.GetComponent<ScoutFlight>();
             rig = t.GetComponent<SecurityRig>();
+            if (kind == EnemyKind.Sentinel) projection = new YuukaProjection(t);
             model.PoseChanged += t.SetPositionAndRotation;
             model.CloakChanged += SetCloak;
         }

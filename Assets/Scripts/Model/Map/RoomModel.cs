@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace SkyDeck
 {
+    // 处理附属空间、墙和未解锁屏障，分小步沿两轴移动。
     internal sealed class RoomModel
     {
         public readonly int index;
@@ -42,6 +43,7 @@ namespace SkyDeck
 
         public Vector3 Slide(Vector3 p, Vector3 step)
         {
+            // 把高速冲刺拆成短步，逐轴检查。单轴受阻时仍能沿墙滑动。
             int count = Mathf.Max(1, Mathf.CeilToInt(step.magnitude / .18f));
             step /= count;
             while (count-- > 0)

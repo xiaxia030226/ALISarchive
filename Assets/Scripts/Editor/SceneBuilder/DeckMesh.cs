@@ -5,6 +5,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 构建基础形体，烘焙带顶点颜色的组合网格。
     // Bake the repeated architecture into vertex-coloured meshes, one per section.
     sealed class DeckMesh
     {

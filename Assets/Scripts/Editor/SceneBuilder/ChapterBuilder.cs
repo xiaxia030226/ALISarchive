@@ -8,6 +8,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 创建章节入口和区域，配置门与机关，支持 Windows 构建。
     public static partial class ChapterBuilder
     {
         const string Entry="Assets/Scenes/Adventure.unity", Training="Assets/Scenes/SkyDeck.unity";

@@ -4,6 +4,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 组织卸载前清理、加载等待、复位、出生位置、刷怪、奖励和保存。
     internal sealed class RoomController
     {
         readonly DeckBattle scene;
@@ -12,24 +13,19 @@ namespace SkyDeck
         readonly ChapterModel chapter;
         Progress State => chapter.State;
         readonly ChapterDevices devices;
-        readonly ChipPanelController chips;
         readonly ChapterWaves waves;
         readonly BattleCamera camera;
-        readonly ChallengeController challenge;
 
         public RoomController(DeckBattle scene, BattleArena arena, PlayerModel combat, ChapterModel chapter,
-            ChapterDevices devices, ChapterWaves waves, BattleCamera camera, ChipPanelController chips,
-            ChallengeController challenge)
+            ChapterDevices devices, ChapterWaves waves, BattleCamera camera)
         {
             this.scene = scene;
             this.arena = arena;
             this.combat = combat;
             this.chapter = chapter;
             this.devices = devices;
-            this.chips = chips;
             this.waves = waves;
             this.camera = camera;
-            this.challenge = challenge;
         }
 
         public void Travel(int target, int from) => scene.StartCoroutine(Load(target, from));
@@ -39,6 +35,7 @@ namespace SkyDeck
             arena.State.loading = true;
             chapter.trial.Stop();
             arena.EmptyArena();
+            // 负的来源编号表示初始化或复活，普通换区则保留能量和部分冷却。
             combat.ResetCombat(from < 0);
             yield return SectorLoader.Load(arena, target);
             if (!State.Has(target, State.visited))
@@ -49,6 +46,7 @@ namespace SkyDeck
             combat.ResetTimers(from < 0);
             combat.Health.immune = 1.3f;
             Vector3 p = new Vector3(-4, 0, 0);
+            // 常规进入从回程门向内偏移，复活则寻找维修终端附近的位置。
             foreach (var s in arena.room.stations)
             {
                 if (from == -1 && s.type == Device.Clinic)
@@ -64,25 +62,27 @@ namespace SkyDeck
             scene.player.ResetPose();
             camera.Reset(1.5f);
             devices.RefreshDevices();
-            waves.Enter();
-            challenge.Enter(target, arena.elapsed);
+            if (target != Sector.Trial) waves.Enter(chapter.Guide.RestoreLesson);
+            else { chapter.Waves.Batch = 0; chapter.Waves.Groups = 3; }
+            chapter.Guide.Enter(from);
+            if (chapter.Guide.Id == 17 || chapter.Guide.Id == 18) camera.FrameBoss();
+            if (chapter.Guide.Playing) chapter.transition = 0;
             if (target == 0 && !State.dash)
-                chapter.Tell("通讯中断了……勇者出发！先去东侧的屋顶。", 4);
+                chapter.Tell("准备好就从东门前往屋顶。", 4);
             if (target == 1 && State.dash && !State.GridOpen)
                 chapter.Tell("向北冲刺，穿越青色电网。", 4);
             if (target == 6 && !State.won)
-                chapter.Tell("安保系统失控！红线出现时向侧面移动。", 3);
+                chapter.Tell("大魔王优香  ·  红线出现时向侧面移动。", 3);
             if (target == 2 && !State.Clear(2))
-                chapter.Tell("警报来自南侧仓库。要先清除失控的训练机。", 4);
+                chapter.Tell("清除演习机，去南侧仓库取电。", 4);
             if (target == 3 && !combat.CanPulse)
                 chapter.Tell("供电模块就在东边！发光的隔板也许能用蓄力炮击碎。", 4);
             if (target == 4 && !chapter.BridgeOn)
                 chapter.Tell("射击两枚金色开关恢复通行。电磁脉冲能打开北侧屏障。", 4);
             if (target == 7 && !State.complete)
-                chapter.Tell("绕过喷泉，前往东侧通讯台发送信号。", 4);
-            chips.GrantRewards();
+                chapter.Tell("绕过喷泉，前往东侧通讯台提交作品。", 4);
             if (target == 5)
-                chapter.Tell((State.TrialWon ? "南侧橙色门可重复挑战。" : "南侧橙色门限时挑战，首胜扩容并获得勇者之心。")
+                chapter.Tell((State.TrialWon ? "南侧橙色门可重复挑战。" : "南侧橙色门限时挑战，首胜收录「延迟重演」。")
                     + (chapter.notice > 0 ? "  " + chapter.message : "  绿色终端可维修存档。"), 5);
             arena.Chapter.Save();
             arena.State.loading = false;

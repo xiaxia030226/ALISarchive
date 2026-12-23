@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace SkyDeck
 {
+    // 提供重复可用的特效对象、几何形状和运行时生成的声音。
     // Shared pool for beams, ground rings and impact sparks.
     public sealed partial class PulseFX : MonoBehaviour
     {

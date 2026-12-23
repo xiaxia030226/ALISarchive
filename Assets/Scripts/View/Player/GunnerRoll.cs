@@ -3,6 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 同一个角色组件的翻滚部分，保存姿态、处理身体翻转和武器朝向。
     public sealed partial class Gunner
     {
         DodgeRoll roll;
@@ -93,6 +94,7 @@ namespace SkyDeck
             }
             // Restore before sampling the next locomotion clip so its crossfade
             // never captures an inverted pose, including after death or travel.
+            // 先撤销翻滚叠加，避免下一次动画混合把倒立姿态当成起点。
             public void Restore(){
                 if(!applied)return;
                 gunPose.Restore(weapon);

@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 依据进度推导各类机关是否可用，通知显示层。
     public enum Device { Exit, Clinic, Cache, Switch, Barrier, Core, Lift, Archive, Console, Beam }
 
     internal sealed class DeviceModel

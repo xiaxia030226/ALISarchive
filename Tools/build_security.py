@@ -1,3 +1,4 @@
+# 由命令行选择要构建的安保机型，共用眼部和推进器造型。
 """blender -b --factory-startup -P Tools/build_security.py -- Guard|Marksman|Mine|Sentinel"""
 import sys
 from pathlib import Path

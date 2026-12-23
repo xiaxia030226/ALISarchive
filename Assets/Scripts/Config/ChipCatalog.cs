@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 定义编号、名称、成本、技能资产、属性参数与说明。
     [Serializable]
     public sealed class ChipDefinition
     {

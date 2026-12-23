@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 用共享部件给专职敌人和支援无人机增加识别特征。
     // Reuse the game's vertex-coloured meshes and shared material for equipment.
     internal static class RobotTrim
     {

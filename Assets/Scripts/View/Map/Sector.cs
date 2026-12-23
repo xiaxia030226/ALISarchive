@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace SkyDeck
 {
+    // 场景里的边界、障碍和机关清单。同文件定义可序列化的机关记录。
     [Serializable]
     public class Station
     {

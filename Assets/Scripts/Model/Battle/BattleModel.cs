@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace SkyDeck
 {
+    // 维护运行状态、位置、计数与活动列表。同文件还定义弹体位置和速度。
     internal enum GamePhase { Loading, Finished, Paused, Ready, Playing }
 
     internal sealed class BattleModel

@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 将场景物体的位置、启用状态和光束显示绑定到机关模型。
     internal static class DeviceView
     {
         public static DeviceModel Bind(Station station)

@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 namespace SkyDeck
 {
+    // 创建与复用 UI 图元，将世界位置投影到界面坐标。
     internal sealed class HudCanvas
     {
         readonly Camera view;
@@ -20,6 +21,7 @@ namespace SkyDeck
         Canvas canvas;
         readonly List<Graphic> elements = new List<Graphic>();
         int used;
+        public UnityEngine.UI.Text LastText => (UnityEngine.UI.Text)elements[used - 1];
         void InitHud()
         {
             font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "Microsoft JhengHei", "SimHei", "Arial" }, 30);
@@ -112,6 +114,7 @@ namespace SkyDeck
             uiHeight = view.pixelHeight / scale;
         }
 
+        // 仅隐藏本帧未使用的图元，下一帧仍可复用。
         public void HideUnused()
         {
             for (int i = used; i < elements.Count; i++)

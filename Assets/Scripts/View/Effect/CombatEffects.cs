@@ -3,6 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 同一特效组件的补充部分，生成残影、宝箱、碎片和必杀表现。
     public sealed partial class PulseFX
     {
         SkinnedMeshRenderer[] skins;

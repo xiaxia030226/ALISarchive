@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 恢复骨骼基础姿势，采样动作并混合跑动、武器和结算姿势。
     public sealed partial class Gunner : MonoBehaviour
     {
         public Transform model;
@@ -64,6 +65,7 @@ namespace SkyDeck
         }
 
         // Sample against the battle clock so pausing the map or a chip menu also freezes the rig.
+        // 动作片段可能省略恒定通道，先恢复基准姿势以免继承上一个动作的残留。
         void Sample(string name,float time,float dt,bool running,float cycle,bool instant=false){
             if(instant || current!=name){
                 transition=instant?0:.1f;

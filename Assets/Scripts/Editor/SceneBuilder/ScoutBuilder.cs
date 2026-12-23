@@ -6,6 +6,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 烘焙和安装侦察机预制体，校正武器朝向。
     public static class ScoutBuilder
     {
         const string Base="Assets/Art/Scout/CS01";

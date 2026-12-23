@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 只移动或回收弹体外观，位置计算在弹体模型里。
     internal sealed class ProjectileView
     {
         readonly Transform visual;

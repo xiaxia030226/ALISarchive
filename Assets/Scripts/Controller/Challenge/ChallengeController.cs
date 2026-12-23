@@ -1,5 +1,6 @@
 namespace SkyDeck
 {
+    // 将挑战状态连接到章节提示、超时检查和胜利反馈。
     internal sealed class ChallengeController
     {
         readonly ChapterModel chapter;
@@ -21,11 +22,11 @@ namespace SkyDeck
         // Expiration precedes enemy updates and clearing, even on the last frame.
         public bool Expired(float elapsed) => chapter.trial.Tick(elapsed);
 
-        public void Complete()
+        public void Complete(CoreRuntime cores)
         {
             chapter.trial.Win();
-            player.Reward("挑战完成", chapter.State.Has(ChipCatalog.Heart, chapter.State.found)
-                ? "三波敌人已全灭" : "芯片容量 +1", "西侧门返回");
+            cores.EndTrial();
+            player.Reward("挑战完成", "全局 BUG · 延迟重演已收录", "西侧门返回");
         }
     }
 }

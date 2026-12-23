@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace SkyDeck
 {
+    // 绘制生命、护盾、连击、技能间隔、提示和必杀特写。
     internal sealed class CombatHud
     {
         readonly DeckBattle scene;
@@ -87,7 +88,7 @@ namespace SkyDeck
             {
                 float x = mid - 369;
                 ui.Fill(x, bottom + 7, 632, 43, Navy);
-                string keys = arena.Chapter ? "F 互动    M 地图    Tab 芯片    Esc 暂停" : "空格 翻滚    E 脉冲    Q 必杀    H 隐藏";
+                string keys = arena.Chapter ? "F 互动    M 地图    Tab 调试    Esc 暂停" : "空格 翻滚    E 脉冲    Q 必杀    H 隐藏";
                 ui.Text("WASD 移动    左键 射击    " + (combat.CanCharge ? "右键 蓄力" : "滚轮 缩放") + "    " + keys, x, bottom + 7, 632, 43, 16, Snow);
             }
 

@@ -1,3 +1,4 @@
+// 侦察机的表面着色。命中闪光由外部传入，最后与正常光照结果混合。
 Shader "SkyDeck/Scout" {
  Properties {
     _Lock ("Target lock",Range(0,1))=0

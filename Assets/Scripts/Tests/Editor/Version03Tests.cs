@@ -7,6 +7,7 @@ using static SkyDeck.ChipCatalog;
 
 namespace SkyDeck.Tests
 {
+    // 验证旧档、预设、挑战、机型和技能图绑定。
     public sealed class Version03Tests
     {
         ChipCatalog catalog;

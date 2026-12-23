@@ -1,3 +1,4 @@
+// 闪避残影用轮廓增强侧面的亮度，整体透明度随残影寿命衰减。
 Shader "SkyDeck/EvadeEcho" {
  SubShader {
   Tags { "Queue"="Transparent" "RenderType"="Transparent" }

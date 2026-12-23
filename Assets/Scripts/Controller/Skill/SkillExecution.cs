@@ -5,6 +5,7 @@ using System.Collections.Generic;
 
 namespace SkyDeck
 {
+    // 执行图中的实际效果，做目标筛选、连锁、区域伤害和资源修改。
     internal sealed class SkillExecution : ISkillHost
     {
         readonly PulseFX fx;
@@ -81,6 +82,7 @@ namespace SkyDeck
 
         int Split(SkillStep step, Vector3 from, Enemy original)
         {
+            // 分裂弹共用一个起点，只保留距离最近的两名合格目标。
             Enemy first = null, second = null;
             float d1 = float.PositiveInfinity, d2 = float.PositiveInfinity;
             foreach (var target in arena.enemies)
@@ -104,6 +106,7 @@ namespace SkyDeck
 
         int Arc(SkillStep step, Vector3 from, Enemy original)
         {
+            // 每次电弧独立去重，下一跳从刚命中的位置重新寻找可见目标。
             arcTargets.Clear();
             for (int j = 0; j < step.jumps; j++)
             {

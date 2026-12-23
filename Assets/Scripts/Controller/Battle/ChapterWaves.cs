@@ -4,6 +4,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 按房间机型表分组，在活动列表清空后处理间隔、下一组或清场。
     internal sealed class ChapterWaves
     {
         readonly BattleArena arena;
@@ -19,12 +20,18 @@ namespace SkyDeck
 
         Progress State => arena.Chapter.data;
         readonly WaveModel state;
-        public void Enter()
+        public void Enter(int resume = 0)
         {
             state.Batch = 0;
             state.Groups = Groups;
             state.Delay = 0;
             encounters.boss.Reset();
+            if (resume > 0)
+            {
+                state.Batch = resume == 6 || resume == 13 ? 1 : 0;
+                arena.State.wave = state.Batch + 1;
+                return;
+            }
             if (Area == Sector.Trial || !State.Clear(Area))
                 SpawnGroup();
         }
@@ -33,12 +40,14 @@ namespace SkyDeck
         {
             if (arena.enemies.Count != 0 || (Area != Sector.Trial && State.Clear(Area)))
                 return false;
+            // 挑战最后一组直接结算，避免额外等待吞掉剩余挑战时间。
             if (Area == Sector.Trial && state.Batch == Groups - 1)
             {
                 arena.ClearRounds();
                 State.cleared |= 1 << Area;
                 return true;
             }
+            // 第一次确认场上没有敌人时开始等待，召唤出的增援也算在内。
             if (state.Delay <= 0)
             {
                 state.Delay = 1.25f;

@@ -10,6 +10,7 @@ using static SkyDeck.SkillLabels;
 
 namespace SkyDeck
 {
+    // 管理编辑窗口、资源选择、预览、撤销、保存及运行轨迹。
     [CustomEditor(typeof(SkillGraph))]
     internal sealed class SkillGraphInspector : Editor
     {
@@ -266,6 +267,7 @@ namespace SkyDeck
             pinned=direction==0?0:Mathf.Clamp((pinned==0?plan.activations:pinned)+direction,plan.FirstRun,plan.activations);
             RefreshTrace(true);
         }
+        // 预览历史来自运行计划，查看某次触发不会改写技能资产。
         void RefreshTrace(bool force){
             var plan=EditorApplication.isPlaying&&battle?battle.PreviewSkill:null;
             play.text=EditorApplication.isPlaying?"应用到训练场":"运行训练场";

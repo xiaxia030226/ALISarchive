@@ -3,11 +3,13 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 保存射击间隔、蓄力百分比、满蓄等待、必杀前摇和目标。
     internal sealed class WeaponModel
     {
         readonly CombatBalance balance;
         readonly BattleEvents events;
         public float shot, charge, fullAge;
+        // 负数表示空闲，零表示前摇完成、等待控制器在本帧发射。
         public float windup = -1;
         public Vector3 lockedTarget;
         public bool Casting => windup >= 0;
@@ -37,6 +39,7 @@ namespace SkyDeck
             charge = Min(1, elapsedCharge / duration);
             if (charge < 1)
                 return;
+            // 跨过满蓄阈值的余量算进完美窗口，避免低帧率白送一帧。
             fullAge = elapsedCharge - duration;
             events.OnChargeReady();
         }

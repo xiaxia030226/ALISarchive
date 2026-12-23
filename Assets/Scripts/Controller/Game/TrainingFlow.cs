@@ -4,6 +4,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 放置训练起点，生成三波敌人，恢复生命并处理训练结束。
     internal sealed class TrainingFlow : IBattleMode
     {
         readonly DeckBattle scene;
@@ -68,6 +69,7 @@ namespace SkyDeck
                 return;
             if (arena.enemies.Count == 0)
             {
+                // 只有刚清场时清弹和回血一次，后续空场帧只递减休息时间。
                 if (Training.rest <= 0)
                 {
                     arena.ClearRounds();

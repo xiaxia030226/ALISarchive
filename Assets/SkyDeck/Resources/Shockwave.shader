@@ -1,3 +1,4 @@
+// 冲击波偏移屏幕采样坐标并给波纹着色，只扭曲画面，不改变场景坐标。
 Shader "SkyDeck/Shockwave" {
  SubShader {
   Tags { "Queue"="Transparent+5" "RenderType"="Transparent" }

@@ -4,6 +4,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 由相机投影取得目标，应用瞄准补偿、翻滚和蓄力球显示。
     // Pose the weapon before reading its animated muzzle for this frame's shot.
     internal sealed class PlayerView
     {
@@ -24,6 +25,7 @@ namespace SkyDeck
 
         public Vector3 ProjectCursor(Vector3 pointer)
         {
+            // 将屏幕指针投到与武器等高的平面，得到本帧世界坐标瞄准点。
             var ray = scene.view.ScreenPointToRay(pointer);
             return ray.GetPoint((.84f - ray.origin.y) / ray.direction.y);
         }
@@ -54,6 +56,7 @@ namespace SkyDeck
             if (casting)
                 toMouse = Flat(combat.Weapon.lockedTarget - arena.Pos);
             // Compensate for the animated weapon offset without turning the body as the gun swings during a run.
+            // 补偿枪口相对角色中心的横向偏移，避免近距离瞄准出现明显偏差。
             float offset = shoot || casting || combat.Weapon.charge > 0 ? scene.player.MuzzleOffset : .265f;
             scene.player.transform.rotation = Quaternion.LookRotation(combat.look) * Quaternion.Euler(0, -Asin(Clamp(offset / Max(1.4f, toMouse.magnitude), -1, 1)) * Rad2Deg, 0);
             scene.player.AnimateRoll(dt);

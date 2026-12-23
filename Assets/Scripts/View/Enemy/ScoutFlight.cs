@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 管理侦察机的可动部件和开火反馈。
     // Advanced by DeckBattle, so paused menus and the map stop the moving parts.
     public sealed class ScoutFlight : MonoBehaviour
     {

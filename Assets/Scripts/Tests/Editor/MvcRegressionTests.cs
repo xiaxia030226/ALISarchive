@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace SkyDeck.Tests
 {
+    // 验证时间、闪避、盾、蓄力、射线、墙体、弹体与场景引用。
     public sealed class MvcRegressionTests
     {
         CombatBalance balance;

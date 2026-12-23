@@ -8,6 +8,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 从专用角色资源创建网格、材质、绑定和动作，转换坐标。
     // Only the companion .aris asset opts in. Other GLBs remain available to general importers.
     [ScriptedImporter(1, "aris")]
     public sealed class ArisuImporter : ScriptedImporter

@@ -4,6 +4,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 选择首领招式，处理转阶段、召唤、冲锋、扫射和核心暴露。
     internal sealed class SentinelBoss
     {
         readonly DeckBattle scene;
@@ -34,6 +35,7 @@ namespace SkyDeck
             while (length < 26 && !arena.room.Solid(p + dir * length, .05f))
                 length += .2f;
             scene.fx.Ray(p, p + dir * length, .22f, PulseFX.Coral, .07f);
+            // 一次扫射只能奖励一次闪避，剩余部分依旧可以造成伤害。
             if (State.sweepDodged)
             {
                 if (InLane(arena.Pos, p, dir, length, .41f))
@@ -53,6 +55,7 @@ namespace SkyDeck
 
         public void Tick(Enemy e, float dt)
         {
+            arena.View(e).projection.Tick(e, arena, dt);
             var p = e.Position;
             float life = (float)e.hp / e.max;
             // Keep the machinery clear of the player after it lunges.
@@ -69,6 +72,7 @@ namespace SkyDeck
             }
 
             int next = scene.balance.BossStage(life);
+            // 按当前生命直接选阶段，转阶段时清弹并重新安排第一招。
             if (State.stage != next)
             {
                 State.stage = next;
@@ -90,6 +94,7 @@ namespace SkyDeck
             e.hit -= dt;
             if (arena.View(e).rig)
                 arena.View(e).rig.Animate(arena.clock, e.phase, e.timer, e.Flash, e.wind, State.stage, e.rush > 0, State.sweep > 0, dt);
+            // 扫射、恢复与冲锋各自独占更新，普通攻击倒计时在这些阶段暂停。
             if (State.sweep > 0)
             {
                 Sweep(e, dt);

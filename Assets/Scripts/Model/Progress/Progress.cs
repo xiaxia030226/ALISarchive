@@ -2,9 +2,11 @@ using System;
 
 namespace SkyDeck
 {
+    // 长期记录和门锁规则。位编号关联区域、芯片和电源。
     [Serializable]
     public sealed class Progress
     {
+        public CoreBook book;
         public int visited, cleared, found, equipped, gates, checkpoint, secrets;
         public bool won, dash, lift, complete;
         public bool Has(int bit, int mask) => (mask & (1 << bit)) != 0;
@@ -25,6 +27,7 @@ namespace SkyDeck
         public bool GridOpen => Has(1, gates);
         public bool BridgeOn => Has(5, gates) && Has(6, gates);
 
+        // 只返回首个未满足条件，特殊路线优先于通用的清场要求。
         public string LockReason(int area, Device type, int destination)
         {
             if (type == Device.Lift && !dash)

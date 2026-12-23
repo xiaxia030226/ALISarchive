@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 处理 JSON、检查点有效性、临时写入和备份回退。
     internal sealed class ChapterSave
     {
         readonly string path;
@@ -13,6 +14,7 @@ namespace SkyDeck
             progress = new Progress();
             if (!File.Exists(path) && !File.Exists(path + ".bak"))
                 return true;
+            // 先验证主文件，损坏或检查点无效时继续尝试备份。
             foreach (string candidate in new[]
             {
                 path,
@@ -45,6 +47,7 @@ namespace SkyDeck
         {
             try
             {
+                // 内容先完整落到临时文件，再替换主档并保留上一版。
                 File.WriteAllText(path + ".tmp", JsonUtility.ToJson(progress, true));
                 if (File.Exists(path))
                     File.Replace(path + ".tmp", path, path + ".bak");

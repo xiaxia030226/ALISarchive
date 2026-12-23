@@ -1,5 +1,6 @@
 namespace SkyDeck
 {
+    // 连接重置、换装、慢动作与技能系统，直接的闪避判定在玩家模型里。
     internal static class CombatSkills
     {
         public static void Connect(DeckBattle scene, BattleArena arena, PlayerModel player, SkillRuntime skills)

@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 统一伤害曲线、机型数值与阶段阈值。运行时还要看场景绑定的资源值。
     [CreateAssetMenu(menuName = "Sky Deck/战斗数值")]
     public sealed class CombatBalance : ScriptableObject
     {

@@ -2,6 +2,7 @@ using static SkyDeck.ChipCatalog;
 
 namespace SkyDeck
 {
+    // 按历史事实补发奖励，提供来源说明和预设组合。
     // Keep the first five bits reserved for the original cache pickups.
     internal static class ChipProgression
     {
@@ -21,6 +22,7 @@ namespace SkyDeck
         // Idempotent on load, including v0.2 saves. Never replace the player's equipped set.
         public static int Grant(Progress p)
         {
+            // 按进度补发后仅返回新增编号，重复读档不会重复显示已有奖励。
             int old = p.found;
             if (p.Clear(1)) p.found |= (1 << Split) | (1 << Reload);
             if (p.Clear(2)) p.found |= 1 << Arc;

@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace SkyDeck.Tests
 {
+    // 验证门锁、备份、阶段阈值、换区复活和攻击带几何。
     public sealed class BattleFlowTests
     {
         [Test]

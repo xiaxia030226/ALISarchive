@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 当前局的同步通知通道，承载战斗反馈、慢动作和配置刷新。
     // Per-session notifications. None of these subscriptions are static or survive a new game.
     internal sealed class BattleEvents
     {

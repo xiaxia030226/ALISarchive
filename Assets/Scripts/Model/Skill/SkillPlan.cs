@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace SkyDeck
 {
+    // 保存当前计划的节点、跳转、冷却和编辑器预览历史。
     public sealed class SkillPlan
     {
         internal readonly SkillStep[] code;

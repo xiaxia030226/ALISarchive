@@ -3,6 +3,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 独立驱动延迟残响与无人机，处理查找目标和离场回收。
     // Companion and dash effects use the simulation clock. Neither emits new attack events.
     internal sealed class ChipSupport
     {
@@ -32,6 +33,7 @@ namespace SkyDeck
         public void OnDash()
         {
             if (!combat.Equipped(ChipCatalog.Echo)) return;
+            // 爆炸中心固定在冲刺前的位置，不跟随后续移动。
             echo = arena.Pos;
             delay = .32f;
             scene.fx.Echo(scene.player.model, Vector3.zero);
@@ -53,6 +55,7 @@ namespace SkyDeck
                 }
             }
 
+            // 无人机没有可见目标时也继续冷却，发现目标后可以立即射击。
             cooldown -= dt;
             if (!combat.Equipped(ChipCatalog.Drone))
             {

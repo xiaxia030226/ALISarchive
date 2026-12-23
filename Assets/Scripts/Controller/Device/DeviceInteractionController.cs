@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 执行 F 的具体效果，包括升降、换区、维修、宝箱、核心和结局。
     internal sealed class DeviceInteractionController
     {
         readonly PulseFX fx;
@@ -11,18 +12,16 @@ namespace SkyDeck
         Progress State => chapter.State;
         int Area => chapter.Area;
         readonly ChapterDevices devices;
-        readonly ChipPanelController chips;
         readonly RoomController rooms;
 
         public DeviceInteractionController(PulseFX fx, BattleArena arena, PlayerModel combat,
-            ChapterModel chapter, ChapterDevices devices, RoomController rooms, ChipPanelController chips)
+            ChapterModel chapter, ChapterDevices devices, RoomController rooms)
         {
             this.fx = fx;
             this.arena = arena;
             this.combat = combat;
             this.chapter = chapter;
             this.devices = devices;
-            this.chips = chips;
             this.rooms = rooms;
         }
 
@@ -54,21 +53,10 @@ namespace SkyDeck
                     chapter.Tell("获得供电模块，解锁 E 电磁脉冲！返回训练场，向东走。", 4);
                     break;
                 case Device.Cache:
-                    int previousCapacity = combat.loadout.Capacity;
-                    int previousMax = combat.MaxHealth;
-                    bool fit = combat.loadout.Collect(s.id);
-                    if (arena.room.Annex)
-                        State.secrets |= 1 << Area;
-                    if (fit)
-                    {
-                        combat.Health.hp += combat.MaxHealth - previousMax;
-                        combat.RefreshSkills();
-                    }
-
-                    if (combat.loadout.Capacity > previousCapacity)
-                        chapter.Tell("芯片容量提升至 " + combat.loadout.Capacity, 4);
+                    State.found |= 1 << s.id;
+                    if (arena.room.Annex) State.secrets |= 1 << Area;
                     fx.OpenCache(s.Point);
-                    combat.Reward(arena.Chapter.chips[s.id].title, arena.Chapter.chips.Effect(s.id) + (combat.loadout.Capacity > previousCapacity ? "   容量 +1" : ""), (fit ? "已装备" : "已收集") + "   Tab  管理");
+                    combat.Reward("开发部收藏", Area == 3 ? "柚子的手绘地图" : "找到了隐藏的开发资料", "M  查看探索进度");
                     break;
                 case Device.Core:
                     State.dash = true;
@@ -79,8 +67,9 @@ namespace SkyDeck
                     break;
                 case Device.Console:
                     State.complete = true;
-                    chapter.ending = arena.State.finished = true;
+                    if (State.book.Seen(23)) chapter.ending = arena.State.finished = true;
                     break;
+                // 交互只给操作提示，实际解锁由射击、冲刺或脉冲检测完成。
                 case Device.Barrier:
                     chapter.Tell(Area == 1 ? "需要安保中枢的冲刺核心" : Area == 3 ? "右键蓄满后射击裂纹隔板" : "靠近屏障使用 E 电磁脉冲");
                     return;
@@ -88,10 +77,10 @@ namespace SkyDeck
                     return;
             }
 
+            chapter.Guide.AfterDevice(s);
             fx.Sound(4);
             fx.Ring(s.Point + Vector3.up * .1f, 1.8f, PulseFX.Cyan);
             devices.RefreshDevices();
-            chips.GrantRewards();
             arena.Chapter.Save();
             chapter.near = null;
         }

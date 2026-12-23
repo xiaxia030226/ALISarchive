@@ -8,6 +8,7 @@ using UnityEngine.UIElements;
 
 namespace SkyDeck
 {
+    // 负责节点画布、端口、连接合法性和节点标记。
     internal static class SkillLabels
     {
         internal static readonly string[] Events={"普通射击命中","蓄力炮命中","完美蓄力命中","直接击破","极限闪避","释放脉冲 E","主动施放 G","满蓄力命中"};
@@ -165,6 +166,7 @@ namespace SkyDeck
             }
             return choices;
         }
+        // 新连线若能从终点绕回起点，就会构成循环。
         bool Reaches(int id,int target,HashSet<int> seen){
             if(id==target)return true;
             if(!cards.TryGetValue(id,out var c)||!seen.Add(id))return false;

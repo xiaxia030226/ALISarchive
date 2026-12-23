@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 根据装备挑选计划，记录事件，在帧末执行条件分支并防止递归。
     internal readonly struct SkillSignal
     {
         public readonly SkillEvent kind;
@@ -37,6 +38,7 @@ namespace SkyDeck
 #endif
         public void Configure(SkillGraph[] permanent, ChipLoadout chips)
         {
+            // 只刷新本次可用的计划，不清掉缓存中的冷却，避免换装绕过限制。
             active.Clear();
             if (permanent != null)
                 foreach (var graph in permanent) Add(graph);
@@ -69,6 +71,7 @@ namespace SkyDeck
 
         public void Signal(SkillEvent kind, Vector3 center, Enemy target = null)
         {
+            // 效果结算期间不接收新事件，防止分裂伤害递归触发更多分裂。
             if (HasSkills && !resolving) pending.Add(new SkillSignal(kind, center, target));
         }
 
@@ -114,6 +117,7 @@ namespace SkyDeck
                 {
                     case SkillOp.Trigger: break;
                     case SkillOp.Cooldown:
+                        // 通过检查就写下一次可用时刻，后续即使找不到目标也不会退还冷却。
                         pass = clock >= plan.readyAt[i];
                         if (pass) plan.readyAt[i] = clock + step.seconds;
                         break;

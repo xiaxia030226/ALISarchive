@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 校验入口、参数、连线、循环和孤立节点，生成运行计划。
     public enum SkillEvent { NormalHit, ChargedHit, PerfectHit, Kill, PerfectDodge, Pulse, Manual, FullHit }
     public enum SkillOp { Trigger, Cooldown, Chance, LowHealth, Arc, Blast, Energy, Heal, DashRefund, ClearBullets, Ring, Split }
 
@@ -69,6 +70,7 @@ namespace SkyDeck
                 if(s.next==root||s.otherwise==root){error="禁止连回触发入口";return false;}
                 if(s.next<0&&(s.Branch||i==root)){error="请连接节点 #"+s.id+" 的主输出";return false;}
             }
+            // 区分未访问、当前路径和已完成节点，既能拒绝环路，也允许两个分支汇合。
             var visited=new byte[code.Length];
             bool Visit(int i){
                 if(i<0||visited[i]==2)return true;

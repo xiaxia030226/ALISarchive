@@ -4,6 +4,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 单个敌人的生命、位置、姿态、目标、机型特征、减伤和基础移动。
     internal enum EnemyKind
     {
         Scout,
@@ -46,7 +47,7 @@ namespace SkyDeck
 
         public int shield, cycles;
         public float revealed;
-        public bool cloaked;
+        public bool cloaked, repeatBlast;
         public Vector3 target;
         public bool Specialist => kind >= EnemyKind.Bulwark;
         public bool Large => Heavy || kind == EnemyKind.Elite || kind == EnemyKind.Carrier || kind == EnemyKind.Bulwark;
@@ -77,6 +78,7 @@ namespace SkyDeck
             CloakChanged?.Invoke(hidden);
         }
 
+        // 按伤害来源而非玩家当前位置判断正面，残响和电弧可能从侧后方命中。
         public int Mitigate(int damage, Vector3 origin)
         {
             if (kind == EnemyKind.Bulwark && Vector3.Dot(rotation * Vector3.forward, BattleMath.Flat(origin - position).normalized) > .4f)
@@ -97,6 +99,7 @@ namespace SkyDeck
         {
             timer -= dt;
             hit -= dt;
+            // 预警末段停止修正瞄准方向，给玩家留下横移躲避的机会。
             if (timer <= LockTime)
                 return Vector3.zero;
             Vector3 offset = player - position;

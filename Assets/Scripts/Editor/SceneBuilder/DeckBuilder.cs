@@ -6,6 +6,7 @@ using System.Linq;
 
 namespace SkyDeck
 {
+    // 建立训练场及角色绑定，支持替换主角资源。
     public static class DeckBuilder
     {
         const string folder="Assets/SkyDeck/Generated/";

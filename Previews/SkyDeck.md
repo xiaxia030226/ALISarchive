@@ -1,6 +1,6 @@
 # 晴空训练场　v0.2.0
 
-[战斗演示](Combat-v0.2.mp4) · [战斗数值与测试记录](../Docs/ALISarchive-Roadmap.md#3-v020-战斗体验升级)
+[战斗演示](Combat-v0.2.mp4) · [战斗数值与测试记录](../Docs/技术参考/试玩版记录.md#3-v020-战斗体验升级)
 
 三段能量槽总计 100 点。普攻命中 +2，击破 +8，一炮贯穿至少两名敌人 +15，极限闪避 +20。奖励可叠加。训练重开时能量归零。
 
@@ -28,19 +28,19 @@
 
 ## 编辑
 
-[翻滚动作预览](Aris-Roll.mp4) 在 Unity 运行模式下用固定镜头录制。前半段以正常速度展示六个方向，后半段为四分之一速度回放。动作由 [GunnerRoll.cs](../Assets/SkyDeck/GunnerRoll.cs) 驱动，约 0.33 秒内完成收腿、翻滚和起身。位移仍在前 0.16 秒内完成。
+[翻滚动作预览](Aris-Roll.mp4) 在 Unity 运行模式下用固定镜头录制。前半段以正常速度展示六个方向，后半段为四分之一速度回放。动作由 [GunnerRoll.cs](../Assets/Scripts/View/Player/GunnerRoll.cs) 驱动，约 0.33 秒内完成收腿、翻滚和起身。位移仍在前 0.16 秒内完成。
 
-- [Gunner.cs](../Assets/SkyDeck/Gunner.cs) 从 24 段内置动画中使用 8 段。移动射击时腿部使用 Move_Ing，上身使用攻击动画。游戏以 fire_01 的实际位置计算枪口偏移。
-- [ArisuImporter.cs](../Assets/SkyDeck/Editor/ArisuImporter.cs) 专门读取同目录配对的 [Arisu.glb](../Assets/Art/Arisu.glb) 和 [Arisu.aris](../Assets/Art/Arisu.aris)。Unity 中展开 .aris 可查看材质、网格和动作。更新 GLB 后可在 .aris 上选择 Reimport。
-- [DeckBattle.cs](../Assets/SkyDeck/DeckBattle.cs) 管理战斗、镜头、波次与敌机。选中场景中的 Flight deck | Survival 可调整移速与技能冷却。
-- [Campus.cs](../Assets/SkyDeck/Editor/Campus.cs) 生成教学楼、跑道、护栏和重装守卫。普通编辑无需重新生成。使用 Sky Deck 菜单重建会覆盖 SkyDeck 场景和生成的网格，请先另存手工修改。
+- [Gunner.cs](../Assets/Scripts/View/Player/Gunner.cs) 从 24 段内置动画中使用 8 段。移动射击时腿部使用 Move_Ing，上身使用攻击动画。游戏以 fire_01 的实际位置计算枪口偏移。
+- [ArisuImporter.cs](../Assets/Scripts/Editor/AssetImporter/ArisuImporter.cs) 专门读取同目录配对的 [Arisu.glb](../Assets/Art/Arisu.glb) 和 [Arisu.aris](../Assets/Art/Arisu.aris)。Unity 中展开 .aris 可查看材质、网格和动作。更新 GLB 后可在 .aris 上选择 Reimport。
+- [DeckBattle.cs](../Assets/Scripts/Core/DeckBattle.cs) 管理战斗、镜头、波次与敌机。选中场景中的 Flight deck | Survival 可调整移速与技能冷却。
+- [Campus.cs](../Assets/Scripts/Editor/SceneBuilder/Campus.cs) 生成教学楼、跑道、护栏和重装守卫。普通编辑无需重新生成。使用 Sky Deck 菜单重建会覆盖 SkyDeck 场景和生成的网格，请先另存手工修改。
 - 普通版来自本地 [BlueArchiveModel](https://github.com/kevsoft-dev/BlueArchiveModel) 仓库。原始 FBX 仅保留为备份。模型的游戏使用与分发授权尚未确认，公开发布前请核实授权。
 
 ## CS-01 侦察机
 
 [Blender 源文件](../Models/CS01.blend) · [棚拍渲染](CS01.png) · [Unity 近景](CS01-Unity.png) · [共用预制体](../Assets/Art/Scout/CS01.prefab)
 
-训练场第一波的两架红白小型机使用 CS-01。冒险模式从教学楼屋顶开始出现。机身、左右风扇、镜头和炮管共五组网格，共用一份顶点色材质。旋翼、扫描、锁定灯和炮管后坐由 [ScoutFlight.cs](../Assets/SkyDeck/ScoutFlight.cs) 按战斗时间驱动。预览视频在 Unity 中用固定镜头和模拟开火展示模型，正式游戏沿用弹丸攻击。
+训练场第一波的两架红白小型机使用 CS-01。冒险模式从教学楼屋顶开始出现。机身、左右风扇、镜头和炮管共五组网格，共用一份顶点色材质。旋翼、扫描、锁定灯和炮管后坐由 [ScoutFlight.cs](../Assets/Scripts/View/Enemy/ScoutFlight.cs) 按战斗时间驱动。预览视频在 Unity 中用固定镜头和模拟开火展示模型，正式游戏沿用弹丸攻击。
 
 在 Blender 中可单独隐藏 Studio 集合查看机体。以下命令从脚本重新生成源文件、FBX 和预览，会覆盖手工修改，运行前请另存修改过的模型。请从项目根目录执行。
 

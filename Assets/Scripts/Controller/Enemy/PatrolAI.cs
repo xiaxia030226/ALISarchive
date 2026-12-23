@@ -4,6 +4,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 处理盾卫、维修、迫击炮、幻影、塔、运输机和精英各自的行动周期。
     internal sealed class PatrolAI
     {
         readonly DeckBattle scene;
@@ -37,6 +38,8 @@ namespace SkyDeck
             }
             if (kind == EnemyKind.Mortar && e.timer <= 1.12f && e.wind <= 0)
             {
+                // 首次进入迫击炮预警阶段时锁定落点，之后玩家可以移出爆炸圈。
+                arena.Cores?.WarnEnemy(e, arena.Pos, 2.4f, 1.12f);
                 e.target = arena.Pos;
                 e.wind = 1;
                 scene.fx.Ring(e.target + Vector3.up*.05f, 2.4f, PulseFX.Coral, 1.12f);
@@ -83,6 +86,7 @@ namespace SkyDeck
                     scene.fx.Burst(e.target,true,PulseFX.Coral);
                     combat.Threat(Flat(arena.Pos-e.target).magnitude < 2.4f,
                         Flat(combat.evadeOrigin-e.target).magnitude < 2.4f,scene.balance.mortarDamage);
+                    arena.Cores?.EchoEnemy(e, e.target, 2.4f, scene.balance.mortarDamage);
                     e.wind = 0;
                     e.timer = 3.1f;
                     break;
@@ -114,6 +118,7 @@ namespace SkyDeck
                     e.timer = kind==EnemyKind.Phantom ? 3 : 2.3f;
                     break;
             }
+            // 统计行动轮次，运输机因场上数量限制改成射击也占一次机会。
             e.cycles++;
         }
 
@@ -123,6 +128,7 @@ namespace SkyDeck
             foreach (var e in arena.enemies)
             {
                 if (e == medic || e.hp >= e.max || !arena.Visible(medic.Position,e.Position,9)) continue;
+                // 交叉相乘比较剩余生命比例，避免偏向生命上限高的单位。
                 if (best == null || e.hp*best.max < best.hp*e.max) best = e;
             }
             return best;

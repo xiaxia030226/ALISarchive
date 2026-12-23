@@ -1,5 +1,6 @@
 namespace SkyDeck
 {
+    // 定义训练和冒险共同需要回答的问题，包括射程、脉冲和必杀许可。
     internal interface IBattleMode
     {
         void Begin();

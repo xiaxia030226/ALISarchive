@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    // 管理拥有和装备，计算容量、上限、加伤、充能和脉冲修正。
     // The saved mask is the single source of truth. A catalog change can reduce capacity.
     public sealed class ChipLoadout
     {
@@ -28,6 +29,7 @@ namespace SkyDeck
         {
             this.state = state;
             Catalog = catalog;
+            // 加载时按编号重建已装备集合，容量缩小时放不下的仍保留在背包。
             int saved = state.equipped & state.found;
             state.equipped = 0;
             for (int i = 0; i < ChipCatalog.Count; i++)
@@ -38,6 +40,7 @@ namespace SkyDeck
         public bool CanEquip(int id) => state.Has(id, state.found) && !Equipped(id)
             && Used + Catalog[id].cost <= Capacity;
 
+        // 先在局部变量里验证整套预设，任一芯片不合规都保留原搭配。
         public bool TryPreset(int[] ids)
         {
             int mask = 0, cost = 0;

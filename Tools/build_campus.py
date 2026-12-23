@@ -1,3 +1,4 @@
+# 按部件构建校园素材，章节生成器会按名称取用并重新摆放。
 """Run in Blender with -b --factory-startup -P Tools/build_campus.py."""
 import sys
 from pathlib import Path

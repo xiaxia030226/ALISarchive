@@ -3,6 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 驱动安保机机械动作，用速度积分避免阶段切换时旋转突变。
     // All motion uses the battle clock so pausing and transitions freeze the rig.
     public sealed class SecurityRig : MonoBehaviour
     {

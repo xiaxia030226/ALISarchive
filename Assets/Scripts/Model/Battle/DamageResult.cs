@@ -1,5 +1,6 @@
 namespace SkyDeck
 {
+    // 携带本次命中的目标、数值、距离、蓄力和表现标签，供即时监听者使用。
     internal readonly struct DamageResult
     {
         public readonly Enemy Target;

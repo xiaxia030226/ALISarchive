@@ -1,3 +1,4 @@
+# 各机型共用的几何、材质与导出工具。导出临时网格后恢复原模型的倒角设置。
 """Shared Blender modelling tools for the campus and security fleet."""
 import math
 import sys

@@ -1,3 +1,4 @@
+// 弹道颜色来自动态网格，边缘衰减再平方，让光带从中心向外柔和淡出。
 Shader "SkyDeck/RailLight" {
  SubShader {
   Tags { "Queue"="Transparent+10" "RenderType"="Transparent" }

@@ -3,6 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 把触发结果用于移动与射程，解锁后刷新场景并保存。
     internal sealed class ChapterDevices
     {
         readonly PulseFX fx;
@@ -27,6 +28,7 @@ namespace SkyDeck
                 s.Refresh(Area, State);
         }
 
+        // 进度是机关状态的依据，先写标记再刷新显示与碰撞，最后持久化。
         void Unlock(int bit)
         {
             State.gates |= 1 << bit;

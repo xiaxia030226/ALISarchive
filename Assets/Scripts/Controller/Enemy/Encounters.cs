@@ -4,6 +4,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 分派普通机、狙击、自爆、专职机和首领，随后更新弹幕和死亡。
     internal sealed class Encounters
     {
         readonly DeckBattle scene;
@@ -47,6 +48,8 @@ namespace SkyDeck
                         Think(e, dt);
                 }
 
+            // 所有敌人行动结束后再推进弹幕，包括这一帧刚发射的子弹。
+            arena.Cores?.Intercept();
             projectiles.Fly(dt);
             if (combat.Health.hp <= 0)
             {
@@ -123,6 +126,7 @@ namespace SkyDeck
                 {
                     if (e.wind == 0)
                     {
+                        arena.Cores?.WarnEnemy(e, p, 2.28f, .78f);
                         e.wind = .78f;
                         scene.fx.Ring(Flat(p) + Vector3.up * .08f, 2.28f, PulseFX.Coral, .78f);
                     }
@@ -133,6 +137,7 @@ namespace SkyDeck
                     {
                         combat.Threat(delta.magnitude < 2.28f, Flat(combat.evadeOrigin - p).magnitude < 2.28f, scene.balance.mineDamage);
                         scene.fx.Burst(p, true, PulseFX.Coral);
+                        arena.Cores?.EchoEnemy(e, p, 2.28f, scene.balance.mineDamage);
                         arena.Retire(e);
                     }
                 }

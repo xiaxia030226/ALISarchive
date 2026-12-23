@@ -4,6 +4,7 @@ using static SkyDeck.BattleMath;
 
 namespace SkyDeck
 {
+    // 管理冲刺、威胁奖励、能量、连击、换区重置以及关联的生命与武器状态。
     internal sealed class PlayerModel
     {
         readonly CombatBalance balance;
@@ -53,6 +54,7 @@ namespace SkyDeck
             shake = MoveTowards(shake, 0, dt * .85f);
         }
 
+        // 普通换区保留生命和冲刺、脉冲冷却；复活时才完整重置。
         public void ResetTimers(bool full)
         {
             Weapon.shot = Weapon.charge = kick = shake = Health.hurt = hitMark = dodge = 0;
@@ -83,6 +85,7 @@ namespace SkyDeck
             closeUp = evadeWindow = evadeFlash = comboTime = arrival = rewardTime = Weapon.fullAge = 0;
         }
 
+        // 前摇和提示使用有效时间，闪避窗口和连击使用减速后的战斗时间。
         public void Advance(FrameTime time)
         {
             float real = time.Active, dt = time.Combat;
@@ -108,6 +111,7 @@ namespace SkyDeck
         public void StartEvade(Vector3 position, Vector3 dashDir)
         {
             evadeOrigin = position;
+            // 先检查旧无敌状态，再赋予冲刺保护，避免入场保护也能换取闪避奖励。
             evadeWindow = Health.immune <= 0 ? balance.evadeWindow : 0;
             dodge = balance.dashDuration;
             dash = DashLimit;
@@ -122,6 +126,7 @@ namespace SkyDeck
 
         public void Threat(bool contact, bool atStart, int damage)
         {
+            // 当前位置或冲刺起点有危险都算成功，立刻关窗以免同帧多枚子弹重复发奖。
             if (evadeWindow > 0 && (contact || atStart))
             {
                 evadeWindow = 0;
@@ -132,6 +137,7 @@ namespace SkyDeck
                 Events.OnPerfectDodge();
             }
 
+            // 起点受威胁只发奖励，当前位置真正命中才交给无敌和护盾判定。
             if (contact)
                 Hurt(damage);
         }

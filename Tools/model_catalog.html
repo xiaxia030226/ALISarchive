@@ -46,6 +46,7 @@ el("stats").textContent=models.length+" 个 GLB　 /　"+new Set(models.map(m=>m
 for(const v of [...new Set(models.map(m=>m.version))].sort((a,b)=>a.localeCompare(b,'zh'))){
  el('version').add(new Option(v,v));
 }
+// 在本地元数据上组合版本、动作和关键词条件，再按选定字段排序并重建列表。
 function render(){
  const words=el('q').value.trim().toLowerCase().split(/\s+/), k=el('kind').value,v=el('version').value,o=el('order').value;
  const rows=models.filter(m=>(!v||m.version===v)&&(!k||(k==='none'?m.count===0:m[k]))&&words.every(w=>[m.name,m.file,m.version,...m.clips].join(' ').toLowerCase().includes(w)));

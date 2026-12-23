@@ -1,3 +1,4 @@
+# 仅读取模型头部元数据，把模型、动作和资源统计写入离线目录模板。
 """Read only the GLB JSON headers. Regenerate the offline inventory without copying any meshes."""
 import csv
 import json

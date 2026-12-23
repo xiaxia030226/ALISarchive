@@ -3,6 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace SkyDeck
 {
+    // 生成独立训练场的建筑和环境。
     static class Campus
     {
         const int white=0xf6fcff, ink=0x253d60, steel=0x698bab, pale=0xd5ebfd,
