@@ -62,7 +62,7 @@ namespace SkyDeck
                 }
             }
 
-            if (first != null) arena.Cores?.TriggerAt(energy > 0 ? Trigger.Charge : Trigger.Shot, first.Position);
+            if (first != null) arena.Cores?.TriggerAt(energy > 0 ? Trigger.Charge : Trigger.Shot, first.Position, first);
             if (nearest != null)
             {
                 if (energy == 0)
@@ -80,16 +80,15 @@ namespace SkyDeck
             if (nearest == null && distance < 26)
                 scene.fx.rail.Impact(end, distance, energy * .5f);
             scene.fx.rail.Launch(start, end, energy, scene.view.transform, perfect);
-            if (energy == 0 && arena.Cores?.Double == true)
-                SideShot(start, Quaternion.Euler(0, 4, 0) * dir);
+            if (energy == 0) arena.Cores?.Rules.Shots(Faction.Player, start, dir, 0, SideShot);
             scene.fx.Sound(perfect ? 6 : strong ? 1 : 0);
             combat.Weapon.shot = scene.balance.shotInterval + scene.balance.chargeDelay * energy;
             combat.shake = .026f + .124f * energy;
             combat.kick = .58f + .42f * energy;
         }
 
-        // 使用锁定方向上的宽攻击带，同时清理带内弹幕。
-        void SideShot(Vector3 start, Vector3 dir)
+        // 副弹只结算伤害，不再派发命中和击破事件。
+        void SideShot(Vector3 start, Vector3 dir, float speed)
         {
             float length = mode.ShotDistance(start, dir, false);
             Enemy target = null;

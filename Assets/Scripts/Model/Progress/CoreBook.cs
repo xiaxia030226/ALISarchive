@@ -11,11 +11,9 @@ namespace SkyDeck
         public int[] triggers, slots;
         public bool registered, sampled, tested, mapFound;
         public int lesson;
-        public static readonly string[] Names = { "空位", "爆破", "维修", "拦截" };
         public static readonly string[] Events = { "普攻命中", "蓄力命中", "翻滚起步", "极限闪避", "直接击破", "释放 E" };
         public static readonly string[] Locations = { "命中点", "首个目标", "起步点", "起步点", "击破位置", "自身位置" };
-        public static readonly float[] Cooldown = { 0, 1.2f, 6, 2 };
-        public bool Knows(int n) => n >= 1 && n <= 3 && (known & 1 << n) != 0;
+        public bool Knows(int n) => n >= 1 && n <= 30 && (known & 1 << n) != 0;
         public bool Seen(int id) => (read & 1 << id) != 0;
         public void Learn(int core, bool select)
         {
@@ -25,6 +23,7 @@ namespace SkyDeck
 
         public void Initialize(Progress p)
         {
+            p.book = this;
             if (version == 0)
             {
                 version = 1;
@@ -41,16 +40,20 @@ namespace SkyDeck
                 if (sampled) { Learn(1, true); Learn(2, false); }
                 if (through >= 9) Learn(3, false);
             }
-            if (scene < 0 || scene > 27) scene = line = 0;
-            if (lesson != 6 && lesson != 8 && lesson != 11 && lesson != 13) lesson = 0;
+            var routes = StoryRoutes.Load();
+            if (routes.ById(scene) == null) scene = line = 0;
+            if (routes.ById(lesson)?.cue != StoryCue.Wave) lesson = 0;
             if (triggers == null || triggers.Length != 3 || Array.Exists(triggers, t => t < 0 || t > 5)
                 || triggers[0] == triggers[1] || triggers[1] == triggers[2] || triggers[0] == triggers[2])
                 triggers = new[] { 0, 1, 2 };
             if (slots == null || slots.Length != 3) slots = new int[3];
-            for (int i = 0; i < 3; i++)
-                if (!Knows(slots[i]) || Array.IndexOf(slots, slots[i]) < i) slots[i] = 0;
+            var catalog = GameplayCatalog.Load();
+            int allowed = 0;
+            foreach (var c in catalog.cores) allowed |= 1 << c.id;
+            known &= allowed;
             if (!Knows(hand)) hand = 0;
-            bugs &= (tested ? 1 : 0) | (p.TrialWon ? 2 : 0);
+            for (int i = 0; i < slots.Length; i++) if (!Knows(slots[i]) || Array.IndexOf(slots, slots[i]) < i) slots[i] = 0;
+            bugs &= catalog.Mask(p, false);
         }
 
         public void Install(int i)

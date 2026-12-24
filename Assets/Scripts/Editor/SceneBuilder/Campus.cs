@@ -115,7 +115,10 @@ namespace SkyDeck
                 }else{
                 for(int i=-5;i<=5;i++){
                     float x=i*4;
-                    m.Box(x,2,13,3.97f,8,2,white);
+                    float roof=8.96f+.44f*Cos(i*1.55f);
+                    m.Housing(x,(roof-2)*.5f,13,3.97f,roof+2,2,white,.16f);
+                    m.Housing(x,roof,13,4,.17f,2.58f,pale,.27f);
+                    if(i%2==0)m.Housing(x,roof+.28f,13,2.5f,.55f,1.68f,white,.19f);
                     m.Box(x,1.6f,11.82f,4,.36f,.42f,blue);
                     m.Box(x,.45f,11.92f,3.89f,1.91f,.25f,pale);
                     for(int k=0;k<3;k++){
@@ -140,12 +143,7 @@ namespace SkyDeck
                     float x=i*5.3f+1.7f;
                     m.Box(x,-.24f,9.64f,3.3f,.68f,1.62f,white);
                     m.Box(x,.12f,9.64f,3.1f,.1f,1.44f,0x59bd95);
-                    m.Box(x,.75f,9.64f,.22f,1.6f,.22f,0x97726b);
-                    for(int n=0;n<8;n++){
-                        float y=Rand(1.3f,2.6f);
-                        m.Orb(x+Rand(-.65f,.65f),y,9.64f+Rand(-.48f,.48f),.84f,.92f,.8f,
-                            y>2.1f?0xb7eb75:y>1.62f?0x7fd975:0x45ba88);
-                    }
+                    m.Grove(x,.14f,9.64f,Rand(.91f,1.14f),i%3==0);
                     for(int n=0;n<9;n++)m.Orb(x+Rand(-1.42f,1.42f),.24f,9.22f,.32f,.29f,.38f,n%3==0?0xbced7a:0x6fda89,6);
                 }
                 }
@@ -154,7 +152,7 @@ namespace SkyDeck
                     m.Box(22,-3,z,7,5.8f,4,0xc0dff8);
                     m.Box(20,.08f,z,3,.36f,4,white);
                     m.Box(20,.37f,z,2.4f,.27f,3.8f,0x78b7da);
-                    m.Orb(20,1,z,1.4f,1.6f,1.7f,0x87d991);
+                    m.Grove(20,.47f,z,1.11f,false);
                 }
             }
             m.Bake("Academy promenade",day,root,false);

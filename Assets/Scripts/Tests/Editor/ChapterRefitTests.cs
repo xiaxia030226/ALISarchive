@@ -51,7 +51,7 @@ namespace SkyDeck.Tests
         }
 
         [Test]
-        public void DialogueUsesTwoDistinctSpeakersAndOnePortraitSheet()
+        public void DialogueKeepsBothYuukaSpeakersAndValidExpressionIndices()
         {
             var episode = JsonUtility.FromJson<DialogueData>(Resources.Load<TextAsset>("Chapter/Dialogue").text);
             Assert.AreEqual(27, episode.scenes.Length);
@@ -62,10 +62,45 @@ namespace SkyDeck.Tests
             Assert.AreEqual(intro[2].text, intro[3].text);
             Assert.IsTrue(episode.scenes.All(s => s.lines.Length > 0 && s.lines.All(l =>
                 l.row >= 0 && l.row <= 4 && l.col >= 0 && l.col < 4)));
-            Assert.NotNull(Resources.Load<Texture2D>("Chapter/Club"));
-            Assert.NotNull(Resources.Load<Texture2D>("Chapter/Council"));
             Assert.NotNull(Resources.Load<TextAsset>("Chapter/Yuuka"));
             Assert.NotNull(Resources.Load<Shader>("Chapter/Projection"));
+        }
+
+        [Test]
+        public void PortraitsHaveFourSeparateExpressionsInReadingOrder()
+        {
+            var portraits = new DialoguePortraits();
+            var names = new[] { "Aris", "Momoi", "Midori", "Yuzu", "Yuuka" };
+            for (int row = 0; row < names.Length; row++)
+            for (int col = 0; col < 4; col++)
+            {
+                var texture = portraits.Get(row, col, out var crop);
+                Assert.AreEqual(names[row], texture.name);
+                Assert.AreEqual(texture.width, texture.height);
+                Assert.GreaterOrEqual(crop.width * texture.width, 600);
+                Assert.AreEqual(crop.width, crop.height);
+                float x = col % 2 * .5f, y = (1 - col / 2) * .5f;
+                Assert.IsTrue(crop.xMin > x && crop.xMax < x + .5f);
+                Assert.IsTrue(crop.yMin > y && crop.yMax < y + .5f);
+            }
+        }
+
+        [Test]
+        public void EachSpecialistHasOnePaintedEquipmentMesh()
+        {
+            var kits = Resources.LoadAll<Mesh>("Chapter/Specialists");
+            var names = System.Enum.GetValues(typeof(EnemyKind)).Cast<EnemyKind>()
+                .Where(kind => kind >= EnemyKind.Bulwark).Select(kind => kind.ToString());
+            CollectionAssert.AreEquivalent(names.Concat(new[] { "Support" }), kits.Select(m => m.name));
+            foreach (var kit in kits)
+            {
+                Assert.AreEqual(1, kit.subMeshCount, kit.name);
+                Assert.IsTrue(kit.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color), kit.name);
+                Assert.IsTrue(kit.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1), kit.name);
+            }
+            var paint = Resources.Load<Material>("Chapter/SpecialistPaint");
+            Assert.AreEqual("SkyDeck/Scout", paint.shader.name);
+            Assert.NotNull(paint.GetTexture("_AcademyPaint"));
         }
 
         [Test]

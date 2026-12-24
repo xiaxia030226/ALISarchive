@@ -162,4 +162,7 @@ def sentinel():
 
 label=sys.argv[-1]
 {'Guard':guard,'Mine':mine,'Marksman':marksman,'Sentinel':sentinel}[label]()
-save_model(label)
+from security_finish import SecurityFinish
+finish_sheet=SecurityFinish(label)
+finish_sheet.save(ROOT/'Assets/Art/Chapter/Security_Panels.png')
+save_model(label,finish_sheet)

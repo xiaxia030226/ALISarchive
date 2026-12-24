@@ -15,8 +15,10 @@ namespace SkyDeck
         Vector3 podHome,railHome,crownHome;
         float fired=-1,spread;
 
+        internal void RefreshSurfaces() => surfaces=GetComponentsInChildren<Renderer>();
+
         void Awake(){
-            surfaces=GetComponentsInChildren<Renderer>();
+            RefreshSurfaces();
             tint=new MaterialPropertyBlock();
             lens=transform.Find("Lens");
             crown=transform.Find("Crown");

@@ -10,14 +10,31 @@ namespace SkyDeck
             ChapterArt.Place(room.transform,name,x,z);
             if(w>0)room.walls.Add(new Rect(x-w/2,z-d/2,w,d));
         }
-        static void Tree(float x,float z,bool sakura){
-            m.Box(x,.78f,z,.24f,1.56f,.25f,0x986659);
-            for(int i=0;i<5;i++){
-                float a=i*PI*.4f;
-                m.Orb(x+.62f*Cos(a),1.91f+.21f*Sin(i*15),z+.61f*Sin(a),.98f,.91f,.98f,
-                    sakura?(i%2==0?0xffbad5:0xfa93be):i%2==0?0x58ca94:0xaadd71);
+        static void SkylineBlock(int k,float top,float z){
+            float x=k*3.75f;
+            int type=(k+6)%4;
+            float width=type==1?3.14f:3.58f;
+            float cut=type==2?.51f:.28f;
+            float face=z-1.65f;
+            m.Housing(x,top-5,z,width,10,3.3f,0x9bd1ef,cut);
+            m.Housing(x,top-.17f,z,width+.1f,.19f,3.4f,0x71a7c7,cut);
+            m.Housing(x,top,z,width+.19f,.21f,3.51f,white,cut);
+            for(int j=1;j<=5;j++){
+                float yy=top-j*1.54f;
+                m.Box(x,yy,face-.04f,width-2*cut,.89f,.09f,0x7ab1dc);
+                m.Box(x,yy+.49f,face-.1f,width-2*cut+.11f,.1f,.24f,0xd8eafe);
+                for(int i=-1;i<=1;i++)m.Box(x+i*.62f,yy,face-.09f,.052f,.9f,.045f,0xc1e1f6);
             }
-            m.Orb(x,2.57f,z,1.15f,.85f,1.12f,sakura?0xffd4e7:0xc1ed78);
+            if(type==0||type==3){
+                m.Housing(x-.34f,top+.47f,z+.49f,1.88f,.85f,1.74f,0xb7d8ee,.24f);
+                m.Housing(x-.34f,top+.9f,z+.49f,1.98f,.14f,1.84f,white,.24f);
+                for(int i=0;i<3;i++)m.Box(x-.35f,top+.31f+i*.15f,z-.41f,1.1f,.064f,.08f,0x84b7dc);
+                m.Box(x+.96f,top+.96f,z+.82f,.068f,1.88f,.068f,0x7bacce);
+                m.Orb(x+.96f,top+1.92f,z+.82f,.088f,.088f,.088f,0xff9e93,5);
+            }else{
+                m.Housing(x,top+.14f,z,2.68f,.16f,2.42f,0xb0d6ea,.22f);
+                for(int i=-1;i<=1;i++)m.Box(x+i*.7f,top+.32f,z+.45f,.62f,.082f,1.28f,0x78acd5,0,-12);
+            }
         }
         static void Planter(float x,float z,bool cherry)=>Prop(cherry?"Cherry":"Garden",x,z,2.75f,1.27f);
         static void Rail(float x,float z,float length,float yaw=0){
@@ -108,11 +125,24 @@ namespace SkyDeck
                     m.Box(x,2.15f,back-.77f,.12f,2.05f,.11f,white);
                     m.Box(x,.54f,back-.53f,3,.22f,.24f,accent);
                     m.Box(x,3.37f,back-.65f,3,.19f,.64f,accent);
+                    m.Box(x,3.61f,back-.55f,2.91f,.24f,.43f,0xd6e5fa);
+                    m.Box(x,3.25f,back-.87f,2.32f,.056f,.11f,0xfff2cf);
+                    m.Housing(x-1.5f,2.08f,back-.63f,.24f,4.34f,.76f,white,.07f);
+                    m.Box(x-1.5f,1.85f,back-1.019f,.135f,2.35f,.054f,steel);
+                    m.Housing(x,1.05f,back-.69f,2.88f,.105f,.59f,white,.072f);
+                    if(i%3==0){
+                        m.Housing(x,3.41f,back-1.01f,1.32f,.42f,.22f,ink,.08f);
+                        for(int j=-1;j<=1;j++)m.Box(x+.21f*j,3.41f,back-1.14f,.092f,.24f,.042f,cyan,0,0,-29);
+                    }
                 }
             }
             if(id==0){
-                m.Box(0,.023f,0,6.8f,.024f,4.5f,0x419ccc);
-                m.Box(0,.038f,0,6.49f,.008f,4.22f,0x63d2d5);
+                m.Housing(0,.023f,0,6.8f,.024f,4.5f,0x419ccc,.45f);
+                m.Housing(0,.038f,0,6.49f,.008f,4.22f,0x63d2d5,.38f);
+                for(int side=-1;side<=1;side+=2){
+                    m.Box(0,.044f,side*1.94f,5.43f,.003f,.041f,0xb5f5f0);
+                    for(int j=0;j<3;j++)m.Box(side*(2.48f-j*.18f),.044f,side*1.69f,.087f,.003f,.27f,white,26);
+                }
                 for(int i=-1;i<=1;i++)m.Box(i*.69f,.048f,0,.36f,.011f,1.73f,white,33);
                 for(int i=0;i<3;i++)Prop(i==1?"Candy":"Arcade",-6+i*1.45f,4.51f,1.2f,1.18f);
                 for(int k=-1;k<=1;k+=2)Prop("Desk",5*k,-3.88f,4,1.49f);
@@ -152,13 +182,10 @@ namespace SkyDeck
             for(int k=-6;k<=6;k++)for(int s=-1;s<=1;s+=2){
                 float z=s*(13+Abs(k%3)*1.6f);
                 float top=(s>0&&!interior?1.1f:-3.5f)+2.2f*Sin(57*k);
-                m.Box(k*3.75f,top-5,z,3.63f,10,3.3f,0x9bd1ef);
-                m.Box(k*3.75f,top,z,3.76f,.34f,3.5f,white);
-                for(int j=1;j<=5;j++)m.Box(k*3.75f,top-j*1.54f,z-1.66f,3.54f,.7f,.1f,0x7ab1dc);
-                if(k%2==0)m.Box(k*3.75f,top+.65f,z,1.94f,1.15f,1.9f,0xb7d8ee);
+                SkylineBlock(k,top,z);
                 m.Box(s*17,-2.03f,k*3,5,.38f,3,0xc0d7ea);
                 m.Box(s*17,-1.83f,k*3,3.8f,.26f,2.77f,0x84cee8);
-                if(k%2==0&&id!=4)Tree(s*17,k*3,id==1||id==7);
+                if(k%2==0&&id!=4)m.Grove(s*17,-1.72f,k*3,1.24f,id==1||id==7);
             }
             Bake(Sector.Scenes[id]+" Skyline",root,false,false);
         }

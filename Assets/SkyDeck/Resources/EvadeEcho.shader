@@ -18,7 +18,8 @@ Shader "SkyDeck/EvadeEcho" {
    }
    float4 frag(v2f i):SV_Target {
      float3 color=lerp(float3(.06,.46+.52*i.rim,1),float3(.55+.35*i.rim,.22,1),_Cloak);
-     return float4(color,_Fade*(.3+.55*i.rim));
+     float edge=smoothstep(.68,.76,i.rim);
+     return float4(lerp(color,float3(.78,.96,1),.51*edge),_Fade*(.28+.37*i.rim+.24*edge));
    }
    ENDCG
   }

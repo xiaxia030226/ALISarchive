@@ -152,6 +152,11 @@ namespace SkyDeck
             Sample(library,"连锁电弧","ArcRelay");
             Sample(library,"闪避爆发","DodgeBurst");
             Sample(library,"脉冲力场  ·  G","PulseField");
+            Caption(library,"冒险行为核心",Cyan).style.marginTop=10;
+            var catalog=GameplayCatalog.Load();
+            if(catalog)foreach(var core in catalog.cores)
+                if(core.graph) ActionButton(library,core.title,()=>Switch(core.graph));
+            Caption(library,"冒险按槽位触发\n入口仅用于预览",Muted);
             Caption(library,"条件",Gold).style.marginTop=10;
             foreach(SkillOp op in Enum.GetValues(typeof(SkillOp))){
                 if(op==SkillOp.Trigger)continue;
@@ -240,10 +245,10 @@ namespace SkyDeck
                 Field(new PopupField<string>("触发时机",choices,(int)graph.trigger),Events[(int)graph.trigger],
                     v=>graph.trigger=(SkillEvent)choices.IndexOf(v));
             }
-            if(s.HasAmount)Field(new IntegerField(s.Branch?"百分比":s.op==SkillOp.Heal||s.op==SkillOp.Energy?"回复量":"伤害"){isDelayed=true},s.amount,v=>s.amount=v);
+            if(s.HasAmount)Field(new IntegerField(s.Branch?"百分比":s.op==SkillOp.RepairZone||s.op==SkillOp.Heal||s.op==SkillOp.Energy?"回复量":"伤害"){isDelayed=true},s.amount,v=>s.amount=v);
             if(s.op==SkillOp.Arc)Field(new IntegerField("跳数"){isDelayed=true},s.jumps,v=>s.jumps=v);
             if(s.HasRadius)Field(new FloatField(s.op==SkillOp.Arc?"每跳距离":"半径"){isDelayed=true},s.radius,v=>s.radius=v);
-            if(s.op==SkillOp.Cooldown||s.op==SkillOp.DashRefund)Field(new FloatField("秒数"){isDelayed=true},s.seconds,v=>s.seconds=v);
+            if(s.HasSeconds)Field(new FloatField("秒数"){isDelayed=true},s.seconds,v=>s.seconds=v);
             if(s.HasColor)Field(new ColorField("特效颜色"){showAlpha=false},s.color,v=>s.color=v);
         }
         void Run(){
@@ -293,7 +298,7 @@ namespace SkyDeck
                 var op=card.step.op;
                 lines.Append("#").Append(visit.id).Append("   ").Append(Ops[(int)op]);
                 if(card.step.Branch)lines.Append(visit.passed?"   通过":"   未通过");
-                if(op==SkillOp.Split||op==SkillOp.Arc||op==SkillOp.Blast||op==SkillOp.ClearBullets)lines.Append("   × ").Append(visit.result);
+                if(op==SkillOp.Intercept||op==SkillOp.Split||op==SkillOp.Arc||op==SkillOp.Blast||op==SkillOp.ClearBullets)lines.Append("   × ").Append(visit.result);
                 if(op==SkillOp.Heal||op==SkillOp.Energy)lines.Append("   +").Append(visit.result);
                 lines.AppendLine();
             }

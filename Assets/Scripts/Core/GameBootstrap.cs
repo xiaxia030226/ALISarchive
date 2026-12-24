@@ -13,8 +13,8 @@ namespace SkyDeck
             var cameraRig = new BattleCamera(scene.view, arena, combat);
             var encounters = new Encounters(scene, arena, combat);
             var damage = new DamageResolver(scene.balance, arena, combat, skills);
-            if (chapter) arena.Cores = new CoreRuntime(scene, arena, combat, damage);
             var effects = new SkillExecution(scene.fx, arena, combat, damage);
+            if (chapter) arena.Cores = new CoreRuntime(scene, arena, combat, damage, effects);
             // 冒险入口挂有 Expedition，独立训练场与它共用下方的玩家控制器和 HUD。
             IBattleMode mode = chapter ? new ChapterFlow(scene, arena, combat, encounters, cameraRig) : new TrainingFlow(scene, arena, combat, encounters, cameraRig);
             var controller = new PlayerController(scene, arena, combat, skills, mode, cameraRig, damage);

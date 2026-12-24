@@ -5,7 +5,7 @@ using static UnityEngine.Mathf;
 namespace SkyDeck
 {
     // 单个敌人的生命、位置、姿态、目标、机型特征、减伤和基础移动。
-    internal enum EnemyKind
+    public enum EnemyKind
     {
         Scout,
         Guard,
@@ -47,7 +47,8 @@ namespace SkyDeck
 
         public int shield, cycles;
         public float revealed;
-        public bool cloaked, repeatBlast;
+        public bool cloaked;
+        public int echoMask;
         public Vector3 target;
         public bool Specialist => kind >= EnemyKind.Bulwark;
         public bool Large => Heavy || kind == EnemyKind.Elite || kind == EnemyKind.Carrier || kind == EnemyKind.Bulwark;

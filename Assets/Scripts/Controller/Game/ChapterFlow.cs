@@ -158,11 +158,7 @@ namespace SkyDeck
             if (input.Use && Chapter.near != null && Chapter.near.Active)
             {
                 var item = Chapter.near;
-                if (item.type == Device.Exit && Area == 5 && item.id == 6 && !State.book.Seen(16))
-                {
-                    Chapter.Guide.Play(16);
-                    return true;
-                }
+                if (item.type == Device.Exit && Chapter.Guide.BeforeExit(item.id)) return true;
                 interactions.Use(item);
                 return true;
             }

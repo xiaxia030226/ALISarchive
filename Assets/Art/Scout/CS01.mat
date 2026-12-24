@@ -22,9 +22,21 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: cae72f392c794503be79d44dd766baf8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AcademyPaint:
+        m_Texture: {fileID: 2800000, guid: fa9069e320ce427693660bae94384d6a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Illustration: 0.46
+    - _Edge: 0.00165
+    - _Sheen: 0.11
+    - _Unlit: 0.36
     - _Flash: 0
     - _Lock: 0
     m_Colors: []

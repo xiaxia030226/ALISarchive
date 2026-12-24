@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园光影与造型 · 同机位对比</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf3fa;color:#193350;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1300px;margin:auto;padding:clamp(12px,3vw,36px)}
+header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1{font-size:clamp(19px,3vw,28px);margin:0}
+select,button{background:white;border:1px solid #bdd0e5;border-radius:8px;color:inherit;padding:9px 14px;font:inherit}
+figure{margin:18px auto 12px;position:relative;isolation:isolate;background:#c7dcef;overflow:hidden;border-radius:12px;--split:42%}
+img{display:block;width:100%;user-select:none}
+#before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#rule{position:absolute;left:var(--split);top:0;bottom:0;background:white;width:2px;box-shadow:0 0 4px #153051}
+#rule:after{content:"↔";position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);font-size:22px;line-height:40px;width:40px;text-align:center;background:#143557;color:white;border:2px solid white;border-radius:50%}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:3px solid #0083eb;outline-offset:3px}
+footer span{font-size:14px;color:#405e80}
+@media(max-width:550px){footer span{order:3;width:100%;text-align:center}}
+</style>
+<main>
+<header><h1>校园光影与造型</h1>
+<select aria-label="切换同机位画面" id="scene">
+<option value="Plaza">中央广场</option><option value="Club">游戏开发部</option>
+<option value="Rooftop">教学楼屋顶</option><option value="Court">晴空训练场</option>
+<option value="Depot">物资仓库</option><option value="Skywalk">空中连廊</option>
+<option value="Workshop">维修站</option><option value="Sentinel">安保中枢</option>
+<option value="Trial">限时挑战</option><option value="fleet">机型合影</option>
+</select><a href="training.png">查看训练场实机画面</a></header>
+<figure>
+<img id="after" src="Plaza-after.png" alt="本轮场景">
+<img id="before" src="Plaza-before.png" alt="上轮场景">
+<div id="rule"></div><input id="split" type="range" min="0" max="100" value="42" aria-label="左侧上轮画面占比">
+</figure>
+<footer><button id="old">查看上轮</button><span>向左右拖动分隔线，比较同机位画面</span><button id="current">查看本轮</button></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const split=get('split')
+function show(value){
+  split.value=value
+  split.parentElement.style.setProperty('--split',value+'%')
+  get('rule').hidden=value==0||value==100
+}
+get('scene').onchange=event=>{
+  const key=event.target.value
+  for(const stage of ['after','before'])get(stage).src=key+'-'+stage+'.png'
+  show(42)
+}
+get('old').onclick=()=>show(100)
+get('current').onclick=()=>show(0)
+split.oninput=()=>show(split.value)
+</script>
+</html>

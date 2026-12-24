@@ -7,6 +7,8 @@ from pathlib import Path
 
 import bpy
 import bmesh
+from mathutils.bvhtree import BVHTree
+from academy_paint import project
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,7 +170,27 @@ def plate(name,points,z,height,mat,b=.003):
     faces.extend((i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n))
     return form(name,verts,faces,mat,b,closed=True)
 
-def export(FBX):
+def bake_contacts(mesh, colors, normals, distance):
+    # Cast within each rigid part so moving rotors never leave a fixed shadow.
+    tree=BVHTree.FromPolygons([v.co for v in mesh.vertices],
+                              [p.vertices[:] for p in mesh.polygons])
+    samples=[Vector((cos(i*2.4),sin(i*2.4),.45+i*.13)).normalized() for i in range(12)]
+    cache={}
+    for loop in mesh.loops:
+        i,k=loop.index,loop.vertex_index
+        r,g,b,signal=colors[i]
+        if signal<.36:continue
+        key=k,normals[i]
+        if key not in cache:
+            n=Vector(normals[i])
+            rot=n.to_track_quat('Z','Y')
+            start=mesh.vertices[k].co+n*.002
+            hits=[tree.ray_cast(start,rot@ray,distance)[3] for ray in samples]
+            cache[key]=sum(1-d/distance for d in hits if d is not None)/len(samples)
+        ao=cache[key]
+        colors[i]=(r*(1-.58*ao),g*(1-.49*ao),b*(1-.32*ao),signal)
+
+def export(FBX, coating=None):
     # Bake evaluated modifiers; keep the artist-friendly source meshes editable.
     # Write the assemblies as single-material vertex-coloured meshes.
     # Small chamfers occupy less than a pixel at the game camera distance.
@@ -182,7 +204,7 @@ def export(FBX):
     bpy.ops.object.select_all(action='DESELECT')
     objects=[]
     for name,collection in groups.items():
-        vertices=[];faces=[];colors=[];normals=[]
+        vertices=[];faces=[];colors=[];normals=[];uvs=[];paint_uvs=[]
         origin=origins[name]
         for o in collection.objects:
             obj=o.evaluated_get(dg)
@@ -192,9 +214,22 @@ def export(FBX):
             vertices.extend(tuple(obj.matrix_world@v.co-origin) for v in m.vertices)
             material=o.data.materials[0]
             col=(*material.diffuse_color[:3],material['signal'])
+            points=[Vector(v) for v in vertices[base:]]
+            if FBX.stem!='CampusKit':
+                points=[v+origin for v in points]
+            detail=project(FBX.stem,name,o.name,material,points)
+            if coating:
+                if coating.replace_color:col=(1,1,1,material['signal'])
+                uvs.extend(coating.uv(o.name.split('.')[0],material,v) for v in points)
             for p in m.polygons:
                 faces.append(tuple(i+base for i in p.vertices))
+                # Leave perpendicular side walls in their original base colour.
+                painted=False
+                if detail:
+                    coords,axis=detail
+                    painted=axis is None or abs((normal@p.normal).normalized()[axis])>.24
                 for i in p.loop_indices:
+                    paint_uvs.append(coords[m.loops[i].vertex_index] if painted else (0,0))
                     normals.append(tuple((normal@m.corner_normals[i].vector).normalized()))
                     colors.append(col)
         mesh=bpy.data.meshes.new(name)
@@ -202,6 +237,12 @@ def export(FBX):
         mesh.update()
         for p in mesh.polygons:p.use_smooth=True
         mesh.normals_split_custom_set(normals)
+        layer=mesh.uv_layers.new(name='Paint')
+        if coating:
+            for loop in mesh.loops:layer.data[loop.index].uv=uvs[loop.vertex_index]
+        layer=mesh.uv_layers.new(name='Academy')
+        for loop in mesh.loops:layer.data[loop.index].uv=paint_uvs[loop.index]
+        bake_contacts(mesh,colors,normals,.19 if FBX.stem=='CampusKit' else .078)
         layer=mesh.color_attributes.new(name='Coating',type='FLOAT_COLOR',domain='CORNER')
         layer.data.foreach_set('color',[x for c in colors for x in c])
         obj=bpy.data.objects.new(name,mesh)
@@ -223,9 +264,10 @@ def export(FBX):
         mod.segments=steps
         mod.show_viewport=True
 
-def save_model(label):
+def save_model(label,coating=None):
     file=ROOT/'Assets/Art/Chapter'/f'{label}.fbx'
     file.parent.mkdir(parents=True,exist_ok=True)
-    export(file)
+    export(file,coating)
+    if '--fbx-only' in sys.argv:return
     bpy.ops.object.select_all(action='DESELECT')
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'Models'/f'{label}.blend'),compress=True)

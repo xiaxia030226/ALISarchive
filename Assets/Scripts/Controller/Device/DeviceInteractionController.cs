@@ -67,7 +67,6 @@ namespace SkyDeck
                     break;
                 case Device.Console:
                     State.complete = true;
-                    if (State.book.Seen(23)) chapter.ending = arena.State.finished = true;
                     break;
                 // 交互只给操作提示，实际解锁由射击、冲刺或脉冲检测完成。
                 case Device.Barrier:

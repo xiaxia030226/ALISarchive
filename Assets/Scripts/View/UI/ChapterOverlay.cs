@@ -1,7 +1,9 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using static SkyDeck.BattleColors;
 using static SkyDeck.CoreBook;
+using static SkyDeck.DeckPanel.Shape;
 
 namespace SkyDeck
 {
@@ -10,23 +12,19 @@ namespace SkyDeck
         readonly HudCanvas ui;
         readonly BattleArena arena;
         readonly ChapterModel chapter;
-        readonly Texture2D club, council;
+        readonly DialoguePortraits portraits = new DialoguePortraits();
         CoreRuntime C => arena.Cores;
         CoreBook B => C.Book;
         ChapterGuide G => chapter.Guide;
         float mid => ui.uiWidth * .5f;
         float top => ui.uiHeight * .5f - 275;
-        static readonly Color Blue = new Color32(29, 69, 109, 255), Ink = new Color32(13, 34, 63, 251);
         static readonly Color Muted = new Color32(171, 201, 222, 255);
-        static readonly string[] Details = { "选择一种行为，再点右侧装入。", "延迟 0.35 秒爆炸，范围内造成 82 伤害。",
-            "留下 4 秒维修区，进入恢复 24 HP。", "清除附近普通弹。无法拦住激光和扫射。" };
+        int corePage, rulePage;
         public ChapterOverlay(HudCanvas ui, BattleArena arena, ChapterModel chapter)
         {
             this.ui = ui;
             this.arena = arena;
             this.chapter = chapter;
-            club = Resources.Load<Texture2D>("Chapter/Club");
-            council = Resources.Load<Texture2D>("Chapter/Council");
         }
         void Left(string text, float x, float y, float w, float h, int size, Color color)
         {
@@ -34,131 +32,241 @@ namespace SkyDeck
             ui.LastText.alignment = TextAnchor.MiddleLeft;
             ui.LastText.horizontalOverflow = HorizontalWrapMode.Wrap;
         }
-        public void Dialogue()
+
+        static Color Accent(int row) => row switch
         {
-            var l = G.Current.lines[G.Index];
-            float x = mid - 615, y = ui.uiHeight - 246;
-            ui.Fill(0, 0, ui.uiWidth, ui.uiHeight, new Color(.04f, .12f, .22f, .21f));
-            ui.Panel(40, 32, 395, 50, Aqua);
-            ui.Text("CH.01    /    " + G.Current.id + "    " + G.Current.title, 42, 32, 390, 50, 20, Snow);
-            if ((G.Id == 17 || G.Id == 18) && chapter.page != ChapterPage.Archive)
-            {
-                ui.Panel(65, 150, 434, 85, Amber);
-                ui.Text("大魔王   早濑优香" + (G.Id == 18 && G.Index < 2 ? "   100 kg" : ""), 66, 150, 430, 85, 26, Amber);
-            }
-            ui.Fill(0, y + 8, ui.uiWidth, 238, Ink);
-            ui.Fill(0, y + 8, ui.uiWidth, 3, Aqua);
-            bool boss = l.name == "大魔王优香";
-            Color accent = boss ? Amber : Aqua;
-            ui.Fill(x - 4, y - 20, 240, 240, accent);
-            var face = ui.Take<RawImage>(x, y - 16, 232, 232, Snow);
-            face.texture = l.row == 4 ? council : club;
-            face.uvRect = l.row == 4 ? new Rect((l.col % 2) * .5f, .5f - l.col / 2 * .5f, .5f, .5f)
-                : new Rect(l.col * .25f, .75f - l.row * .25f, .25f, .25f);
-            float start = x + 270;
-            Left(l.name, start, y + 22, 255, 48, 32, accent);
-            bool local = G.Id <= 3 || G.Id == 20 || G.Id == 24 || l.row == 0;
-            string label = boss ? "魔王城   /   预设台词" :
-                (l.row == 4 ? "研讨会" : "游戏开发部") + (local ? "   /   现场" : "   /   通讯");
-            Left(label, start + 228, y + 25, 440, 48, 18, Muted);
-            ui.Fill(start, y + 77, 942, 1, Blue);
-            Left(l.text, start, y + 80, 930, 103, 28, Snow);
-            ui.Text($"H  记录      Esc  跳过本段      点击 / 空格  继续      {G.Index+1} / {G.Current.lines.Length}   ▶", mid + 4, y + 182, 616, 44, 17, accent);
-            if (!G.history) return;
-            ui.Fill(mid - 610, top, 1220, 550, Ink);
-            Left("对话记录     /     " + G.Current.title, mid - 565, top + 18, 950, 56, 24, Aqua);
-            int last = G.Index - G.scroll;
-            for (int i = Mathf.Max(0, last - 5), n = 0; i <= last; i++, n++)
-            {
-                var r = G.Current.lines[i];
-                float yy = top + 80 + n * 66;
-                Left(r.name, mid - 565, yy, 175, 64, 21, r.name == "大魔王优香" ? Amber : Aqua);
-                Left(r.text, mid - 380, yy, 940, 64, 20, Snow);
-            }
-            ui.Text("滚轮  翻阅       Esc / 点击  返回", mid - 300, top + 482, 600, 48, 18, Muted);
+            1 => new Color32(255,164,208,255),
+            2 => new Color32(177,241,147,255),
+            3 => new Color32(255,181,148,255),
+            4 => new Color32(193,175,255,255),
+            _ => Sky
+        };
+
+        void Portrait(DialogueLine line,float x,float y,float size)
+        {
+            var face=ui.Take<RawImage>(x,y,size,size,Color.white);
+            face.texture=portraits.Get(line.row,line.col,out var crop);
+            face.uvRect=crop;
         }
 
-        bool Button(string text, float x, float y, float w, bool selected = false, bool enabled = true)
+        public void Dialogue()
         {
-            var mouse = Input.mousePosition / ui.scale;
-            bool hover = enabled && new Rect(x, y, w, 48).Contains(new Vector2(mouse.x, ui.uiHeight - mouse.y));
-            ui.Fill(x, y, w, 48, selected ? Aqua : hover ? new Color32(48, 104, 158, 255) : Blue);
-            ui.Text(text, x, y, w, 48, 18, selected ? Ink : enabled ? Snow : Muted);
-            return hover && Input.GetMouseButtonDown(0);
+            // Consume the click even if the last line returns to a selectable archive row.
+            ui.Bind(MenuCommand.Confirm,0,0,ui.uiWidth,ui.uiHeight);
+            if (G.history) { History(); return; }
+            var line=G.Current.lines[G.Index];
+            float x=mid-622, y=ui.uiHeight-244;
+            ui.Fill(0,0,ui.uiWidth,ui.uiHeight,new Color(.09f,.23f,.41f,.1f));
+            ui.Card(32,24,463,52,Paper,Facets);
+            ui.Card(32,24,121,52,Slate,Facets);
+            ui.Text("CH.01   "+G.Current.id,32,23,121,52,19,Sun);
+            Left(G.Current.title,171,24,313,52,20,Ink);
+            ui.Command(MenuCommand.History,"H   记录",ui.uiWidth-331,24,132,48,false,18);
+            ui.Command(MenuCommand.Back,chapter.page==ChapterPage.Archive ? "Esc   返回" : "Esc   跳过",
+                ui.uiWidth-181,24,147,48,false,18);
+            if (G.BossCamera && chapter.page != ChapterPage.Archive)
+            {
+                ui.Card(39,106,392,62,Slate,Facets);
+                ui.Text("大魔王   早濑优香" + (G.Id==18 && G.Index<2 ? "   100 kg" : ""),39,105,392,62,23,Sun);
+            }
+            bool boss=line.name=="大魔王优香";
+            bool local=G.Id<=3 || G.Id==20 || G.Id==24 || line.row==0;
+            string label=boss ? "魔王城   /   预设台词" :
+                (line.row==4 ? "研讨会" : "游戏开发部")+(local ? "   /   现场" : "   /   通讯");
+            Color accent=boss ? Sun : Accent(line.row);
+            ui.Card(x+212,y,1040,216,new Color32(253,254,255,246),Plate,.075f);
+            ui.Card(x+252,y-19,565,66,Slate,Facets);
+            ui.Card(x+512,y-4,277,36,accent,Flat);
+            Left(line.name,x+310,y-20,202,66,30,Snow);
+            ui.Text(label,x+512,y-5,277,36,17,Ink);
+            Left(line.text,x+313,y+56,896,101,26,Ink);
+            ui.Fill(x+309,y+160,894,2,Pale);
+            ui.Text($"{G.Index+1:00}   /   {G.Current.lines.Length:00}",x+305,y+162,102,48,16,Quiet);
+            ui.Fill(x+420,y+184,156,4,Pale);
+            ui.Fill(x+420,y+184,156f*(G.Index+1)/G.Current.lines.Length,4,Ocean);
+            ui.Text("点击  /  空格   继续",x+962,y+161,222,49,17,Quiet);
+            ui.Arrow(x+1192,y+186,false,Ocean);
+            ui.Card(x-26,y-86,307,307,Paper,Plate,0);
+            Portrait(line,x-17,y-77,288);
+            ui.Fill(x-17,y+211,288,6,accent);
+            ui.Card(x-31,y-90,65,13,accent,Flat,.22f);
+        }
+
+        void History()
+        {
+            ui.Fill(0,0,ui.uiWidth,ui.uiHeight,new Color(.06f,.14f,.28f,.52f));
+            float x=mid-590,y=top-54;
+            ui.Card(x,y,1180,650,Paper,Plate,0);
+            ui.Card(x+12,y+11,1156,60,Slate,Facets,.04f);
+            Left("对话记录",x+41,y+11,185,60,25,Snow);
+            Left(G.Current.title,x+223,y+11,783,60,19,Aqua);
+            int last=G.Index-G.scroll;
+            for(int i=Mathf.Max(0,last-5),n=0;i<=last;i++,n++)
+            {
+                var line=G.Current.lines[i];
+                float yy=y+82+n*82;
+                if(n%2==0) ui.Card(x+18,yy,1144,80,Pale,Flat,0);
+                Portrait(line,x+32,yy+9,62);
+                ui.Fill(x+98,yy+11,4,58,Accent(line.row));
+                Left(line.name,x+120,yy,154,80,20,Ink);
+                Left(line.text,x+283,yy,855,80,19,Ink);
+            }
+            ui.Text("滚轮  翻阅       Esc / 点击  返回",mid-300,y+583,600,52,18,Quiet);
         }
 
         public void Archive()
         {
-            float x = mid - 620;
-            ui.Fill(x, top - 50, 1240, 650, Ink);
-            ui.Fill(x, top - 50, 1240, 4, Aqua);
-            Left("第一章   /   剧情回看", x + 38, top - 34, 800, 48, 24, Aqua);
-            ui.Text("Esc  返回暂停菜单", x + 942, top - 34, 280, 48, 18, Muted);
-            for (int i = 0; i < 27; i++)
+            float x=mid-637,y=top-14;
+            ui.Background();
+            ui.Header("剧情回看","第一章    /    晴空之下的勇者");
+            int read=Enumerable.Range(1,G.SceneCount).Count(B.Seen);
+            ui.Counter(Emblem.Album,$"已读   {read} / {G.SceneCount}",mid+378,230);
+            ui.Card(x,y,1274,574,Paper,Plate,0);
+            ui.Card(x+12,y+11,1250,54,Slate,Facets,.03f);
+            Left("故事列表",x+37,y+9,210,54,23,Snow);
+            ui.Text("点击已读章节回看",x+1016,y+10,221,54,17,Aqua);
+            int rows=Mathf.Max(9,(G.SceneCount+2)/3);
+            float step=486f/rows;
+            for(int i=0;i<G.SceneCount;i++)
             {
-                var entry = G.Scene(i + 1);
-                bool seen = B.Seen(i + 1);
-                var text = entry.id + "    " + (seen ? entry.title : "未解锁");
-                if (Button(text, x + 35 + 395 * (i / 9), top + 35 + 60 * (i % 9), 378, false, seen))
-                    G.Review(i + 1);
+                var entry=G.Scene(i+1);
+                bool seen=B.Seen(i+1);
+                float a=x+24+412*(i/rows), b=y+78+step*(i%rows),h=step-6;
+                bool hover=seen && ui.Hover(a,b,400,h);
+                ui.Card(a,b,400,h,hover ? Sky : seen ? Pale : new Color32(225,231,238,255),Flat,.09f);
+                ui.Card(a,b,63,h,seen ? Slate : new Color32(181,197,213,255),Flat);
+                ui.Text(entry.id,a,b,63,h,18,seen ? Sun : Snow);
+                Left(seen ? entry.title : "未解锁",a+79,b,294,h,18,seen ? Ink : Quiet);
+                if(seen) ui.Arrow(a+374,b+h*.5f,false,Ocean);
+                else ui.Icon(Emblem.Lock,a+355,b+(h-36)/2,36,.69f);
+                if(seen && ui.Click(a,b,400,h)) G.Review(i+1);
             }
+            ui.Command(MenuCommand.Back,"Esc   返回暂停菜单",x+967,y+590,300,60,true,20);
         }
+
+        bool Button(string text,float x,float y,float w,bool selected=false,bool enabled=true,bool main=false)
+        {
+            bool hover=enabled && ui.Hover(x,y,w,48);
+            Color bg=!enabled ? new Color32(216,226,235,255) : selected ? Slate :
+                hover ? Sky : main ? Sun : Paper;
+            ui.Card(x,y,w,48,bg,Facets);
+            ui.Text(text,x,y,w,48,18,!enabled ? Quiet : selected ? Sun : main && !hover ? Brown : Ink);
+            return enabled && ui.Click(x,y,w,48);
+        }
+
+        static Emblem CoreIcon(int id) => id switch
+        {
+            1 => Emblem.Blast, 2 => Emblem.Repair, 3 => Emblem.Guard, _ => Emblem.Core
+        };
 
         public void Editor()
         {
-            float x = mid - 550;
-            ui.Fill(x, top, 1100, 550, Ink);
-            ui.Fill(x, top, 1100, 4, Aqua);
-            if (Button("行为核心", x + 30, top + 26, 190, !chapter.bugsPage)) chapter.bugsPage = false;
-            if (Button("全局 BUG", x + 232, top + 26, 190, chapter.bugsPage)) chapter.bugsPage = true;
-            ui.Text("战斗已暂停    /    Tab  返回", x + 748, top + 26, 330, 48, 19, Muted);
-            if (chapter.bugsPage) Bugs(x);
-            else
-            {
-                Left("行为库   /   点击选取", x + 34, top + 98, 265, 40, 18, Aqua);
-                Left("快捷位       触发事件  ›        落点              已装行为", x + 348, top + 98, 720, 40, 18, Aqua);
-                for (int i = 0; i < 3; i++)
-                {
-                    float y = top + 154 + i * 82;
-                    int k = i + 1;
-                    if (Button(B.Knows(k) ? Names[k] + "    " + Cooldown[k] + " s" : new[]{"训练场","训练场 · 维修机","仓库 · 盾卫"}[i],
-                        x + 30, y, 263, B.hand == k, B.Knows(k))) B.hand = k;
-                    int t = B.triggers[i];
-                    ui.Text((i+1).ToString(), x + 328, y, 60, 48, 22, Amber);
-                    if (Button(Events[t] + "  ›", x + 399, y, 150)) B.SetTrigger(i, (t+1)%6);
-                    ui.Text(Locations[t], x + 550, y, 130, 48, 17, Muted);
-                    ui.Text(Names[B.slots[i]], x + 691, y, 110, 48, 20, Snow);
-                    if (Button("装入", x + 817, y, 123, false, B.hand != 0)) B.Install(i);
-                    if (Button("卸下", x + 952, y, 118, false, B.slots[i] != 0)) B.slots[i] = 0;
-                }
-                string hint = !B.sampled ? "到训练场，靠近自爆机残骸按 F 拆卸。" : Details[B.hand];
-                if (B.hand == 3 && !chapter.State.HasPower) hint += "  尚缺仓库供电模块。";
-                Left(hint, x + 34, top + 398, 1030, 54, 20, Amber);
-                Left("点事件名轮换六种触发条件，重复事件会交换。装入会替换原行为，同一行为只能放一格，移动保留冷却。", x + 34, top + 454, 1030, 65, 17, Muted);
-            }
-            if (Input.GetMouseButtonDown(0)) arena.Chapter.Save();
+            float x=mid-634,y=top-15;
+            ui.Background();
+            ui.Header("核心调试","战斗已暂停    /    A、D 切换分页");
+            ui.Counter(Emblem.Core,"已收录   "+C.Catalog.cores.Count(c=>B.Knows(c.id))+" / "+C.Catalog.cores.Length,mid+174,226);
+            ui.Counter(Emblem.Bug,"已启用   "+C.Catalog.rules.Count(r=>(r.bit&C.Bugs)!=0),mid+418,181);
+            if(Button("行为核心",x+542,y,192,!chapter.bugsPage)) chapter.bugsPage=false;
+            if(Button("全局 BUG",x+743,y,192,chapter.bugsPage)) chapter.bugsPage=true;
+            bool changed=chapter.bugsPage ? Bugs(x,y) : Loadout(x,y);
+            ui.Command(MenuCommand.Cores,"Tab   返回战斗",x+1006,y+579,253,68,true);
+            if(changed) arena.Chapter.Save();
         }
 
-        void Bugs(float x)
+        void Detail(float x,float y,Emblem icon,string tag,string title,string detail,string count)
         {
-            int count = (C.Double ? 1 : 0) + (C.Replay ? 1 : 0);
-            Left($"已启用  {count} / 2     联网规则同时影响敌我双方", x + 34, top + 94, 1000, 42, 19, Aqua);
-            int active = C.Bugs;
-            for (int j = 0; j < 2; j++)
+            ui.Card(x+111,y+23,260,260,new Color32(240,251,255,148),Circle,0);
+            ui.Card(x+119,y+31,244,244,new Color32(197,231,250,215),Circle,0);
+            ui.Icon(icon,x+104,y+16,274);
+            ui.Card(x+3,y+328,486,90,Slate,Facets);
+            ui.Card(x+14,y+307,148,36,Paper);
+            ui.Text(tag,x+14,y+306,148,36,17,Ink);
+            Left(title,x+30,y+343,308,66,32,Snow);
+            ui.Card(x+347,y+344,117,58,Navy,Flat);
+            ui.Text(count,x+347,y+343,117,58,19,Aqua);
+            Left(detail,x+17,y+427,465,94,19,Ink);
+            ui.Fill(x+16,y+529,454,2,new Color32(157,187,213,255));
+        }
+
+        bool Loadout(float x,float y)
+        {
+            bool changed=false;
+            var cores=C.Catalog.cores;
+            var selected=C.Catalog.Find(B.hand);
+            string hint=selected?.Summary() ?? (B.sampled ? "选择一项已收录行为，装入右侧快捷位。" : "到训练场靠近自爆机残骸，按 F 拆卸。");
+            if(selected?.requiresPower==true && !chapter.State.HasPower) hint+="  尚缺仓库供电模块。";
+            Detail(x,y,selected==null ? Emblem.Core : CoreIcon(B.hand),"行为核心",selected?.title ?? "待选择",hint,
+                selected==null ? "未选择" : $"{selected.cooldown:0.##} s");
+            float a=x+538,b=y+61;
+            ui.Card(a,b,730,498,Paper,Plate,0);
+            ui.Card(a+12,b+11,706,46,Slate,Flat,.05f);
+            Left("行为库",a+35,b+10,184,46,20,Snow);
+            ui.Text("选择已收录行为",a+384,b+11,292,46,16,Aqua);
+            if(cores.Length>3 && Button("下一页",a+568,y,147)) corePage=(corePage+1)%((cores.Length+2)/3);
+            for(int i=0;i<3;i++)
             {
-                int i = active == 2 ? 1 - j : j;
-                bool first = i == 0, on = (C.Bugs & 1 << i) != 0;
-                bool trial = chapter.Area == Sector.Trial;
-                bool unlocked = first ? B.tested : chapter.State.TrialWon || trial;
-                float y = top + 148 + 148 * j;
-                ui.Fill(x + 30, y, 1040, 132, Navy);
-                Left((first ? "重复指令" : "延迟重演") + (trial ? "   /   仅限本次演习" : ""), x + 55, y + 10, 760, 44, 22, on ? Amber : Snow);
-                string description = first ? "双方普通射击追加一枚偏转副弹。蓄力、激光、扫射和必杀不复制。" :
-                    "爆破、地雷和迫击炮在原处延迟 0.8 秒再炸一次。重演不会继续复制。";
-                Left(unlocked ? description : first ? "来源  ·  空中连廊计数靶" : "来源  ·  维修站南侧挑战首胜", x + 55, y + 58, 785, 58, 18, Muted);
-                if (Button(!unlocked ? "未收录" : on ? "已开   /   关闭" : "已关   /   启用", x + 870, y + 42, 170, on, unlocked)) C.Toggle(1 << i);
+                int index=corePage*3+i;
+                if(index>=cores.Length) break;
+                var core=cores[index];
+                float u=a+19+i*233,v=b+73;
+                bool known=B.Knows(core.id),picked=B.hand==core.id;
+                if(picked) ui.Card(u-4,v-4,229,119,Sun,Flat,.08f);
+                ui.Card(u,v,221,111,known && ui.Hover(u,v,221,111) ? Sky : picked ? Paper : Pale,Facets,.08f);
+                ui.Icon(known ? CoreIcon(core.id) : Emblem.Lock,u+1,v+5,known ? 96 : 75,known ? 1 : .62f);
+                Left(known ? core.title : "未收录",u+95,v+12,123,47,21,Ink);
+                if (known) Left($"{core.cooldown:0.##} s",u+98,v+56,108,34,18,Ocean);
+                else ui.Text(core.source,u+4,v+70,211,32,15,Quiet);
+                if(known && !picked && ui.Click(u,v,221,111)) { B.hand=core.id; changed=true; }
             }
-            Left("开关从下一次攻击开始生效。已经出膛的副弹与预警中的重演仍会落下。", x + 34, top + 455, 1020, 62, 18, Amber);
+            ui.Card(a+13,b+202,704,40,Slate,Flat,.05f);
+            ui.Text("快捷位",a+5,b+201,120,40,17,Snow);
+            ui.Text("触发事件",a+142,b+201,120,40,17,Snow);
+            ui.Text("落点",a+288,b+201,120,40,17,Snow);
+            ui.Text("已装行为",a+400,b+201,120,40,17,Snow);
+            ui.Text("操作",a+548,b+201,120,40,17,Snow);
+            for(int i=0;i<3;i++)
+            {
+                int t=B.triggers[i];
+                float v=b+259+i*78;
+                ui.Card(a+14,v-8,702,65,Pale,Flat,.02f);
+                ui.Card(a+44,v+3,42,42,Slate,Flat);
+                ui.Text((i+1).ToString(),a+44,v+2,42,42,21,Sun);
+                if(Button(Events[t]+"   ›",a+126,v,152)) { B.SetTrigger(i,(t+1)%Events.Length); changed=true; }
+                ui.Text(Locations[t],a+287,v,116,48,17,Quiet);
+                ui.Text(C.Catalog.Title(B.slots[i]),a+407,v,106,48,20,Ink);
+                if(Button("装入",a+516,v,87,false,B.hand!=0,true)) { B.Install(i); changed=true; }
+                if(Button("卸下",a+615,v,84,false,B.slots[i]!=0)) { B.slots[i]=0; changed=true; }
+            }
+            Left("点击事件名切换触发条件，重复事件将互换。装入同一行为会移动它并保留冷却。",x+11,y+578,960,66,18,Quiet);
+            return changed;
+        }
+
+        bool Bugs(float x,float y)
+        {
+            int active=C.Bugs;
+            var rules=C.Catalog.rules.OrderByDescending(r=>(active&r.bit)!=0).ToArray();
+            int count=rules.Count(r=>(active&r.bit)!=0);
+            Detail(x,y,Emblem.Bug,"全局 BUG","联网规则","开关从下一次攻击开始生效。已经出膛的副弹与预警中的重演仍会落下。",$"{count} / {rules.Length}");
+            float a=x+538,b=y+61;
+            ui.Card(a,b,730,498,Paper,Plate,0);
+            ui.Card(a+12,b+11,706,46,Slate,Flat);
+            Left("规则列表",a+35,b+10,302,46,20,Snow);
+            ui.Text($"已启用   {count} / {rules.Length}",a+509,b+10,190,46,18,Aqua);
+            if(rules.Length>2 && Button("下一页",a+568,y,147)) rulePage=(rulePage+1)%((rules.Length+1)/2);
+            for(int j=0;j<2 && rulePage*2+j<rules.Length;j++)
+            {
+                var rule=rules[rulePage*2+j];
+                bool on=(active&rule.bit)!=0, trial=C.Rules.Borrowing;
+                bool unlocked=rule.Available(chapter.State,trial);
+                float v=b+76+208*j;
+                ui.Card(a+19,v,693,192,Pale,Flat,0);
+                ui.Icon(unlocked ? Emblem.Bug : Emblem.Lock,a+29,v+22,82);
+                Left(rule.title+(trial ? "   /   仅限本次演习" : ""),a+122,v+23,402,56,23,Ink);
+                Left(unlocked ? rule.description : "来源  ·  "+rule.source,a+51,v+98,625,78,19,Quiet);
+                if(Button(!unlocked ? "未收录" : on ? "关闭" : "启用",a+531,v+31,153,on,unlocked,!on))
+                    C.Toggle(rule.bit);
+            }
+            return active!=C.Bugs;
         }
 
         void Marker(Vector3 p, string label, Color color)
@@ -167,7 +275,7 @@ namespace SkyDeck
             float w = 22 + 15 * label.Length;
             float x = Mathf.Clamp(at.x - w/2, 10, ui.uiWidth - w - 10);
             float y = Mathf.Clamp(at.y - 15, 92, ui.uiHeight - 165);
-            ui.Fill(x,y,w,27,Ink);
+            ui.Card(x,y,w,28,Slate);
             ui.Text(label,x,y,w,27,15,color);
         }
 
@@ -176,18 +284,18 @@ namespace SkyDeck
             if (arena.State.finished || arena.State.paused) return;
             if (B.sampled)
             {
-                float x = mid - 369, y = ui.uiHeight - 107;
-                ui.Fill(x,y,632,33,Navy);
-                ui.Text("手边  " + Names[B.hand],x,y,131,33,16,Amber);
+                float x = mid - 359, y = ui.uiHeight - 108;
+                ui.Card(x,y,634,35,Slate,Facets);
+                ui.Text("手边  " + C.Catalog.Title(B.hand),x,y,131,33,16,Amber);
                 for (int i = 0; i < 3; i++)
                 {
                     int k = B.slots[i];
                     float left = x + 131 + i * 167;
-                    ui.Text($"{i+1} {Events[B.triggers[i]]} · {Names[k]}",left,y,167,33,15,k == 0 ? Muted : Aqua);
-                    if (C.cooldown[k] > 0) ui.Fill(left,y+30,165*C.cooldown[k]/Cooldown[k],3,Amber);
+                    ui.Text($"{i+1} {Events[B.triggers[i]]} · {C.Catalog.Title(k)}",left,y,167,33,15,k == 0 ? Muted : Aqua);
+                    if (C.cooldown[k] > 0) ui.Fill(left,y+30,165*C.cooldown[k]/C.Catalog.Find(k).cooldown,3,Amber);
                 }
             }
-            string bugs = (C.Double ? "重复指令  " : "") + (C.Replay ? "延迟重演" : "");
+            string bugs = C.Rules.ActiveTitles;
             if (bugs.Length > 0 || chapter.Area == 5 && B.tested)
             {
                 ui.Panel(24,202,259,34,Amber);
@@ -199,7 +307,7 @@ namespace SkyDeck
             foreach (var s in C.scraps)
             {
                 if (s.taken && !s.charged) continue;
-                string label = s.taken ? "盾卫底盘" : (s == sample ? "F 拆卸 " : "") + Names[s.core];
+                string label = s.taken ? "残余底盘" : (s == sample ? "F 拆卸 " : "") + C.Catalog.Title(s.core);
                 if (s == hull) label += "  R 撑盾";
                 Marker(s.point,label,s == hull ? Aqua : Amber);
             }

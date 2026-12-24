@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace SkyDeck
 {
     // 创建与复用 UI 图元，将世界位置投影到界面坐标。
-    internal sealed class HudCanvas
+    internal sealed partial class HudCanvas
     {
         readonly Camera view;
         public HudCanvas(Camera view)
@@ -17,7 +17,7 @@ namespace SkyDeck
         }
 
         Font font;
-        public float uiWidth, uiHeight, scale;
+        public float uiWidth, uiHeight, scale = 1;
         Canvas canvas;
         readonly List<Graphic> elements = new List<Graphic>();
         int used;
@@ -88,9 +88,8 @@ namespace SkyDeck
 
         public void Panel(float x, float y, float w, float h, Color edge)
         {
-            Fill(x + 3, y + 4, w, h, new Color(.12f, .23f, .41f, .18f));
-            Fill(x, y, w, h, Navy);
-            Fill(x, y, 5, h, edge);
+            Card(x,y,w,h,Navy,DeckPanel.Shape.Facets);
+            Fill(x+13,y+h-3,Mathf.Min(70,w*.38f),3,edge);
         }
 
         public Vector2 Pixel(Vector3 p)
@@ -108,6 +107,7 @@ namespace SkyDeck
         public void Begin()
         {
             used = 0;
+            commands.BeginLayout();
             scale = Mathf.Min(view.pixelWidth / 1440f, view.pixelHeight / 810f);
             canvas.scaleFactor = scale;
             uiWidth = view.pixelWidth / scale;

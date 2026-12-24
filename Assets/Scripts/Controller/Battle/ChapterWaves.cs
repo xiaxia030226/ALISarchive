@@ -28,7 +28,7 @@ namespace SkyDeck
             encounters.boss.Reset();
             if (resume > 0)
             {
-                state.Batch = resume == 6 || resume == 13 ? 1 : 0;
+                state.Batch = resume - 1;
                 arena.State.wave = state.Batch + 1;
                 return;
             }
@@ -82,7 +82,8 @@ namespace SkyDeck
             new[] { Bulwark, Medic, Mortar, Phantom, Turret, Carrier, Scout, Elite, Guard }
         };
 
-        public int Groups => (Patrols[Area].Length + 2) / 3;
+        public static int GroupsIn(int area) => (Patrols[area].Length + 2) / 3;
+        public int Groups => GroupsIn(Area);
 
         void SpawnGroup()
         {

@@ -10,6 +10,7 @@ namespace SkyDeck
             events.Reset += arena.Time.ClearSlow;
             events.EquipmentChanged += () => skills.Configure(scene.skillGraphs, player.loadout);
             events.SlowMotion += arena.Time.SlowFor;
+            events.Roll += _ => skills.Signal(SkillEvent.Roll, arena.Pos);
             events.PerfectDodge += () => skills.Signal(SkillEvent.PerfectDodge, arena.Pos + UnityEngine.Vector3.up * .84f);
         }
     }

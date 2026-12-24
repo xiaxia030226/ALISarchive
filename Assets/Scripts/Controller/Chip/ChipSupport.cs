@@ -71,7 +71,7 @@ namespace SkyDeck
                 drone = Object.Instantiate(scene.scout, home, Quaternion.identity).GetComponent<ScoutFlight>();
                 drone.transform.localScale *= .52f;
                 drone.gameObject.SetActive(true);
-                RobotTrim.Support(drone.transform, scene.fx);
+                RobotTrim.Support(drone);
             }
             var t = drone.transform;
             t.position = Vector3.Lerp(t.position, home, 1 - Mathf.Exp(-12 * dt));

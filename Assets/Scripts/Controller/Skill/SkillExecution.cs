@@ -12,9 +12,11 @@ namespace SkyDeck
         readonly BattleArena arena;
         readonly PlayerModel combat;
         readonly DamageResolver damage;
+        public readonly SkillFields Fields;
         public SkillExecution(PulseFX fx, BattleArena arena, PlayerModel combat, DamageResolver damage)
         {
             this.damage = damage;
+            Fields = new SkillFields(fx, arena, combat, damage);
             this.fx = fx;
             this.arena = arena;
             this.combat = combat;
@@ -28,6 +30,10 @@ namespace SkyDeck
             int result = 0;
             switch (s.op)
             {
+                case SkillOp.DelayedBlast:
+                case SkillOp.RepairZone:
+                case SkillOp.Intercept:
+                    return Fields.Apply(s, center);
                 case SkillOp.Split:
                     result = Split(s, center, signal.original);
                     break;

@@ -5,8 +5,8 @@ using UnityEngine;
 namespace SkyDeck
 {
     // 校验入口、参数、连线、循环和孤立节点，生成运行计划。
-    public enum SkillEvent { NormalHit, ChargedHit, PerfectHit, Kill, PerfectDodge, Pulse, Manual, FullHit }
-    public enum SkillOp { Trigger, Cooldown, Chance, LowHealth, Arc, Blast, Energy, Heal, DashRefund, ClearBullets, Ring, Split }
+    public enum SkillEvent { NormalHit, ChargedHit, PerfectHit, Kill, PerfectDodge, Pulse, Manual, FullHit, Roll }
+    public enum SkillOp { Trigger, Cooldown, Chance, LowHealth, Arc, Blast, Energy, Heal, DashRefund, ClearBullets, Ring, Split, DelayedBlast, RepairZone, Intercept }
 
     [Serializable]
     public sealed class SkillStep
@@ -18,9 +18,10 @@ namespace SkyDeck
         public float radius=5, seconds=.6f;
         public Color color=new Color(.12f,.85f,1);
         public bool Branch=>op==SkillOp.Cooldown||op==SkillOp.Chance||op==SkillOp.LowHealth;
-        public bool HasRadius=>op==SkillOp.Split||op==SkillOp.Arc||op==SkillOp.Blast||op==SkillOp.ClearBullets||op==SkillOp.Ring;
+        public bool HasSeconds=>op==SkillOp.Cooldown||op==SkillOp.DashRefund||op==SkillOp.DelayedBlast||op==SkillOp.RepairZone;
+        public bool HasRadius=>op==SkillOp.DelayedBlast||op==SkillOp.RepairZone||op==SkillOp.Intercept||op==SkillOp.Split||op==SkillOp.Arc||op==SkillOp.Blast||op==SkillOp.ClearBullets||op==SkillOp.Ring;
         public bool HasColor=>HasRadius&&op!=SkillOp.ClearBullets;
-        public bool HasAmount=>op==SkillOp.Split||op==SkillOp.Chance||op==SkillOp.LowHealth||op==SkillOp.Arc||
+        public bool HasAmount=>op==SkillOp.DelayedBlast||op==SkillOp.RepairZone||op==SkillOp.Split||op==SkillOp.Chance||op==SkillOp.LowHealth||op==SkillOp.Arc||
             op==SkillOp.Blast||op==SkillOp.Energy||op==SkillOp.Heal;
         public SkillStep Copy()=>(SkillStep)MemberwiseClone();
     }
@@ -54,7 +55,7 @@ namespace SkyDeck
                 }
                 if((s.HasAmount&&(s.amount<1||s.amount>(s.Branch?100:9999)))||
                     (s.HasRadius&&!Valid(s.radius,30))||(s.op==SkillOp.Arc&&(s.jumps<1||s.jumps>12))||
-                    ((s.op==SkillOp.Cooldown||s.op==SkillOp.DashRefund)&&!Valid(s.seconds,120))){
+                    (s.HasSeconds&&!Valid(s.seconds,120))){
                     error="节点 #"+s.id+" 参数超出范围";return false;
                 }
             }

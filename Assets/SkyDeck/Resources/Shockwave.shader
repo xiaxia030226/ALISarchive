@@ -24,7 +24,8 @@ Shader "SkyDeck/Shockwave" {
      clip(.125-abs(d));
      float ripple=(1-_Phase)*sin(d*25)*(1-abs(d)*8);
      float2 uv=i.grab.xy/i.grab.w+i.local*float2(1,_ProjectionParams.x)*ripple*.036;
-     return tex2D(_SkyDeckFrame,uv)+float4(0,.09,.14,0)*abs(ripple);
+     float ring=(1-_Phase)*(1-smoothstep(.004,.016,abs(d)));
+     return tex2D(_SkyDeckFrame,uv)+float4(.04,.13,.17,0)*abs(ripple)+float4(.22,.57,.74,0)*ring;
    }
    ENDCG
   }

@@ -21,7 +21,9 @@ Shader "SkyDeck/RailLight" {
    float4 frag(output i):SV_Target {
      // Round glints use both axes. Ribbons only feather across their width.
      float falloff=saturate(1-dot(i.uv,i.uv));
-     return float4(i.color.rgb,i.color.a*falloff*falloff);
+     float core=smoothstep(.88,.94,falloff);
+     float3 tint=lerp(i.color.rgb,float3(.88,.97,1),.21*core);
+     return float4(tint,i.color.a*falloff*falloff);
    }
    ENDCG
   }

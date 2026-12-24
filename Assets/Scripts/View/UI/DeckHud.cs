@@ -28,20 +28,29 @@ namespace SkyDeck
         readonly TrainingModel training;
         readonly HudCanvas ui;
         public void ToggleHelp() => status.ToggleHelp();
+        public MenuCommand MenuInput() => ui.ReadCommand();
         public void DrawHud(Vector3 pointer)
         {
             ui.Begin();
             float mid = ui.uiWidth * .5f, bottom = ui.uiHeight - 79;
             if (arena.Chapter && arena.State.loading)
             {
-                ui.Fill(0, 0, ui.uiWidth, ui.uiHeight, Navy);
-                ui.Text("千 年   /   区 域 连 接 中", 0, ui.uiHeight * .5f - 30, ui.uiWidth, 60, 24, Aqua);
+                ui.Background();
+                ui.Icon(Emblem.Radio,mid-60,ui.uiHeight*.5f-108,120);
+                ui.Text("正在连接区域…",0,ui.uiHeight*.5f+15,ui.uiWidth,60,24,Ink);
                 ui.HideUnused();
                 return;
             }
 
             if (journal != null && journal.ReadDialogue())
             {
+                ui.HideUnused();
+                return;
+            }
+            if (arena.State.paused || arena.State.finished)
+            {
+                if (journal != null) journal.Menu(mid);
+                else TrainingMenu(mid);
                 ui.HideUnused();
                 return;
             }
@@ -96,14 +105,12 @@ namespace SkyDeck
                 journal.Draw(mid, bottom);
             else
             {
-                ui.Panel(28, 24, 239, 53, Aqua);
-                ui.Text("01", 41, 22, 52, 54, 27, Aqua);
-                ui.Fill(103, 37, 2, 26, new Color(.65f, .81f, 1, .45f));
-                ui.Text("晴空训练场", 109, 23, 147, 53, 21, Snow);
-                ui.Panel(ui.uiWidth - 310, 24, 201, 53, Aqua);
-                ui.Text("WAVE   0" + arena.State.wave + "  /  03", ui.uiWidth - 305, 23, 196, 53, 21, Snow);
-                ui.Panel(ui.uiWidth - 97, 24, 69, 53, Amber);
-                ui.Text("× " + arena.State.kills, ui.uiWidth - 94, 23, 65, 53, 19, Amber);
+                ui.AreaTag("01","晴空训练场");
+                ui.Card(ui.uiWidth-400,19,295,56,Paper,DeckPanel.Shape.Facets);
+                ui.Text($"WAVE   {arena.State.wave:00}  /  {TrainingModel.Waves:00}",ui.uiWidth-393,19,163,56,19,Ink);
+                ui.Icon(Emblem.Medal,ui.uiWidth-226,21,52);
+                ui.Text("× "+arena.State.kills,ui.uiWidth-179,19,66,56,20,Ink);
+                ui.PauseKey();
                 if (!arena.State.started || training.rest > 0 || training.banner > 0)
                 {
                     float y = 94;
@@ -112,50 +119,58 @@ namespace SkyDeck
                 }
             }
 
-            if (!arena.State.paused && !arena.State.finished)
+            Aim(pointer);
+            ui.HideUnused();
+        }
+
+        void TrainingMenu(float mid)
+        {
+            bool paused=arena.State.paused;
+            ui.Background(true);
+            float x=mid+42, y=ui.uiHeight*.5f-176;
+            ui.Card(x,y,544,276,Paper,DeckPanel.Shape.Plate,0);
+            ui.Card(x+15,y+14,514,66,Slate,DeckPanel.Shape.Facets);
+            ui.Text(paused ? "训练暂停" : combat.Health.hp>0 ? "训练完成" : "训练中断",x,y+12,544,66,30,Snow);
+            ui.Icon(Emblem.Medal,x+32,y+104,125);
+            ui.Left("晴空训练场",x+186,y+97,338,58,26,Ink);
+            ui.Left($"击破  {arena.State.kills}      /      用时  {arena.elapsed:0.0} s",x+186,y+151,336,52,21,Quiet);
+            ui.Left($"WAVE    {arena.State.wave:00}   /   {TrainingModel.Waves:00}",x+186,y+204,330,38,19,Ocean);
+            if (paused) ui.Command(MenuCommand.Back,"Esc   继续",x+4,y+300,237,74);
+            ui.Command(MenuCommand.Retry,"R   重新开始",x+264,y+300,273,74,true);
+        }
+
+        void Aim(Vector3 pointer)
+        {
+            var aim = combat.Casting ? ui.Pixel(combat.Weapon.lockedTarget) : new Vector2(pointer.x / ui.scale, ui.uiHeight - pointer.y / ui.scale);
+            float x = aim.x, y = aim.y;
+            Color c = combat.Perfect ? Snow : combat.hitMark > 0 ? Red : combat.Weapon.charge >= scene.balance.piercingThreshold ? Amber : Aqua;
+            if (combat.Perfect)
             {
-                var aim = combat.Casting ? ui.Pixel(combat.Weapon.lockedTarget) : new Vector2(pointer.x / ui.scale, ui.uiHeight - pointer.y / ui.scale);
-                float x = aim.x, y = aim.y;
-                Color c = combat.Perfect ? Snow : combat.hitMark > 0 ? Red : combat.Weapon.charge >= scene.balance.piercingThreshold ? Amber : Aqua;
-                if (combat.Perfect)
-                {
-                    float r = 22 + combat.Weapon.fullAge * 94;
-                    for (int i = 0; i < 4; i++)
-                    {
-                        float a = i * Mathf.PI * .5f;
-                        ui.Take<Image>(x - 3 + r * Mathf.Cos(a), y - 3 + r * Mathf.Sin(a), 6, 6, Amber, 45);
-                    }
-
-                    ui.Fill(x - 38, y + 39, 76, 24, Navy);
-                    ui.Text("完美", x - 38, y + 39, 76, 24, 16, Amber);
-                }
-
+                float r = 22 + combat.Weapon.fullAge * 94;
                 for (int i = 0; i < 4; i++)
                 {
-                    float angle = i * 90 + (combat.hitMark > 0 ? 45 : 0);
-                    float cx = x + 14 * Mathf.Sin(angle * Mathf.Deg2Rad), cy = y - 14 * Mathf.Cos(angle * Mathf.Deg2Rad);
-                    ui.Take<Image>(cx - 2.5f, cy - 6, 5, 12, Navy, angle);
-                    ui.Take<Image>(cx - 1.5f, cy - 5, 3, 10, c, angle);
+                    float a = i * Mathf.PI * .5f;
+                    ui.Take<Image>(x - 3 + r * Mathf.Cos(a), y - 3 + r * Mathf.Sin(a), 6, 6, Amber, 45);
                 }
 
-                ui.Fill(x - 2, y - 2, 4, 4, Navy);
-                if (combat.Weapon.charge > 0)
-                {
-                    ui.Fill(x - 41, y + 26, 82, 9, Navy);
-                    ui.Fill(x - 39, y + 28, 78 * combat.Weapon.charge, 5, c);
-                }
+                ui.Fill(x - 38, y + 39, 76, 24, Navy);
+                ui.Text("完美", x - 38, y + 39, 76, 24, 16, Amber);
             }
-            else if (!arena.Chapter)
+
+            for (int i = 0; i < 4; i++)
             {
-                ui.Fill(0, 0, ui.uiWidth, ui.uiHeight, new Color(.04f, .12f, .22f, .43f));
-                float y = ui.uiHeight * .5f - 106;
-                ui.Panel(mid - 248, y, 496, 212, combat.Health.hp <= 0 ? Red : Aqua);
-                ui.Text(arena.State.paused ? "训练暂停" : combat.Health.hp > 0 ? "训练完成" : "训练中断", mid - 240, y + 18, 480, 63, 38, Snow);
-                ui.Text("击破  " + arena.State.kills + "     /     用时  " + arena.elapsed.ToString("0.0") + " s", mid - 240, y + 79, 480, 43, 21, Aqua);
-                ui.Text(arena.State.paused ? "ESC  继续       R  重新开始" : "R  重新开始", mid - 240, y + 136, 480, 47, 20, Amber);
+                float angle = i * 90 + (combat.hitMark > 0 ? 45 : 0);
+                float cx = x + 14 * Mathf.Sin(angle * Mathf.Deg2Rad), cy = y - 14 * Mathf.Cos(angle * Mathf.Deg2Rad);
+                ui.Take<Image>(cx - 2.5f, cy - 6, 5, 12, Navy, angle);
+                ui.Take<Image>(cx - 1.5f, cy - 5, 3, 10, c, angle);
             }
 
-            ui.HideUnused();
+            ui.Fill(x - 2, y - 2, 4, 4, Navy);
+            if (combat.Weapon.charge > 0)
+            {
+                ui.Fill(x - 41, y + 26, 82, 9, Navy);
+                ui.Fill(x - 39, y + 28, 78 * combat.Weapon.charge, 5, c);
+            }
         }
     }
 }

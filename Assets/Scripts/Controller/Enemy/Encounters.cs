@@ -49,8 +49,9 @@ namespace SkyDeck
                 }
 
             // 所有敌人行动结束后再推进弹幕，包括这一帧刚发射的子弹。
-            arena.Cores?.Intercept();
+            arena.Cores?.Flush();
             projectiles.Fly(dt);
+            arena.Cores?.Flush();
             if (combat.Health.hp <= 0)
             {
                 arena.State.finished = true;

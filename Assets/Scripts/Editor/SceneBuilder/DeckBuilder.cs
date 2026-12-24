@@ -81,6 +81,9 @@ namespace SkyDeck
             cam.transform.rotation=Quaternion.Euler(33,20,0);
             cam.transform.position=Vector3.up*.83f-cam.transform.forward*23;
             var day=Mat("Ceramic");
+            day.SetFloat("_DeckTiles",1);
+            day.SetTexture("_AcademyPaint",ChapterArt.Paint);
+            day.EnableKeyword("_DECK_TILES");
             day.SetColor("_Tint",new Color(.968f,.982f,1));
             var neon=Mat("Light",1);
             Campus.Make(day,neon);
@@ -105,6 +108,9 @@ namespace SkyDeck
             m=new DeckMesh();m.Box(0,0,0,1,1,1,0xffffff);
             var rod=m.Bake("Beam",neon,null,false);
             fx.rod=rod.GetComponent<MeshFilter>().sharedMesh;Object.DestroyImmediate(rod);
+            m=new DeckMesh();m.Housing(0,0,0,1,1,1,0xffffff,.16f);
+            var plating=m.Bake("Plating",neon,null,false,"Assets/Resources/Chapter/");
+            Object.DestroyImmediate(plating);
             m=new DeckMesh();m.Ring(0,0,0,1,.961f,0xffffff,72);
             var hoop=m.Bake("Pulse",neon,null,false);
             fx.hoop=hoop.GetComponent<MeshFilter>().sharedMesh;Object.DestroyImmediate(hoop);

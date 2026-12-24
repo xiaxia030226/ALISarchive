@@ -122,7 +122,10 @@ for s in (-1,1):
     block('One barb',(x+.009,.04,.171),(.017,.006,.002),ink,0,(0,0,30))
 
 
-export(FBX)
+from scout_finish import ScoutFinish
+export(FBX, ScoutFinish(FBX.with_name('CS01_Albedo.png')))
+if '--fbx-only' in sys.argv:
+    sys.exit(0)
 
 group('Studio')
 def aim(o,point=(0,0,0)):

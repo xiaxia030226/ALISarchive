@@ -62,10 +62,10 @@ namespace SkyDeck
             scene.player.ResetPose();
             camera.Reset(1.5f);
             devices.RefreshDevices();
-            if (target != Sector.Trial) waves.Enter(chapter.Guide.RestoreLesson);
+            if (target != Sector.Trial) waves.Enter(chapter.Guide.ResumeWave);
             else { chapter.Waves.Batch = 0; chapter.Waves.Groups = 3; }
             chapter.Guide.Enter(from);
-            if (chapter.Guide.Id == 17 || chapter.Guide.Id == 18) camera.FrameBoss();
+            if (chapter.Guide.BossCamera) camera.FrameBoss();
             if (chapter.Guide.Playing) chapter.transition = 0;
             if (target == 0 && !State.dash)
                 chapter.Tell("准备好就从东门前往屋顶。", 4);

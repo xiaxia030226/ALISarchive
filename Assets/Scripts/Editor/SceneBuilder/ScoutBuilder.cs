@@ -25,6 +25,11 @@ namespace SkyDeck
                 coating=new Material(shader);
                 AssetDatabase.CreateAsset(coating,Base+".mat");
             }
+            var paint=AssetDatabase.LoadAssetAtPath<Texture2D>(Base+"_Albedo.png");
+            if(!paint)throw new FileNotFoundException(Base+"_Albedo.png");
+            coating.mainTexture=paint;
+            coating.SetTexture("_AcademyPaint",ChapterArt.Paint);
+            EditorUtility.SetDirty(coating);
             var root=new GameObject("CS01");
             try{
                 var drone=root.AddComponent<ScoutFlight>();

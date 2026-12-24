@@ -43,7 +43,7 @@ namespace SkyDeck
             // 附加击杀仍计战果，但不能再触发直接击破类技能。
             if (!sword && !secondary)
                 skills.Signal(SkillEvent.Kill, e.Position, e);
-            if (!sword && !secondary) arena.Cores?.TriggerAt(Trigger.Kill, e.Position);
+            if (!sword && !secondary) arena.Cores?.TriggerAt(Trigger.Kill, e.Position, e);
             combat.Knockout(e.kind, sword || secondary);
             arena.Retire(e, distance >= 0);
         }

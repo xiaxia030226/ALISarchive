@@ -33,6 +33,8 @@ namespace SkyDeck
             this.hud = hud;
         }
 
+        public MenuCommand MenuInput() => hud.MenuInput();
+
         public void Tick(in GameInput frame)
         {
             bool reading = mode is ChapterFlow flow && flow.Chapter.Guide.Playing;
@@ -91,6 +93,7 @@ namespace SkyDeck
                 controller.ResetStride();
             arena.State.started = true;
             controller.Tick(input, frame.Pointer, dt, time.Active);
+            if (!arena.Chapter) effects.Fields.Tick(dt);
             mode.Tick(dt);
         }
 

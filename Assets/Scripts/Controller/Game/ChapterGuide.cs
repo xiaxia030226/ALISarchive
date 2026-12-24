@@ -24,8 +24,12 @@ namespace SkyDeck
         readonly ChapterModel chapter;
         readonly PlayerModel player;
         readonly DialogueScene[] script;
+        readonly StoryRoutes routes = StoryRoutes.Load();
+        public int SceneCount => script.Length;
+        public bool BossCamera => routes.ById(Id)?.bossCamera == true;
         public ChapterGuide(DeckBattle scene, BattleArena arena, ChapterModel chapter, PlayerModel player)
         {
+            if (!routes.Validate(out string error)) throw new InvalidOperationException(error);
             this.scene = scene;
             this.arena = arena;
             this.chapter = chapter;
@@ -51,21 +55,33 @@ namespace SkyDeck
         public int Index => reviewId > 0 ? reviewLine : B.line;
         public bool history;
         public int scroll;
-        public bool ready, practice, pendingA;
-        public int wait;
+        public bool ready, practice, pendingMap;
+        int wait;
         public Vector3 line, target;
         public Vector3[] marks;
         float feedback;
-        public bool Testing => wait == 11 && !B.tested;
-        public bool Sampling => wait == 6 && !B.sampled;
+        StoryRoute Lesson => routes.ById(wait);
+        public bool Testing => Lesson?.gate == LessonGate.TestShot && !B.tested;
+        public bool Sampling => Lesson?.gate == LessonGate.Sample && !B.sampled;
+        public bool NeedsBridge => Lesson?.gate == LessonGate.Bridge && !State.BridgeOn;
         public bool TrialReady => Area == Sector.Trial && !ready && !chapter.trial.Completed;
         public bool BlockFire { get; private set; }
-        int LessonArea => B.lesson == 6 ? 2 : B.lesson == 8 ? 3 : B.lesson > 0 ? 4 : -1;
-        public int RestoreLesson => Area == LessonArea && !State.Clear(Area) ? B.lesson : 0;
-        public int ResumeRoom => Playing ? (Id >= 26 ? Sector.Trial : Mathf.Max(0, Array.IndexOf(Sector.Titles, Current.area))) :
+        int LessonArea => routes.ById(B.lesson)?.area ?? -1;
+        public int ResumeWave => Area == LessonArea && !State.Clear(Area) ? routes.ById(B.lesson).argument : 0;
+        public int ResumeRoom => Playing ? routes.ById(Id).area :
             LessonArea >= 0 && !State.Clear(LessonArea) ? LessonArea : State.checkpoint;
 
-        public void Play(int id)
+        StoryRoute Find(StoryCue cue, int argument = 0) => routes.Match(cue, Area, State, argument);
+        bool StartRoute(StoryRoute route)
+        {
+            if (route == null || Playing ||
+                B.Seen(route.id) || !route.Matches(State)) return false;
+            Play(route.id);
+            return true;
+        }
+        public bool BeforeExit(int destination) => StartRoute(Find(StoryCue.BeforeExit, destination));
+
+        void Play(int id)
         {
             if (Playing || B.Seen(id)) return;
             B.scene = id;
@@ -77,36 +93,26 @@ namespace SkyDeck
         public void Enter(int from)
         {
             ready = practice = history = false;
-            pendingA = Area == 3 && B.mapFound && !B.Seen(25);
+            pendingMap = B.mapFound && Find(StoryCue.Map) != null;
             wait = scroll = 0;
             line = Vector3.zero;
             marks = null;
             feedback = 0;
             Cores.Enter(Area == Sector.Trial, from < 0);
-            B.lesson = RestoreLesson;
-            if (B.lesson == 6 && !B.sampled) Cores.Drop(1, arena.Pos + Vector3.right);
+            if (ResumeWave == 0) B.lesson = 0;
+            if (routes.ById(B.lesson)?.gate == LessonGate.Sample && !B.sampled) Cores.Drop(1, arena.Pos + Vector3.right);
             if (Playing) B.line = Mathf.Clamp(B.line, 0, Current.lines.Length - 1);
             targetMask = 0;
             demoTime = 0;
             if (Playing)
             {
-                if (Id == 27) { ready = true; chapter.trial.Win(); }
+                if (Area == Sector.Trial && routes.ById(Id).cue == StoryCue.Clear) { ready = true; chapter.trial.Win(); }
                 return;
             }
-            switch (Area)
-            {
-                case 0: Play(State.dash ? 20 : 1); break;
-                case 1: Play(State.dash ? 21 : 4); break;
-                case 2: if (State.HasPower) chapter.Tell("连廊已通电，向东走。"); break;
-                case 3:
-                    if (State.Clear(3) && !State.HasPower)
-                        Cores.Drop(3, new Vector3(5, 0, 0));
-                    break;
-                case 5: Play(14); break;
-                case 6: if (!State.won) Play(17); break;
-                case 7: Play(22); break;
-                case Sector.Trial: Play(26); break;
-            }
+            if (Area == 2 && State.HasPower) chapter.Tell("连廊已通电，向东走。");
+            if (Area == 3 && State.Clear(3) && !State.HasPower)
+                Cores.Drop(3, new Vector3(5, 0, 0));
+            StartRoute(Find(StoryCue.Enter));
         }
 
         public void CloseInputs()
@@ -129,7 +135,7 @@ namespace SkyDeck
                     history = false;
                 return true;
             }
-            if (Input.GetKeyDown(KeyCode.H)) { history = true; return true; }
+            if (frame.Help) { history = true; return true; }
             if (!frame.Pause && !frame.Confirm && !Input.GetKeyDown(KeyCode.Space) && !Input.GetMouseButtonDown(0)) return true;
             if (reviewId > 0)
             {
@@ -149,27 +155,22 @@ namespace SkyDeck
             B.read |= 1 << done;
             B.scene = B.line = 0;
             CloseInputs();
-            switch (done)
+            var route = routes.ById(done);
+            if (!string.IsNullOrEmpty(route.hint))
+                chapter.Tell(route.hint.Replace("{sideShot}", Cores.Double ? "开启" : "关闭"), route.duration);
+            switch (route.action)
             {
-                case 1: case 2: case 14: case 17: case 23: Play(done + 1); break;
-                case 3: chapter.Tell("靠近绿色终端按 F 登记，再从东门出发。", 6); break;
-                case 4:
+                case StoryAction.Aim:
                     if (arena.enemies.Count > 0)
                         scene.fx.Ray(arena.enemies[0].Position, arena.Pos + Vector3.up * .7f, .065f, PulseFX.Coral, .9f);
-                    chapter.Tell("WASD 移动  ·  左键射击  ·  空格翻滚  ·  满能量按 Q", 6); break;
-                case 5: chapter.Tell("右键蓄至黄标后松开，试试贯穿两块金靶。", 5); break;
-                case 7: chapter.Tell("3 装到翻滚，2 移至蓄力。Tab 自由调整，穿过黄线继续。", 6); break;
-                case 9: chapter.Tell("残骸旁 R 撑盾，或等电弧消失后通过。", 5); break;
-                case 10:
+                    break;
+                case StoryAction.Bullets:
                     for (int i = -2; i <= 2; i++)
                         arena.Shoot(arena.Pos + new Vector3(-3, .85f, i * .6f), Vector3.left * 1.6f);
-                    chapter.Tell("按 E 清弹，向西返回训练场。", 5);
                     break;
-                case 12: chapter.Tell("Tab → 全局 BUG，默认关闭。黄线外进入下一波。", 5); break;
-                case 13: chapter.Tell("点亮两枚黄开关。中央 F 借用炮塔，越线继续。", 5); break;
-                case 16: chapter.Tell("F  进入中枢   ·   重复指令 " + (Cores.Double ? "开启" : "关闭"), 6); break;
-                case 24: chapter.ending = arena.State.finished = true; break;
+                case StoryAction.End: chapter.ending = arena.State.finished = true; break;
             }
+            StartRoute(routes.ById(route.next));
             arena.Chapter.Save();
             return true;
         }
@@ -182,11 +183,12 @@ namespace SkyDeck
         public void AfterDevice(DeviceModel s)
         {
             if (s.type == Device.Clinic && Area == 0) B.registered = true;
-            if (s.type == Device.Archive) Play(10);
-            if (s.type == Device.Console) Play(23);
-            if (s.type == Device.Cache && Area == 3)
+            if (s.type == Device.Archive) StartRoute(Find(StoryCue.Archive));
+            if (s.type == Device.Console && !StartRoute(Find(StoryCue.Console)))
+                chapter.ending = arena.State.finished = true;
+            if (s.type == Device.Cache && Find(StoryCue.Map) != null)
             {
-                pendingA = true;
+                pendingMap = true;
                 B.mapFound = true;
             }
         }
@@ -217,7 +219,7 @@ namespace SkyDeck
             {
                 if (!frame.Slot(i) || !B.sampled || B.hand == 0) continue;
                 B.Install(i);
-                chapter.Tell(CoreBook.Names[B.hand] + "  →  " + CoreBook.Events[B.triggers[i]], 1.2f);
+                chapter.Tell(Cores.Catalog.Title(B.hand) + "  →  " + CoreBook.Events[B.triggers[i]], 1.2f);
                 arena.Chapter.Save();
             }
             var hull = Cores.Nearest(true);
@@ -251,11 +253,11 @@ namespace SkyDeck
                 item.taken = true;
                 B.Learn(item.core, true);
                 scene.fx.Sound(4);
-                chapter.Tell("已拆卸 " + CoreBook.Names[item.core] + "   /   1 · 2 · 3 安装到事件");
+                chapter.Tell("已拆卸 " + Cores.Catalog.Title(item.core) + "   /   1 · 2 · 3 安装到事件");
                 if (Sampling)
                 {
                     B.sampled = true;
-                    Play(7);
+                    StartRoute(routes.ById(Lesson.afterLesson));
                 }
                 arena.Chapter.Save();
                 return Playing;
@@ -281,35 +283,35 @@ namespace SkyDeck
         {
             if (arena.enemies.Count > 0) return false;
             if (Cores.Unsafe || player.Casting || player.dodge > 0 || player.Weapon.charge > 0) return true;
-            if (pendingA)
+            if (pendingMap)
             {
-                pendingA = false;
-                if (!B.Seen(25)) { arena.ClearRounds(); Play(25); return true; }
+                pendingMap = false;
+                if (StartRoute(Find(StoryCue.Map))) { arena.ClearRounds(); return true; }
             }
             if (State.Clear(Area)) return false;
-            int batch = chapter.Waves.Batch;
-            int id = Area == 2 && batch == 1 ? 6 : Area == 3 && batch == 0 ? 8 :
-                Area == 4 ? (batch == 0 ? 11 : batch == 1 ? 13 : 0) : 0;
-            if (id == 0 || practice) return false;
+            if (practice) return false;
+            var route = Lesson ?? Find(StoryCue.Wave, chapter.Waves.Batch + 1);
+            if (route == null) return false;
+            var follow = routes.ById(route.afterLesson);
             if (wait == 0)
             {
                 arena.ClearRounds();
-                wait = B.lesson = id;
-                if (id == 6 && B.sampled && !B.Seen(7)) Play(7);
-                if (id == 6 && !B.sampled && Cores.scraps.Count == 0) Cores.Drop(1, arena.Pos);
-                if (id == 11) target = Flat(arena.Pos) + Vector3.up + Vector3.forward * 2;
-                if (B.Seen(id) && (id != 6 || B.sampled) && (id != 11 || B.tested && B.Seen(12)) && id != 13)
+                wait = B.lesson = route.id;
+                if (Sampling && !Cores.scraps.Exists(s => !s.taken)) Cores.Drop(1, arena.Pos);
+                if (Testing) target = Flat(arena.Pos) + Vector3.up + Vector3.forward * 2;
+                if (B.Seen(wait) && !Sampling && !Testing && route.gate != LessonGate.Bridge &&
+                    (follow == null || B.Seen(follow.id)))
                 {
                     practice = true;
                     wait = B.lesson = 0;
                     return false;
                 }
-                Play(id);
+                Play(wait);
                 return true;
             }
-            if (Sampling || Testing || id == 13 && !State.BridgeOn) return true;
+            if (Sampling || Testing || NeedsBridge) return true;
             if (feedback > 0) { feedback -= dt; return true; }
-            if (id == 11 && !B.Seen(12)) { Play(12); return true; }
+            if (StartRoute(follow)) return true;
             if (line == Vector3.zero)
             {
                 float sign = arena.Pos.x > 0 ? -1 : 1;
@@ -330,7 +332,7 @@ namespace SkyDeck
         public void Demonstrate(float dt)
         {
             if ((demoTime -= dt) > 0) return;
-            if (wait == 6 && B.sampled)
+            if (Lesson?.gate == LessonGate.Sample && B.sampled)
             {
                 demoTime = .55f;
                 scene.fx.Ring(arena.Pos + Vector3.up * .06f, 1.2f, Color.white, .8f);
@@ -369,13 +371,7 @@ namespace SkyDeck
         public void Cleared()
         {
             Cores.CollectMissed();
-            switch (Area)
-            {
-                case 1: Play(5); break;
-                case 3: Play(9); break;
-                case 6: Play(19); break;
-                case Sector.Trial: Play(27); break;
-            }
+            StartRoute(Find(StoryCue.Clear));
         }
     }
 }

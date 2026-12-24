@@ -42,6 +42,6 @@ namespace SkyDeck
 
         void OnDisable() => Cursor.visible = true;
         // 每帧只采样一次，避免菜单和战斗读到不同的按键状态。
-        void Update() => loop.Tick(new GameInput(view.transform.eulerAngles.y, skills.HasSkills));
+        void Update() => loop.Tick(new GameInput(view.transform.eulerAngles.y, skills.HasSkills, loop.MenuInput()));
     }
 }

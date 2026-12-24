@@ -23,7 +23,7 @@ namespace SkyDeck
             // 共用战斗时钟，用编号错开激光周期，因此暂停和慢动作会同步影响所有光带。
             float phase = Repeat(arena.clock + s.id * 1.5f, 3.1f);
             // The shot-counting tutorial needs a safe place to watch both demonstrations.
-            bool active = phase < 1.36f && arena.Chapter.data.book?.lesson != 11;
+            bool active = phase < 1.36f && !arena.Cores.InShotLesson;
             s.SetBeam(active);
             if (active && Abs(arena.Pos.x - p.x) < .32f && Abs(arena.Pos.z) < 3.2f)
             {
@@ -38,12 +38,13 @@ namespace SkyDeck
         public void Pellet(Vector3 p, Vector3 direction, float speed)
         {
             arena.Shoot(p, direction * speed);
-            if (arena.Cores?.Double == true)
-            {
-                var side = Quaternion.Euler(0, 9, 0) * direction;
-                arena.Shoot(p, side * speed);
-                scene.fx.Ray(p, p + side, .08f, Color.yellow, .15f);
-            }
+            arena.Cores?.Rules.Shots(Faction.Enemy, p, direction, speed, SideShot);
+        }
+
+        void SideShot(Vector3 p, Vector3 side, float speed)
+        {
+            arena.Shoot(p, side * speed);
+            scene.fx.Ray(p, p + side, .08f, Color.yellow, .15f);
         }
 
         public void Laser(Enemy e, float width)

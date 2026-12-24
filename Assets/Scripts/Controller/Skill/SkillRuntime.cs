@@ -103,7 +103,7 @@ namespace SkyDeck
             }
         }
 
-        static void Execute(ISkillHost host, float clock, SkillPlan plan, SkillSignal signal)
+        internal static void Execute(ISkillHost host, float clock, SkillPlan plan, SkillSignal signal)
         {
 #if UNITY_EDITOR
             plan.BeginTrace();

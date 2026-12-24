@@ -45,6 +45,22 @@ namespace SkyDeck
             mesh.SetUVs(0, uv);
             mesh.subMeshCount = parts.Count;
             for (int i = 0; i < parts.Count; i++) mesh.SetTriangles(parts[i], i);
+            // The pose file stores one vertex per triangle corner. Weld normals
+            // by position without changing UV seams or the submesh boundaries.
+            mesh.RecalculateNormals();
+            var normals = mesh.normals;
+            var sums = new System.Collections.Generic.Dictionary<Vector3, Vector3>();
+            for (int i = 0; i < normals.Length; i++)
+            {
+                sums.TryGetValue(vertices[i], out var sum);
+                sums[vertices[i]] = sum + normals[i];
+            }
+            for (int i = 0; i < normals.Length; i++)
+            {
+                var sum = sums[vertices[i]];
+                if (sum.sqrMagnitude > .001f) normals[i] = sum.normalized;
+            }
+            mesh.normals = normals;
             mesh.RecalculateBounds();
             materials = surfaces.ToArray();
         }

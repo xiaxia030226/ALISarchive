@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace SkyDeck
 {
+    internal enum MenuCommand { None, Held, Back, Retry, Use, Confirm, Map, Cores, History }
+
     // 收集指针、滚轮、菜单按键、预设、时间和战斗输入快照。
     // Gameplay and overlays see the same snapshot, including on a pause transition.
     internal readonly struct GameInput
@@ -13,22 +15,22 @@ namespace SkyDeck
         readonly int slots;
         public bool Slot(int index) => (slots & (1 << index)) != 0;
 
-        public GameInput(float yaw, bool hasSkills)
+        public GameInput(float yaw, bool hasSkills, MenuCommand menu = MenuCommand.None)
         {
-            Battle = new BattleInput(yaw, hasSkills);
+            Battle = new BattleInput(yaw, hasSkills, menu != MenuCommand.None);
             Pointer = Input.mousePosition;
             Scroll = Input.mouseScrollDelta.y;
             // 暂停菜单长按重置仍使用原始帧时长，战斗时间另由时间系统裁剪。
             RealDelta = Time.unscaledDeltaTime;
             FinishDelta = Mathf.Min(Time.deltaTime, .05f);
-            Retry = Input.GetKeyDown(KeyCode.R);
-            Use = Input.GetKeyDown(KeyCode.F);
-            Confirm = Input.GetKeyDown(KeyCode.Return);
-            Pause = Input.GetKeyDown(KeyCode.Escape);
-            Map = Input.GetKeyDown(KeyCode.M);
-            DebugMenu = Input.GetKeyDown(KeyCode.Tab);
+            Retry = menu == MenuCommand.Retry || Input.GetKeyDown(KeyCode.R);
+            Use = menu == MenuCommand.Use || Input.GetKeyDown(KeyCode.F);
+            Confirm = menu == MenuCommand.Confirm || Input.GetKeyDown(KeyCode.Return);
+            Pause = menu == MenuCommand.Back || Input.GetKeyDown(KeyCode.Escape);
+            Map = menu == MenuCommand.Map || Input.GetKeyDown(KeyCode.M);
+            DebugMenu = menu == MenuCommand.Cores || Input.GetKeyDown(KeyCode.Tab);
             ResetHeld = Input.GetKey(KeyCode.N);
-            Help = Input.GetKeyDown(KeyCode.H);
+            Help = menu == MenuCommand.History || Input.GetKeyDown(KeyCode.H);
             Previous = Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A);
             Next = Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D);
             slots = ReadKeys(KeyCode.Alpha1, 3);

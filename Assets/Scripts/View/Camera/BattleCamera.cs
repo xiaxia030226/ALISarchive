@@ -14,6 +14,7 @@ namespace SkyDeck
             this.camera = camera;
             this.arena = arena;
             this.combat = combat;
+            GroundContacts.Attach(camera, arena);
         }
 
         Vector3 focus;

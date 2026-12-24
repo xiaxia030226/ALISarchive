@@ -20,6 +20,7 @@ namespace SkyDeck
             this.ui = ui;
         }
 
+        readonly DialoguePortraits portraits = new DialoguePortraits();
         bool help = true;
         public void ToggleHelp() => help = !help;
         static Color Fade(Color c, float alpha)
@@ -64,16 +65,20 @@ namespace SkyDeck
                 ui.Fill(ui.uiWidth - 187, 136, 161 * combat.comboTime / 3.2f, 3, Fade(Amber, a));
             }
 
-            float y0 = bottom - 25;
-            ui.Panel(26, y0, 291, 79, low ? Red : Aqua);
-            ui.Text("爱丽丝", 39, y0 + 1, 82, 35, 19, Snow);
-            ui.Text("HP   " + combat.Health.hp + " / " + max, 142, y0 + 1, 165, 35, 18, low ? Red : Snow);
-            ui.Fill(40, y0 + 38, 263, 8, new Color(.18f, .33f, .5f));
-            ui.HealthBar(40, y0 + 38, 263, 8, combat.Health.hp, combat.Health.playerLoss, max, low ? Red : Aqua);
-            for (int i = 0; i < 3; i++)
+            float y0 = bottom - 24;
+            ui.Card(25,y0,309,82,Slate,DeckPanel.Shape.Facets);
+            ui.Card(35,y0+4,72,72,Paper,DeckPanel.Shape.Plate,0);
+            var picture=ui.Take<RawImage>(38,y0+7,66,66,Color.white);
+            picture.texture=portraits.Get(0,low ? 3 : 0,out var crop);
+            picture.uvRect=crop;
+            ui.Left("爱丽丝",119,y0+2,90,36,19,Snow);
+            ui.Text(combat.Health.hp+" / "+max,202,y0+3,119,34,18,low ? Amber : Snow);
+            ui.Fill(119,y0+40,193,9,Ink);
+            ui.HealthBar(119,y0+40,193,9,combat.Health.hp,combat.Health.playerLoss,max,low ? Red : Aqua);
+            for (int i=0;i<3;i++)
             {
-                ui.Fill(40 + i * 89, y0 + 58, 85, 9, new Color(.18f, .33f, .5f));
-                ui.Fill(40 + i * 89, y0 + 58, 85 * Clamp01(combat.power * .03f - i), 9, combat.power == 100 ? Amber : Aqua);
+                ui.Fill(119+i*65,y0+59,62,7,Ink);
+                ui.Fill(119+i*65,y0+59,62*Clamp01(combat.power*.03f-i),7,combat.power==100 ? Sun : Sky);
             }
 
             if (combat.Health.Shield > 0)
@@ -81,15 +86,23 @@ namespace SkyDeck
                 ui.Panel(26, y0 - 38, 291, 33, Aqua);
                 ui.Text($"紧急护盾    {combat.Health.Shield}     /     {combat.Health.ShieldTime:0.0} s", 26, y0 - 38, 291, 33, 16, Aqua);
             }
-            Skill(ui.uiWidth - 426, y0, 0, "空格", arena.Chapter && arena.Chapter.data.dash ? "电磁冲刺" : "翻滚", combat.dash, combat.DashLimit);
-            Skill(ui.uiWidth - 291, y0, 1, "E", combat.CanPulse ? "脉冲" : "未解锁", combat.pulse, scene.pulseCooldown);
-            Skill(ui.uiWidth - 156, y0, 2, "Q", "光之剑", 100 - combat.power, 100);
+            Skill(ui.uiWidth-416,y0,0,"空格",arena.Chapter && arena.Chapter.data.dash ? "电磁冲刺" : "翻滚",combat.dash,combat.DashLimit);
+            Skill(ui.uiWidth-283,y0,1,"E",combat.CanPulse ? "脉冲" : "未解锁",combat.pulse,scene.pulseCooldown);
+            Skill(ui.uiWidth-150,y0,2,"Q","光之剑",100-combat.power,100);
             if (help)
             {
-                float x = mid - 369;
-                ui.Fill(x, bottom + 7, 632, 43, Navy);
-                string keys = arena.Chapter ? "F 互动    M 地图    Tab 调试    Esc 暂停" : "空格 翻滚    E 脉冲    Q 必杀    H 隐藏";
-                ui.Text("WASD 移动    左键 射击    " + (combat.CanCharge ? "右键 蓄力" : "滚轮 缩放") + "    " + keys, x, bottom + 7, 632, 43, 16, Snow);
+                float x=mid-361;
+                ui.Card(x,bottom+14,639,42,new Color32(249,253,255,239),DeckPanel.Shape.Facets);
+                ui.Text("WASD  移动     左键  射击     "+(combat.CanCharge ? "右键  蓄力" : "滚轮  缩放"),
+                    x+7,bottom+14,302,42,16,Ink);
+                ui.Fill(x+312,bottom+22,1,26,Sky);
+                if (arena.Chapter)
+                {
+                    ui.Text("F  互动",x+318,bottom+14,74,42,16,Ink);
+                    Quick(MenuCommand.Map,"M  地图",x+392,bottom+14,96);
+                    Quick(MenuCommand.Cores,"Tab  核心",x+488,bottom+14,145);
+                }
+                else ui.Text("空格  翻滚    E  脉冲    Q  必杀    H  隐藏",x+315,bottom+14,320,42,16,Ink);
             }
 
             if (arena.State.paused || arena.State.finished)
@@ -122,38 +135,27 @@ namespace SkyDeck
                 CutIn();
         }
 
-        void Skill(float x, float y, int id, string key, string name, float left, float limit)
+        void Quick(MenuCommand action,string label,float x,float y,float width)
         {
-            bool locked = id == 1 && !combat.CanPulse;
-            bool lit = id == 2 && combat.power == 100;
-            Color tint = lit ? Amber : left > 0 || locked ? new Color(.53f, .68f, .81f) : Aqua;
-            if (lit)
-                ui.Fill(x - 4, y - 4, 136, 87, Fade(Amber, .5f + .3f * Sin(arena.clock * 10)));
-            ui.Panel(x, y, 128, 79, tint);
-            ui.Fill(x + 12, y + 10, 40, 26, lit ? Amber : Snow);
-            ui.Text(key, x + 12, y + 9, 40, 26, 16, Navy);
-            ui.Text(name, x + 45, y + 7, 82, 31, 16, lit ? Amber : Snow);
-            if (id == 0)
-            {
-                for (int i = 0; i < 2; i++)
-                    for (int j = -1; j <= 1; j += 2)
-                        ui.Take<Image>(x + 21 + i * 10, y + 51 + j * 4, 13, 4, tint, -j * 42);
-            }
-            else if (id == 1)
-            {
-                ui.Take<Image>(x + 23, y + 44, 17, 17, tint, 45);
-                ui.Take<Image>(x + 27, y + 48, 9, 9, Navy, 45);
-            }
-            else
-            {
-                ui.Take<Image>(x + 30, y + 40, 5, 24, tint, 39);
-                ui.Take<Image>(x + 20, y + 56, 15, 3, tint, 39);
-            }
+            if (ui.Hover(x,y,width,42)) ui.Card(x,y,width,42,Sky,DeckPanel.Shape.Flat);
+            ui.Text(label,x,y,width,42,16,Ocean);
+            ui.Bind(action,x,y,width,42);
+        }
 
-            string state = locked ? "仓库" : id == 2 ? (lit ? "就绪" : combat.power + "%") : left > 0 ? left.ToString("0.0") + " s" : "就绪";
-            ui.Text(state, x + 47, y + 36, 77, 32, 18, tint);
-            if (!locked)
-                ui.Fill(x + 10, y + 70, 110 * Clamp01(1 - left / limit), 4, lit ? Amber : Aqua);
+        void Skill(float x,float y,int id,string key,string name,float left,float limit)
+        {
+            bool locked=id==1 && !combat.CanPulse;
+            bool lit=id==2 && combat.power==100;
+            bool ready=!locked && left<=0;
+            if(lit) ui.Card(x-3,y-3,130,88,Fade(Sun,.6f+.28f*Sin(arena.clock*9)),DeckPanel.Shape.Flat);
+            ui.Card(x,y,124,82,lit ? Sun : ready ? Paper : Pale,DeckPanel.Shape.Facets);
+            ui.Icon(locked ? Emblem.Lock : (Emblem)id,x-3,y-4,66,ready ? 1 : .69f);
+            ui.Card(x+78,y-11,49,27,Slate,DeckPanel.Shape.Flat);
+            ui.Text(key,x+78,y-12,49,27,15,Snow);
+            string state=locked ? "仓库" : id==2 && !lit ? combat.power+"%" : ready ? "就绪" : left.ToString("0.0")+" s";
+            ui.Text(state,x+57,y+21,61,30,16,lit ? Brown : ready ? Ocean : Quiet);
+            ui.Text(name,x+4,y+50,112,26,16,lit ? Brown : Ink);
+            if(!locked) ui.Fill(x+7,y+77,103*Clamp01(1-left/limit),4,lit ? Brown : Ocean);
         }
 
         void CutIn()
