@@ -37,7 +37,7 @@ MonoBehaviour:
   rules:
   - bit: 1
     title: 重复指令
-    source: 空中连廊计数靶
+    source: 连廊入口
     description: 双方普通射击追加一枚偏转副弹。蓄力、激光、扫射和必杀不复制。
     unlock: 0
     effect: 0

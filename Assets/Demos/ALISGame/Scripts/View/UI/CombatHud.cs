@@ -96,7 +96,7 @@ namespace SkyDeck
                 {
                     ui.Text("F  互动",x+307,y,68,43,16,Ink);
                     Quick(MenuCommand.Map,Emblem.Map,"M  地图",x+393,y,108);
-                    Quick(MenuCommand.Cores,Emblem.Core,"Tab  核心",x+511,y,128);
+                    if(arena.Chapter.data.book.sampled) Quick(MenuCommand.Cores,Emblem.Core,"Tab  核心",x+511,y,128);
                 }
                 else ui.Text("H  隐藏操作提示",x+313,y,152,43,16,Quiet);
             }

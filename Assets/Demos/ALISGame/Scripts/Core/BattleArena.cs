@@ -88,8 +88,8 @@ namespace SkyDeck
 
         public void EmptyArena()
         {
-            foreach (var e in enemies)
-                Object.Destroy(views[e].t.gameObject);
+            foreach (var view in views.Values)
+                Object.Destroy(view.t.gameObject);
             views.Clear();
             enemies.Clear();
             ClearRounds();

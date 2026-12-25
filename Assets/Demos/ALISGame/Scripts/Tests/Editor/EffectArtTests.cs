@@ -57,6 +57,11 @@ namespace SkyDeck.Tests
                 var second = new Enemy(kind, Vector3.zero, Vector3.forward, 1, 0, 0);
                 cores.Salvage(first, .3f);
                 cores.Salvage(second, 0);
+                if(def.id==1)
+                {
+                    Assert.IsEmpty(cores.scraps,"Blast is granted at training clear or power-on.");
+                    return;
+                }
                 Assert.IsNull(cores.Nearest(false), "The first core is still in flight");
                 Assert.AreEqual(1, cores.scraps.FindAll(s => !s.taken).Count);
                 Assert.AreEqual(first.Position, cores.scraps[0].point);

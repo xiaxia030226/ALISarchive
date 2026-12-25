@@ -1,0 +1,596 @@
+{
+  "canvas": [
+    1024,
+    1024
+  ],
+  "pixels_per_unit": 100,
+  "root_pixel": [
+    480,
+    928
+  ],
+  "aim_pivot": [
+    451,
+    636
+  ],
+  "aim_path": "Visual/AimPivot",
+  "empty_nodes": [
+    {
+      "name": "Visual",
+      "parent": "ALIS",
+      "path": "Visual",
+      "local_position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "AimPivot",
+      "parent": "Visual",
+      "path": "Visual/AimPivot",
+      "pivot": [
+        451,
+        636
+      ],
+      "local_position": [
+        -0.29,
+        2.92,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "HairBackRight",
+      "label": "右侧后发束",
+      "parent": "Visual",
+      "pivot": [
+        638,
+        385
+      ],
+      "order": 0,
+      "path": "Visual/HairBackRight",
+      "file": "HairBackRight.png",
+      "pivot_normalized": [
+        0.623046875,
+        0.6240234375
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        1.58,
+        5.43,
+        0
+      ]
+    },
+    {
+      "name": "HairBackLeft",
+      "label": "左侧后发与马尾",
+      "parent": "Visual",
+      "pivot": [
+        308,
+        270
+      ],
+      "order": 1,
+      "path": "Visual/HairBackLeft",
+      "file": "HairBackLeft.png",
+      "pivot_normalized": [
+        0.30078125,
+        0.736328125
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        -1.72,
+        6.58,
+        0
+      ]
+    },
+    {
+      "name": "ThighFar",
+      "label": "远侧大腿",
+      "parent": "Visual",
+      "pivot": [
+        535,
+        770
+      ],
+      "order": 2,
+      "path": "Visual/ThighFar",
+      "file": "ThighFar.png",
+      "pivot_normalized": [
+        0.5224609375,
+        0.248046875
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        0.55,
+        1.58,
+        0
+      ]
+    },
+    {
+      "name": "ShinFar",
+      "label": "远侧小腿与袜",
+      "parent": "ThighFar",
+      "pivot": [
+        537,
+        819
+      ],
+      "order": 3,
+      "path": "Visual/ThighFar/ShinFar",
+      "file": "ShinFar.png",
+      "pivot_normalized": [
+        0.5244140625,
+        0.2001953125
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        0.02,
+        -0.49,
+        0
+      ]
+    },
+    {
+      "name": "ShoeFar",
+      "label": "远侧运动鞋",
+      "parent": "ShinFar",
+      "pivot": [
+        540,
+        858
+      ],
+      "order": 4,
+      "path": "Visual/ThighFar/ShinFar/ShoeFar",
+      "file": "ShoeFar.png",
+      "pivot_normalized": [
+        0.52734375,
+        0.162109375
+      ],
+      "default_alpha": 1,
+      "hidden_fill": false,
+      "local_position": [
+        0.03,
+        -0.39,
+        0
+      ]
+    },
+    {
+      "name": "ThighNear",
+      "label": "近侧大腿",
+      "parent": "Visual",
+      "pivot": [
+        390,
+        774
+      ],
+      "order": 5,
+      "path": "Visual/ThighNear",
+      "file": "ThighNear.png",
+      "pivot_normalized": [
+        0.380859375,
+        0.244140625
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        -0.9,
+        1.54,
+        0
+      ]
+    },
+    {
+      "name": "ShinNear",
+      "label": "近侧小腿与袜",
+      "parent": "ThighNear",
+      "pivot": [
+        386,
+        819
+      ],
+      "order": 6,
+      "path": "Visual/ThighNear/ShinNear",
+      "file": "ShinNear.png",
+      "pivot_normalized": [
+        0.376953125,
+        0.2001953125
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        -0.04,
+        -0.45,
+        0
+      ]
+    },
+    {
+      "name": "ShoeNear",
+      "label": "近侧运动鞋",
+      "parent": "ShinNear",
+      "pivot": [
+        386,
+        858
+      ],
+      "order": 7,
+      "path": "Visual/ThighNear/ShinNear/ShoeNear",
+      "file": "ShoeNear.png",
+      "pivot_normalized": [
+        0.376953125,
+        0.162109375
+      ],
+      "default_alpha": 1,
+      "hidden_fill": false,
+      "local_position": [
+        0.0,
+        -0.39,
+        0
+      ]
+    },
+    {
+      "name": "Torso",
+      "label": "躯干外套兜帽领带",
+      "parent": "Visual",
+      "pivot": [
+        480,
+        780
+      ],
+      "order": 8,
+      "path": "Visual/Torso",
+      "file": "Torso.png",
+      "pivot_normalized": [
+        0.46875,
+        0.23828125
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        0.0,
+        1.48,
+        0
+      ]
+    },
+    {
+      "name": "Skirt",
+      "label": "黑色百褶裙摆",
+      "parent": "Torso",
+      "pivot": [
+        488,
+        715
+      ],
+      "order": 9,
+      "path": "Visual/Torso/Skirt",
+      "file": "Skirt.png",
+      "pivot_normalized": [
+        0.4765625,
+        0.3017578125
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        0.08,
+        0.65,
+        0
+      ]
+    },
+    {
+      "name": "ArmFarUpper",
+      "label": "远侧上臂",
+      "parent": "Visual",
+      "pivot": [
+        581,
+        507
+      ],
+      "order": 10,
+      "path": "Visual/ArmFarUpper",
+      "file": "ArmFarUpper.png",
+      "pivot_normalized": [
+        0.5673828125,
+        0.5048828125
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        1.01,
+        4.21,
+        0
+      ]
+    },
+    {
+      "name": "ArmFarLower",
+      "label": "远侧前臂",
+      "parent": "ArmFarUpper",
+      "pivot": [
+        568,
+        608
+      ],
+      "order": 11,
+      "path": "Visual/ArmFarUpper/ArmFarLower",
+      "file": "ArmFarLower.png",
+      "pivot_normalized": [
+        0.5546875,
+        0.40625
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        -0.13,
+        -1.01,
+        0
+      ]
+    },
+    {
+      "name": "Weapon",
+      "label": "电磁炮主体与导轨",
+      "parent": "AimPivot",
+      "pivot": [
+        454,
+        637
+      ],
+      "order": 12,
+      "path": "Visual/AimPivot/Weapon",
+      "file": "Weapon.png",
+      "pivot_normalized": [
+        0.443359375,
+        0.3779296875
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        0.03,
+        -0.01,
+        0
+      ]
+    },
+    {
+      "name": "Display",
+      "label": "后部青蓝显示区",
+      "parent": "Weapon",
+      "pivot": [
+        171,
+        606
+      ],
+      "order": 13,
+      "path": "Visual/AimPivot/Weapon/Display",
+      "file": "Display.png",
+      "pivot_normalized": [
+        0.1669921875,
+        0.408203125
+      ],
+      "default_alpha": 1,
+      "hidden_fill": false,
+      "local_position": [
+        -2.83,
+        0.31,
+        0
+      ]
+    },
+    {
+      "name": "Energy",
+      "label": "后部橙黄能量柱",
+      "parent": "Weapon",
+      "pivot": [
+        313,
+        660
+      ],
+      "order": 14,
+      "path": "Visual/AimPivot/Weapon/Energy",
+      "file": "Energy.png",
+      "pivot_normalized": [
+        0.3056640625,
+        0.35546875
+      ],
+      "default_alpha": 1,
+      "hidden_fill": false,
+      "local_position": [
+        -1.41,
+        -0.23,
+        0
+      ]
+    },
+    {
+      "name": "Muzzle",
+      "label": "宽炮口",
+      "parent": "Weapon",
+      "pivot": [
+        934,
+        592
+      ],
+      "order": 15,
+      "path": "Visual/AimPivot/Weapon/Muzzle",
+      "file": "Muzzle.png",
+      "pivot_normalized": [
+        0.912109375,
+        0.421875
+      ],
+      "default_alpha": 1,
+      "hidden_fill": false,
+      "local_position": [
+        4.8,
+        0.45,
+        0
+      ]
+    },
+    {
+      "name": "Head",
+      "label": "头部与完整表情区",
+      "parent": "Visual",
+      "pivot": [
+        491,
+        466
+      ],
+      "order": 16,
+      "path": "Visual/Head",
+      "file": "Head.png",
+      "pivot_normalized": [
+        0.4794921875,
+        0.544921875
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        0.11,
+        4.62,
+        0
+      ]
+    },
+    {
+      "name": "Bangs",
+      "label": "前发与刘海",
+      "parent": "Head",
+      "pivot": [
+        540,
+        261
+      ],
+      "order": 17,
+      "path": "Visual/Head/Bangs",
+      "file": "Bangs.png",
+      "pivot_normalized": [
+        0.52734375,
+        0.7451171875
+      ],
+      "default_alpha": 1,
+      "hidden_fill": false,
+      "local_position": [
+        0.49,
+        2.05,
+        0
+      ]
+    },
+    {
+      "name": "Halo",
+      "label": "青色矩形数字光环",
+      "parent": "Head",
+      "pivot": [
+        429,
+        128
+      ],
+      "order": 18,
+      "path": "Visual/Head/Halo",
+      "file": "Halo.png",
+      "pivot_normalized": [
+        0.4189453125,
+        0.875
+      ],
+      "default_alpha": 1,
+      "hidden_fill": false,
+      "local_position": [
+        -0.62,
+        3.38,
+        0
+      ]
+    },
+    {
+      "name": "ArmNearUpper",
+      "label": "近侧上臂与白袖",
+      "parent": "Visual",
+      "pivot": [
+        367,
+        515
+      ],
+      "order": 19,
+      "path": "Visual/ArmNearUpper",
+      "file": "ArmNearUpper.png",
+      "pivot_normalized": [
+        0.3583984375,
+        0.4970703125
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        -1.13,
+        4.13,
+        0
+      ]
+    },
+    {
+      "name": "ArmNearLower",
+      "label": "近侧前臂与袖口",
+      "parent": "ArmNearUpper",
+      "pivot": [
+        416,
+        606
+      ],
+      "order": 20,
+      "path": "Visual/ArmNearUpper/ArmNearLower",
+      "file": "ArmNearLower.png",
+      "pivot_normalized": [
+        0.40625,
+        0.408203125
+      ],
+      "default_alpha": 1,
+      "hidden_fill": true,
+      "local_position": [
+        0.49,
+        -0.91,
+        0
+      ]
+    },
+    {
+      "name": "HandFar",
+      "label": "前下承托手",
+      "parent": "Weapon",
+      "pivot": [
+        627,
+        689
+      ],
+      "order": 21,
+      "path": "Visual/AimPivot/Weapon/HandFar",
+      "file": "HandFar.png",
+      "pivot_normalized": [
+        0.6123046875,
+        0.3271484375
+      ],
+      "default_alpha": 1,
+      "hidden_fill": false,
+      "local_position": [
+        1.73,
+        -0.52,
+        0
+      ]
+    },
+    {
+      "name": "HandNear",
+      "label": "后部握持手",
+      "parent": "Weapon",
+      "pivot": [
+        451,
+        636
+      ],
+      "order": 22,
+      "path": "Visual/AimPivot/Weapon/HandNear",
+      "file": "HandNear.png",
+      "pivot_normalized": [
+        0.4404296875,
+        0.37890625
+      ],
+      "default_alpha": 1,
+      "hidden_fill": false,
+      "local_position": [
+        -0.03,
+        0.01,
+        0
+      ]
+    },
+    {
+      "name": "Flash",
+      "label": "炮口青白闪光",
+      "parent": "Weapon",
+      "pivot": [
+        951,
+        592
+      ],
+      "order": 23,
+      "path": "Visual/AimPivot/Weapon/Flash",
+      "file": "Flash.png",
+      "pivot_normalized": [
+        0.9287109375,
+        0.421875
+      ],
+      "default_alpha": 0,
+      "hidden_fill": false,
+      "local_position": [
+        4.97,
+        0.45,
+        0
+      ]
+    }
+  ]
+}

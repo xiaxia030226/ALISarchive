@@ -7,6 +7,7 @@ namespace SkyDeck
     public sealed class Progress
     {
         public CoreBook book;
+        public int campusVersion, energy, tips, pendingPage;
         public int visited, cleared, found, equipped, gates, checkpoint, secrets;
         public bool won, dash, lift, complete;
         public bool Has(int bit, int mask) => (mask & (1 << bit)) != 0;

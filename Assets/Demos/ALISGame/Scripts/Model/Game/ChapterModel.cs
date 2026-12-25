@@ -36,6 +36,7 @@ namespace SkyDeck
             Boss = boss;
         }
 
+        public void Visit(int area) => Area = area;
         public void Bind(Progress progress) => State = progress;
         public void Enter(int area)
         {

@@ -30,8 +30,8 @@ namespace SkyDeck
         public Vector3 look;
         public ChipLoadout loadout { get; private set; }
         public int MaxHealth => loadout?.MaxHealth ?? 100;
-        public bool CanCharge => Progress == null || Progress.Clear(1);
-        public bool CanPulse => Progress == null || Progress.HasPower;
+        public bool CanCharge => true;
+        public bool CanPulse => true;
         public float DashLimit => loadout?.DashTime(dashCooldown) ?? dashCooldown;
         public float PulseRadius => loadout?.PulseRadius(balance.pulseRadius) ?? balance.pulseRadius;
 

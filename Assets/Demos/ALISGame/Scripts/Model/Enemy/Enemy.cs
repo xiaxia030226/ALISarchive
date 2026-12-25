@@ -33,6 +33,9 @@ namespace SkyDeck
         }
 
         public int hp, max;
+        public int site = -1;
+        public Vector3 home;
+        public bool alert;
         public readonly EnemyKind kind;
         public Enemy(EnemyKind kind, Vector3 position, Vector3 target, int health, float delay, float phase)
         {

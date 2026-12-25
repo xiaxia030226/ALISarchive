@@ -33,6 +33,7 @@ namespace SkyDeck
         {
             // 先扣本帧冷却，再接受操作，刚刚恢复的技能可以立即使用。
             combat.TickCooldowns(dt);
+            weapons.Advance(dt);
             var move = input.move;
             camera.Follow(dt);
             var cursor = view.ProjectCursor(pointer);
@@ -59,7 +60,8 @@ namespace SkyDeck
             Vector3 step = move * (combat.dodge > 0 ? scene.balance.dashSpeed : scene.moveSpeed) * (combat.Weapon.charge > 0 && combat.dodge <= 0 ? .63f : 1) * dt;
             mode.Move(step);
             Vector3 toMouse = Flat(cursor - arena.Pos);
-            if (!combat.Casting && toMouse.sqrMagnitude > .025f)
+            if (arena.Chapter && combat.Weapon.windup > .15f) combat.Weapon.lockedTarget = cursor;
+            if ((!combat.Casting || arena.Chapter && combat.Weapon.windup > .15f) && toMouse.sqrMagnitude > .025f)
                 combat.look = toMouse.normalized;
             bool casting = combat.Casting;
             bool blast = casting && combat.Weapon.windup <= 0;
@@ -68,9 +70,10 @@ namespace SkyDeck
             // 松开已有蓄力独立触发，只有左键连射受普通射击间隔限制。
             var guide = (mode as ChapterFlow)?.Chapter.Guide;
             bool release = !casting && combat.Weapon.charge > 0 && !input.charge;
-            bool shoot = casting ? blast : release || (combat.Weapon.shot <= 0 && combat.Weapon.charge <= 0 && input.fire && guide?.BlockFire != true && guide?.Testing != true);
+            bool shoot = casting ? blast : release || (combat.Weapon.shot <= 0 && combat.Weapon.charge <= 0 && input.fire && guide?.BlockFire != true);
             // 先采样射击姿势再读取实际枪口，避免移动时弹道落后动画一帧。
             view.Pose(dt, real, move, toMouse, shoot, blast);
+            weapons.Pose();
             if (blast)
                 weapons.Sword();
             else if (release)
@@ -91,7 +94,7 @@ namespace SkyDeck
         {
             combat.power = 0;
             combat.Weapon.charge = combat.Weapon.fullAge = combat.evadeWindow = 0;
-            // 锁定施法开始时的目标，演出中移动鼠标不会改变这次攻击。
+            // 单地图允许微调到发射前 0.15 秒。
             combat.Weapon.lockedTarget = target;
             if (Flat(target - arena.Pos).sqrMagnitude > .025f)
                 combat.look = Flat(target - arena.Pos).normalized;

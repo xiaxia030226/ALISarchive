@@ -28,7 +28,8 @@ namespace SkyDeck
                 try
                 {
                     var saved = JsonUtility.FromJson<Progress>(File.ReadAllText(candidate));
-                    if (saved != null && (saved.checkpoint == 0 || saved.checkpoint == 5))
+                    if (saved != null && (saved.checkpoint == 0 || saved.checkpoint == 5 ||
+                        saved.campusVersion==0 && saved.checkpoint>0 && saved.checkpoint<Campus.Centers.Length))
                     {
                         progress = saved;
                         return true;

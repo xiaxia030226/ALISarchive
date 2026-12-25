@@ -76,7 +76,6 @@ namespace SkyDeck
                     return;
             }
 
-            chapter.Guide.AfterDevice(s);
             fx.Sound(4);
             fx.Ring(s.Point + Vector3.up * .1f, 1.8f, PulseFX.Cyan);
             devices.RefreshDevices();

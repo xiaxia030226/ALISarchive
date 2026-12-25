@@ -13,8 +13,6 @@ namespace SkyDeck
         public readonly Vector3 Pointer;
         public readonly float Scroll, RealDelta, FinishDelta;
         public readonly bool Retry, Use, Confirm, Pause, Map, DebugMenu, ResetHeld, Help, Previous, Next;
-        readonly int slots;
-        public bool Slot(int index) => (slots & (1 << index)) != 0;
 
         public GameInput(float yaw, bool hasSkills, MenuCommand menu = MenuCommand.None)
         {
@@ -35,16 +33,6 @@ namespace SkyDeck
             Help = menu == MenuCommand.History || Input.GetKeyDown(KeyCode.H);
             Previous = Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A);
             Next = Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D);
-            slots = ReadKeys(KeyCode.Alpha1, 3);
-        }
-
-        // 每一位对应一个快捷键，允许同一帧独立检查多个按键。
-        static int ReadKeys(KeyCode first, int count)
-        {
-            int bits = 0;
-            for (int i = 0; i < count; i++)
-                if (Input.GetKeyDown(first + i)) bits |= 1 << i;
-            return bits;
         }
     }
 }

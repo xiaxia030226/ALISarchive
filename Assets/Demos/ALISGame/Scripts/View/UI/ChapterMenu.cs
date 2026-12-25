@@ -34,13 +34,13 @@ namespace SkyDeck
 
             ui.Card(x,y,601,paused ? 403 : 258,Paper,Plate,0);
             ui.Section(x+12,y+12,577,Sector.Titles[chapter.Area],$"区域    {chapter.Area+1:00}");
-            ui.Left(ending ? "成果已登记！游戏开发部保留。" : challenge ? "限时挑战" :
+            ui.Left(ending ? "已击败魔王优香，本局完成。" : challenge ? "限时挑战" :
                 paused ? Objective() : "返回最近的维修终端继续冒险",x+33,y+73,543,64,21,Ink,true);
             ui.Card(x+22,y+143,557,98,Pale,Flat,.04f);
             ui.Left("最近终端",x+35,y+153,175,45,18,Quiet);
             ui.Left(Sector.Titles[chapter.State.checkpoint],x+204,y+153,343,45,20,Ink);
             ui.Left("探索进度",x+35,y+198,175,41,18,Quiet);
-            ui.Left("行为核心   "+CoreCount+"         隐藏区域   "+chapter.State.Count(chapter.State.secrets)+" / 3",
+            ui.Left("行为核心   "+CoreCount,
                 x+204,y+198,355,41,18,Ink);
             if (paused)
             {
@@ -56,25 +56,28 @@ namespace SkyDeck
                     ui.Bind(action,a,b,176,119);
                 }
                 Shortcut(0,Emblem.Map,"校园导览","M",MenuCommand.Map);
-                Shortcut(1,Emblem.Core,"核心管理","Tab",MenuCommand.Cores);
+                if(chapter.State.book.sampled) Shortcut(1,Emblem.Core,"核心管理","Tab",MenuCommand.Cores);
                 Shortcut(2,Emblem.Album,"剧情回看","H",MenuCommand.History);
                 ui.Card(x+8,y+535,588,42,new Color32(33,53,87,213),Flat);
                 ui.Text("长按 N 两秒将清空本章进度并重新开始",x+8,y+535,588,42,16,Snow);
                 ui.Fill(x+8,y+574,294*chapter.holdReset,4,Red);
             }
             float by=y+(paused ? 430 : 288);
-            if (paused || ending)
+            if(ending)
+            {
+                ui.Command(MenuCommand.AskReturn,"返回合集",x+9,by,586,76,true,23);
+                if(chapter.returnPrompt!=ReturnPrompt.Closed) ReturnDialog(mid);
+                return;
+            }
+            if (paused)
             {
                 ui.Command(MenuCommand.AskReturn, "返回合集", x+9, by, 151, 76, false, 21);
                 ui.Command(MenuCommand.Retry, "R   返回终端", x+175, by, 180, 76, false, 21);
-                ui.Command(primary, paused ? "Esc   继续冒险" : "Enter   继续探索", x+370, by, 224, 76, true, 22);
+                ui.Command(primary, "Esc   继续冒险", x+370, by, 224, 76, true, 22);
                 if (chapter.returnPrompt != ReturnPrompt.Closed) ReturnDialog(mid);
                 return;
             }
-            if(challenge)
-                ui.Command(MenuCommand.Use,"F   返回维修站",x+9,by,260,78);
-            ui.Command(primary,challenge ? "R   重新挑战" : "R   终端复活",
-                x+(challenge ? 291 : 9),by,challenge ? 304 : 586,78,true,25);
+            ui.Command(primary,"R   返回最近存档",x+9,by,586,78,true,25);
         }
 
         void ReturnDialog(float mid)
@@ -96,13 +99,12 @@ namespace SkyDeck
                 x, y+91, 644, 81, 23, Ink);
             bool confirm = prompt == ReturnPrompt.Confirm;
             ui.Command(MenuCommand.Back, "Esc   取消", x+45, y+187, 260, 68, !confirm, 23);
-            ui.Command(MenuCommand.AcceptReturn, "确认返回", x+339, y+187, 260, 68, confirm, 23);
+            ui.Command(MenuCommand.AcceptReturn, "返回合集", x+339, y+187, 260, 68, confirm, 23);
         }
 
-        static readonly int[] MapX = {-522,-313,-104,-104,105,314,523,-313,314};
-        static readonly int[] MapY = {0,0,0,143,0,0,0,-143,143};
+        static readonly int[] MapX = {-522,-313,-104,105,105,314,523,-104,314};
+        static readonly int[] MapY = {-72,-72,123,123,-72,-72,-72,-72,123};
         readonly Texture2D[] locations = new Texture2D[Sector.Scenes.Length];
-
         void Atlas(float mid)
         {
             float y=ui.uiHeight*.5f;
@@ -110,18 +112,13 @@ namespace SkyDeck
             ui.Header("校园导览","第一章    /    晴空之下的勇者");
             ui.Card(mid-634,y-294,1268,580,Paper,Plate,0);
             ui.Section(mid-622,y-282,1244,"区域连接图","当前位置    "+Sector.Titles[chapter.Area]);
-            ui.Fill(mid-523,y-4,1046,8,Sky);
-            ui.Fill(mid-108,y,8,143,Sky);
-            ui.Fill(mid-317,y-143,8,143,chapter.State.dash ? Sky : Quiet);
-            ui.Fill(mid+310,y,8,143,Amber);
-            if(chapter.State.dash)
-            {
-                ui.Fill(mid-522,y-204,1045,5,Amber);
-                ui.Fill(mid-522,y-204,5,204,Amber);
-                ui.Fill(mid+520,y-204,5,204,Amber);
-                ui.Card(mid-86,y-221,172,36,Sun,Flat);
-                ui.Text("升降梯捷径",mid-86,y-221,172,36,17,Brown);
-            }
+            var power=chapter.State.HasPower ? Sky:Quiet;
+            ui.Fill(mid-523,y-76,1046,8,Sky);
+            ui.Fill(mid-104,y-76,209,8,power);
+            ui.Fill(mid-108,y-72,8,195,Sky);
+            ui.Fill(mid-104,y+119,209,8,Sky);
+            ui.Fill(mid+101,y-72,8,195,power);
+            ui.Fill(mid+310,y-72,8,195,Amber);
             for (int i=0;i<Sector.Scenes.Length;i++)
             {
                 float a=mid+MapX[i],b=y+MapY[i];

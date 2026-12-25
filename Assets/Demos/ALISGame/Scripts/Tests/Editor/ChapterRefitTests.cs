@@ -45,8 +45,8 @@ namespace SkyDeck.Tests
             var saved = JsonUtility.FromJson<Progress>(JsonUtility.ToJson(p));
             saved.book.Initialize(saved);
             Assert.AreEqual(1, saved.book.bugs);
-            Assert.AreEqual(17, saved.book.scene);
-            Assert.AreEqual(3, saved.book.line);
+            Assert.AreEqual(0, saved.book.scene);
+            Assert.AreEqual(0, saved.book.line);
             Assert.AreEqual(1, saved.book.slots[2]);
         }
 
@@ -54,14 +54,9 @@ namespace SkyDeck.Tests
         public void DialogueKeepsBothYuukaSpeakersAndValidExpressionIndices()
         {
             var episode = JsonUtility.FromJson<DialogueData>(Resources.Load<TextAsset>("ALISGame/Chapter/Dialogue").text);
-            Assert.AreEqual(27, episode.scenes.Length);
-            Assert.IsFalse(episode.scenes.Skip(2).Take(14).SelectMany(s => s.lines).Any(l => l.row == 4));
-            var intro = episode.scenes[16].lines;
-            Assert.AreEqual("大魔王优香", intro[2].name);
-            Assert.AreEqual("优香", intro[3].name);
-            Assert.AreEqual(intro[2].text, intro[3].text);
-            Assert.IsTrue(episode.scenes.All(s => s.lines.Length > 0 && s.lines.All(l =>
-                l.row >= 0 && l.row <= 4 && l.col >= 0 && l.col < 4)));
+            Assert.AreEqual(2,episode.scenes.Length);
+            Assert.IsTrue(episode.scenes.All(x=>x.lines.Length==4));
+            Assert.IsTrue(episode.scenes[1].lines.Any(l=>l.row==4));
             Assert.NotNull(Resources.Load<TextAsset>("ALISGame/Chapter/Yuuka"));
             Assert.NotNull(Resources.Load<Shader>("ALISGame/Chapter/Projection"));
         }

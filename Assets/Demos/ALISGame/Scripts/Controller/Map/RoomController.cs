@@ -62,9 +62,9 @@ namespace SkyDeck
             scene.player.ResetPose();
             camera.Reset(1.5f);
             devices.RefreshDevices();
-            if (target != Sector.Trial) waves.Enter(chapter.Guide.ResumeWave);
+            if (target != Sector.Trial) waves.Enter();
             else { chapter.Waves.Batch = 0; chapter.Waves.Groups = 3; }
-            chapter.Guide.Enter(from);
+            arena.Cores.Enter(target==Sector.Trial,from<0);
             if (chapter.Guide.BossCamera) camera.FrameBoss();
             if (chapter.Guide.Playing) chapter.transition = 0;
             if (target == 0 && !State.dash)

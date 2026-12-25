@@ -20,6 +20,11 @@ namespace SkyDeck
         Vector3 focus;
         float zoom = 5.15f;
         Quaternion? beforeIntro;
+        public void FrameCampus()
+        {
+            beforeIntro=camera.transform.rotation;
+            camera.transform.SetPositionAndRotation(arena.Pos+new Vector3(-8,5,-3),Quaternion.Euler(10,86,0));
+        }
         public void FrameBoss()
         {
             beforeIntro = camera.transform.rotation;
@@ -44,6 +49,20 @@ namespace SkyDeck
 
         public void Follow(float dt)
         {
+            if(arena.Chapter)
+            {
+                camera.orthographic=false;
+                camera.fieldOfView=43;
+                camera.farClipPlane=250;
+                camera.transform.rotation=Quaternion.Euler(50,0,0);
+                float distance=zoom*2.85f;
+                float width=2*distance*Tan(camera.fieldOfView*.5f*Deg2Rad)*camera.aspect;
+                Vector3 offset=Vector3.ClampMagnitude(new Vector3(Input.mousePosition.x/Max(1,Screen.width)-.5f,0,Input.mousePosition.y/Max(1,Screen.height)-.5f)*.32f,.12f)*width;
+                var aim=arena.Pos+offset;
+                focus=dt==0?aim:Vector3.Lerp(focus,aim,1-Exp(-7*dt));
+                camera.transform.position=focus+Vector3.up*.8f-camera.transform.forward*distance+Vector3.right*combat.shake*Sin(arena.clock*156);
+                return;
+            }
             // 沿朝向留出视野，再按当前模式限制镜头中心。
             var goal = arena.Pos + combat.look * 1.32f;
             goal.z = arena.Chapter ? Clamp(goal.z, -4.25f, 8.8f) : Clamp(goal.z * .7f, -3.45f, 3.45f);

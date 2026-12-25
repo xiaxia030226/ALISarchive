@@ -1,0 +1,68 @@
+[
+  {
+    "angle": 0,
+    "label": "水平朝右",
+    "grip_fraction": 1,
+    "bounds": [
+      160,
+      158,
+      607,
+      592
+    ]
+  },
+  {
+    "angle": 45,
+    "label": "斜上 45°",
+    "grip_fraction": 1,
+    "bounds": [
+      193,
+      158,
+      545,
+      611
+    ]
+  },
+  {
+    "angle": 90,
+    "label": "正上",
+    "grip_fraction": 1,
+    "bounds": [
+      218,
+      158,
+      530,
+      640
+    ]
+  },
+  {
+    "angle": -45,
+    "label": "斜下 45°",
+    "grip_fraction": 0.26,
+    "bounds": [
+      188,
+      158,
+      574,
+      637
+    ]
+  },
+  {
+    "angle": -90,
+    "label": "正下",
+    "grip_fraction": 0.11,
+    "bounds": [
+      218,
+      158,
+      530,
+      699
+    ]
+  },
+  {
+    "angle": 180,
+    "label": "朝左／朝后",
+    "grip_fraction": 0.18,
+    "bounds": [
+      100,
+      158,
+      547,
+      592
+    ]
+  }
+]

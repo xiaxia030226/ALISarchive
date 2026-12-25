@@ -26,7 +26,7 @@ for (const line of script.split(/\r?\n/)) {
   assert(m && cast.includes(portraitName) && faces.includes(m[2]) && !s.action, line);
   s.lines.push({name:m[1],row:cast.indexOf(portraitName),col:faces.indexOf(m[2]),text:m[3]});
 }
-assert(scenes.length === 27);
+assert.deepStrictEqual(scenes.map(s => [s.id,s.area,s.lines.length]), [['01','游戏开发部',4],['02','安保中枢',4]]);
 for (const s of scenes) assert(s.lines.length && s.note && s.action, s.title);
 const file64 = file => fs.readFileSync(file).toString('base64');
 const previous = fs.existsSync(out) ? fs.readFileSync(out,'utf8') : '';
@@ -131,8 +131,8 @@ function draw(){
  el('frame').classList.toggle('boss',boss);
  el('frame').classList.toggle('with-note',notes);
  const badge=el('badge');
- badge.hidden=!boss||task||s.id==='19';
- badge.textContent=s.id==='18'&&line<2?'大魔王　早濑优香\\n100 kg':'大魔王　早濑优香';
+ badge.hidden=!boss||task;
+ badge.textContent='大魔王　早濑优香';
  area.style.backgroundPosition=boss||s.areaIndex===8?'center':((s.areaIndex%2)*100)+'% '+(Math.floor(s.areaIndex/2)*100/3)+'%';
  el('note').hidden=!notes;
  el('note').textContent=s.note;
@@ -140,9 +140,9 @@ function draw(){
  el('notes').textContent=notes?'隐藏场记':'场记';
  el('dialogue').classList.toggle('interlude',task);
  el('name').textContent=task?'交还操作':row.name;
- const local=['01','02','03','20','24'].includes(s.id);
+ const local=s.id==='01';
  const demon=!task&&row.name==='大魔王优香';
- el('caption').textContent=task?'演出与引导':demon?'魔王城  /  预设台词':row.name==='优香'?(local?'研讨会  /  会计':'研讨会  /  通讯'):(local||row.row===0?'游戏开发部':'游戏开发部  /  通讯');
+ el('caption').textContent=task?'演出与引导':demon?'魔王城  /  预设台词':row.name==='优香'?(boss?'安保中枢  /  魔王':'研讨会  /  会计'):(local||row.row===0?'游戏开发部':'游戏开发部  /  通讯');
  el('face').hidden=task;
  if(row){
    el('face').setAttribute('aria-label',row.name+' · '+['平静','笑','惊讶','担忧'][row.col]);
@@ -155,7 +155,7 @@ function draw(){
  el('progress').style.width=((line+1)/(s.lines.length+1)*100)+'%';
  el('prev').disabled=part===0&&line===0;
  el('skip').hidden=task;
- el('next').textContent=task?(part===23?'选读支线':part===scenes.length-1?'返回开头':'下一场'):line+1===s.lines.length?'查看操作':'下一句　›';
+ el('next').textContent=task?(part===scenes.length-1?'返回开头':'下一场'):line+1===s.lines.length?'查看操作':'下一句　›';
 }
 function next(){if(line<scenes[part].lines.length)line++;else{part=(part+1)%scenes.length;line=0}draw()}
 function prev(){if(line>0)line--;else if(part>0){part--;line=scenes[part].lines.length}draw()}
@@ -193,6 +193,6 @@ fs.mkdirSync(art,{recursive:true});
 fs.mkdirSync(resources,{recursive:true});
 const episode = scenes.map(({id,area,title,lines}) => ({id,area,title,lines}));
 fs.writeFileSync(path.join(resources,'Dialogue.json'), JSON.stringify({scenes:episode},null,2)+'\n');
-fs.writeFileSync(path.join(art,'Club.png'), Buffer.from(portrait,'base64'));
-fs.writeFileSync(path.join(art,'Council.png'), Buffer.from(yuuka,'base64'));
+if (process.argv[2] || !fs.existsSync(path.join(art,'Club.png'))) fs.writeFileSync(path.join(art,'Club.png'), Buffer.from(portrait,'base64'));
+if (process.argv[3] || !fs.existsSync(path.join(art,'Council.png'))) fs.writeFileSync(path.join(art,'Council.png'), Buffer.from(yuuka,'base64'));
 console.log(scenes.length+' scenes, '+scenes.reduce((sum,s)=>sum+s.lines.length,0)+' lines');

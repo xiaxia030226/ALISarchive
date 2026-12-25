@@ -6,7 +6,7 @@ using static SkyDeck.BattleColors;
 namespace SkyDeck
 {
     // 分别处理直线射击、宽通道必杀和圆形脉冲。
-    internal sealed class PlayerWeapons
+    internal sealed partial class PlayerWeapons
     {
         readonly DeckBattle scene;
         readonly BattleArena arena;
@@ -22,6 +22,7 @@ namespace SkyDeck
             this.combat = combat;
             this.skills = skills;
             this.mode = mode;
+            combat.Events.Reset += ClearRail;
         }
 
         public void Fire(float energy)
@@ -32,6 +33,16 @@ namespace SkyDeck
             Vector3 dir = scene.player.transform.forward;
             // 先结算墙和射击机关，再在剩余射程里选择敌人。
             float distance = mode.ShotDistance(start, dir, strong);
+            if (arena.Chapter && energy == 0)
+            {
+                Launch(start,dir,distance,false);
+                arena.Cores?.Rules.Shots(Faction.Player,start,dir,0,SideShot);
+                scene.fx.Sound(0);
+                combat.Weapon.shot=scene.balance.shotInterval;
+                combat.shake=.026f;
+                combat.kick=.58f;
+                return;
+            }
             Enemy nearest = null, first = null;
             float closest = float.MaxValue;
             for (int i = arena.enemies.Count - 1; i >= 0; i--)
@@ -75,6 +86,7 @@ namespace SkyDeck
                 damage.Hit(nearest, scene.balance.ShotDamage(energy, false, combat.loadout?.DamageBonus ?? 0), distance, energy);
             }
 
+            (mode as ChapterFlow)?.CheckRelays(start,dir,distance);
             Vector3 end = start + dir * distance;
             end.y = Lerp(start.y, .87f, Clamp01(distance / 2));
             if (nearest == null && distance < 26)
@@ -91,6 +103,7 @@ namespace SkyDeck
         void SideShot(Vector3 start, Vector3 dir, float speed)
         {
             float length = mode.ShotDistance(start, dir, false);
+            if(arena.Chapter){ Launch(start,dir,length,true); return; }
             Enemy target = null;
             foreach (var e in arena.enemies)
             {
@@ -117,7 +130,7 @@ namespace SkyDeck
                 if (!InLane(e.Position, start, dir, distance, width, 1.23f))
                     continue;
                 float along = Max(0, Vector3.Dot(e.Position - start, dir));
-                damage.Hit(e, scene.balance.swordDamage, along, 1, sword: true);
+                damage.Hit(e, scene.balance.swordDamage, arena.Chapter ? 0 : along, 1, sword: true);
             }
 
             for (int i = arena.rounds.Count - 1; i >= 0; i--)
@@ -129,7 +142,8 @@ namespace SkyDeck
                 arena.RemoveRound(i);
             }
 
-            scene.fx.rail.Launch(start, start + dir * distance, 1, scene.view.transform, sword: true);
+            if (arena.Chapter) Beam(start,dir,distance);
+            else scene.fx.rail.Launch(start, start + dir * distance, 1, scene.view.transform, sword: true);
             scene.fx.Shock(start, scene.view.transform);
             scene.fx.Ring(arena.Pos + Vector3.up * .08f, 4.3f, Aqua, .42f);
             scene.fx.Ring(arena.Pos + Vector3.up * .05f, 3.8f, Snow, .32f);

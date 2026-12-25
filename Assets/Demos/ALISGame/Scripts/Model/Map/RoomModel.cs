@@ -6,7 +6,8 @@ namespace SkyDeck
     // 处理附属空间、墙和未解锁屏障，分小步沿两轴移动。
     internal sealed class RoomModel
     {
-        public readonly int index;
+        public int index;
+        public Campus campus;
         public readonly Vector2 limits;
         public readonly IReadOnlyList<Rect> walls;
         public readonly IReadOnlyList<DeviceModel> stations;
@@ -23,6 +24,7 @@ namespace SkyDeck
 
         public bool Solid(Vector3 p, float radius)
         {
+            if (campus && campus.Blocked(p,radius)) return true;
             if (Mathf.Abs(p.x) > limits.x - radius || p.z < -limits.y + radius) return true;
             if (p.z > limits.y - radius && (!Annex || Mathf.Abs(p.x) > 2.45f - radius || p.z > limits.y + 4 - radius))
                 return true;

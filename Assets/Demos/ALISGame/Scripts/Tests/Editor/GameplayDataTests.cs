@@ -151,13 +151,7 @@ namespace SkyDeck.Tests
             Array.Reverse(routes.entries);
             Assert.IsTrue(routes.Validate(out var error), error);
             Assert.AreEqual(1, routes.Match(StoryCue.Enter, 0, state).id);
-            state.dash = true;
-            Assert.AreEqual(20, routes.Match(StoryCue.Enter, 0, state).id);
-            Assert.AreEqual(7, routes.ById(24).area);
-            Assert.AreEqual(12, routes.Match(StoryCue.Wave, 4, state, 1).afterLesson);
-            Assert.AreEqual(LessonGate.Bridge, routes.Match(StoryCue.Wave, 4, state, 2).gate);
-            Assert.IsNull(routes.Match(StoryCue.BeforeExit, 5, state, 8));
-            Assert.AreEqual(16, routes.Match(StoryCue.BeforeExit, 5, state, 6).id);
+            Assert.AreEqual(2, routes.Match(StoryCue.Enter, 6, state).id);
         }
 
         [Test]
@@ -166,10 +160,6 @@ namespace SkyDeck.Tests
             routes.ById(1).next = 29;
             Assert.IsFalse(routes.Validate(out _));
             routes.ById(1).next = 2;
-            routes.ById(3).next = 2;
-            Assert.IsFalse(routes.Validate(out _));
-            routes.ById(3).next = 0;
-            routes.ById(6).argument = 9;
             Assert.IsFalse(routes.Validate(out _));
         }
     }

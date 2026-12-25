@@ -68,10 +68,10 @@ namespace SkyDeck
             if (G.BossCamera && chapter.page != ChapterPage.Archive)
             {
                 ui.Card(39,106,392,62,Slate,Facets);
-                ui.Text("大魔王   早濑优香" + (G.Id==18 && G.Index<2 ? "   100 kg" : ""),39,105,392,62,23,Sun);
+                ui.Text("大魔王   早濑优香",39,105,392,62,23,Sun);
             }
             bool boss=line.name=="大魔王优香";
-            bool local=G.Id<=3 || G.Id==20 || G.Id==24 || line.row==0;
+            bool local=G.Id==1 || line.row==0 || line.row==4;
             string label=boss ? "魔王城   /   预设台词" :
                 (line.row==4 ? "研讨会" : "游戏开发部")+(local ? "   /   现场" : "   /   通讯");
             Color accent=boss ? Sun : Accent(line.row);
@@ -121,21 +121,20 @@ namespace SkyDeck
             int read=Enumerable.Range(1,G.SceneCount).Count(B.Seen);
             ui.Card(x,y,1274,574,Paper,Plate,0);
             ui.Section(x+12,y+11,1250,"故事列表",$"已读    {read} / {G.SceneCount}");
-            int rows=Mathf.Max(9,(G.SceneCount+2)/3);
-            float step=486f/rows;
+            float step=94;
             for(int i=0;i<G.SceneCount;i++)
             {
                 var entry=G.Scene(i+1);
                 bool seen=B.Seen(i+1);
-                float a=x+24+412*(i/rows), b=y+78+step*(i%rows),h=step-6;
-                bool hover=seen && ui.Hover(a,b,400,h);
-                ui.Card(a,b,400,h,hover ? Sky : seen ? Pale : new Color32(225,231,238,255),Flat,.09f);
+                float a=x+24,b=y+78+step*i,h=step-8;
+                bool hover=seen && ui.Hover(a,b,1226,h);
+                ui.Card(a,b,1226,h,hover ? Sky : seen ? Pale : new Color32(225,231,238,255),Flat,.09f);
                 ui.Card(a,b,63,h,seen ? Slate : new Color32(181,197,213,255),Flat);
                 ui.Text(entry.id,a,b,63,h,18,seen ? Sun : Snow);
                 Left(seen ? entry.title : "未解锁",a+79,b,294,h,18,seen ? Ink : Quiet);
-                if(seen) ui.Arrow(a+374,b+h*.5f,false,Ocean);
-                else ui.Icon(Emblem.Lock,a+355,b+(h-36)/2,36,.69f);
-                if(seen && ui.Click(a,b,400,h)) G.Review(i+1);
+                if(seen) ui.Arrow(a+1190,b+h*.5f,false,Ocean);
+                else ui.Icon(Emblem.Lock,a+1172,b+(h-36)/2,36,.69f);
+                if(seen && ui.Click(a,b,1226,h)) G.Review(i+1);
             }
             ui.Left("点击已读章节回看",x+18,y+594,380,51,18,Quiet);
             ui.Command(MenuCommand.Back,"Esc   返回暂停菜单",x+967,y+590,300,60,true,20);
@@ -152,9 +151,9 @@ namespace SkyDeck
         {
             float x=mid-634,y=top-15;
             ui.Background();
-            ui.Header("核心管理","战斗已暂停    /    A、D 切换分页",MenuCommand.Cores);
+            ui.Header("核心管理",B.tested ? "战斗已暂停    /    A、D 切换分页" : "战斗已暂停",MenuCommand.Cores);
             if(Button("事件绑定",x+6,y-42,192,!chapter.bugsPage)) chapter.bugsPage=false;
-            if(Button("全局 BUG",x+207,y-42,192,chapter.bugsPage)) chapter.bugsPage=true;
+            if(B.tested && Button("全局 BUG",x+207,y-42,192,chapter.bugsPage)) chapter.bugsPage=true;
             bool changed=chapter.bugsPage ? Bugs(x,y+10) : panel.Show(ui,C.Catalog,chapter);
             ui.Command(MenuCommand.Cores,"Tab   返回战斗",x+1006,y+606,253,65,true);
             if(changed) arena.Chapter.Save();
@@ -227,23 +226,6 @@ namespace SkyDeck
         public void Field(float ruleY)
         {
             if (arena.State.finished || arena.State.paused) return;
-            if (B.sampled)
-            {
-                float x=mid-361,y=ui.uiHeight-111;
-                ui.Card(x,y,139,39,Slate,Facets);
-                ui.Text("选中",x+3,y,51,39,15,Snow);
-                ui.Text(C.Catalog.Title(B.hand),x+51,y,82,39,16,Sun);
-                for (int i=0;i<3;i++)
-                {
-                    int id=B.slots[i];
-                    float a=x+146+i*166;
-                    ui.Card(a,y,160,39,Slate,Facets);
-                    ui.Text((i+1).ToString(),a+3,y,28,39,17,Sun);
-                    ui.Text(Events[B.triggers[i]],a+28,y,87,39,16,id==0 ? Muted : Snow);
-                    if (id!=0) ui.Icon(CoreDropView.Icon(id),a+113,y-1,41);
-                    else ui.Text("—",a+115,y,39,39,16,Muted);
-                }
-            }
             string bugs=C.Rules.ActiveTitles;
             if (bugs.Length>0)
             {
@@ -252,12 +234,11 @@ namespace SkyDeck
                 ui.Icon(Emblem.Bug,32,ruleY-3,44);
                 ui.Left(bugs,79,ruleY,width-52,37,16,Sun);
             }
-            if (G.Arcade >= 0) Marker(new Vector3(-6 + 1.45f * G.Arcade, .65f, 4.51f), "F 试运行", Aqua);
-            var sample = G.CanPick ? C.Nearest(false) : null;
+            var sample = C.Nearest(false);
             var hull = C.Nearest(true);
             foreach (var s in C.scraps)
             {
-                if (!s.view.Visible) continue;
+                if (!s.view.Visible || BattleMath.Flat(s.point-arena.Pos).sqrMagnitude>144) continue;
                 string label = s.taken ? "残余底盘" : (s == sample ? "F 拆卸 " : "") + C.Catalog.Title(s.core);
                 if (s == hull) label += "  R 撑盾";
                 var at=ui.Pixel(s.point+Vector3.up*(s.view.Elevation+(s.taken ? .43f : 1.06f)));
@@ -268,37 +249,12 @@ namespace SkyDeck
                 ui.Icon(CoreDropView.Icon(s.core),x+1,y-4,37);
                 ui.Text(label,x+33,y,w-36,30,15,s == hull ? Aqua : Amber);
             }
-            if (C.OnBridge || C.escort) Marker(CoreRuntime.Terminal,C.escort ? "护送炮塔" : C.CanHack && sample == null ? "F 授权炮塔" : "炮塔终端",Aqua);
+            if(C.OnBridge)
+                for(int i=0;i<2;i++)
+                    if(!chapter.State.Has(i+5,chapter.State.gates))Marker(Campus.Relay(i),"射击开关",Amber);
+            if (C.OnBridge || C.escort) Marker(CoreRuntime.Terminal,C.escort ? "护送炮塔" : C.CanHack && sample == null ? "F 授权炮塔" : chapter.State.BridgeOn ? "炮塔终端" : "炮塔断电",Aqua);
             foreach (var f in C.fields)
                 Marker(f.point,(f.heal ? "+ 维修 " : f.echo ? "重演 " : "爆破 ") + f.remaining.ToString("0.0"),f.hostile ? Red : f.heal ? Color.green : Aqua);
-            if (G.line != Vector3.zero)
-            {
-                for (int n = -5; n <= 5; n++)
-                {
-                    var p = ui.Pixel(new Vector3(G.line.x,.08f,n));
-                    ui.Fill(p.x-5,p.y-4,10,8,Amber);
-                }
-                Marker(new Vector3(G.line.x,0,arena.Pos.z),G.line.z > 0 ? "向右越线  ›" : "‹  向左越线",Amber);
-            }
-            if (G.Testing)
-            {
-                var p = ui.Pixel(G.target);
-                for (int i = 0; i < 16; i++)
-                {
-                    float a = i * Mathf.PI / 8;
-                    ui.Fill(p.x + 29 * Mathf.Cos(a) - 3, p.y + 34 * Mathf.Sin(a) - 3, 6, 6, Amber);
-                }
-                Marker(G.target + Vector3.up * .7f, "左键试射  /  F 代射", Amber);
-            }
-            if (G.marks != null)
-            {
-                Marker(G.target,"扳机 1    弹孔 2   /   敌方 2",Amber);
-                for (int i=0; i<4; i++)
-                {
-                    var p = ui.Pixel(G.marks[i]);
-                    ui.Fill(p.x-5,p.y-5,10,10,i < 2 ? Aqua : Red);
-                }
-            }
         }
     }
 }

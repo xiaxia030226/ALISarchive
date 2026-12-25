@@ -11,7 +11,7 @@ namespace SkyDeck
         readonly DeckBattle scene;
         readonly BattleArena arena;
         readonly PlayerModel combat;
-        float stride;
+        float stride,footstep;
 
         public PlayerView(DeckBattle scene, BattleArena arena, PlayerModel combat)
         {
@@ -49,6 +49,11 @@ namespace SkyDeck
 
         public void Pose(float dt, float real, Vector3 move, Vector3 toMouse, bool shoot, bool blast)
         {
+            if(arena.Chapter && move.sqrMagnitude>.1f && combat.dodge<=0 && (footstep-=dt)<=0)
+            {
+                scene.fx.Step();
+                footstep=.29f;
+            }
             stride += dt * move.magnitude * 15;
             bool casting = combat.Casting;
             float poseCharge = casting ? 1 - combat.Weapon.windup / combat.Weapon.Windup : combat.Weapon.charge;

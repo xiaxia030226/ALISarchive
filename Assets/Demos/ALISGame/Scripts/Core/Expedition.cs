@@ -24,6 +24,11 @@ namespace SkyDeck
             bool existing = File.Exists(SaveFile) || File.Exists(SaveFile + ".bak");
             SaveError = !(existing ? Storage : new ChapterSave(LegacyFile)).TryLoad(out data);
         }
-        public void Save() => SaveError = !Storage.TrySave(data);
+        internal System.Func<int> Energy;
+        public void Save()
+        {
+            if(Energy!=null)data.energy=Energy();
+            SaveError = !Storage.TrySave(data);
+        }
     }
 }

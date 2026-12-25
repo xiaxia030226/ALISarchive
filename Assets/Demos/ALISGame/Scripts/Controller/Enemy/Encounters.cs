@@ -35,6 +35,22 @@ namespace SkyDeck
                 for (int i = arena.enemies.Count - 1; i >= 0; i--)
                 {
                     Enemy e = arena.enemies[i];
+                    if (e.site >= 0 && e.site != 6)
+                    {
+                        float distance=Flat(e.Position-arena.Pos).magnitude;
+                        if(distance>27)continue;
+                        if(!e.alert && (arena.Visible(e.Position,arena.Pos,11) ||
+                            (combat.Weapon.shot>0 && distance<15))) e.alert=true;
+                        if(Flat(e.home-arena.Pos).magnitude>16)e.alert=false;
+                        if(!e.alert)
+                        {
+                            Hover(e,dt);
+                            var destination=e.home;
+                            if(e.site==1 && distance>6)destination.z+=Sin(arena.clock+e.phase)*2;
+                            e.Position=arena.room.Slide(e.Position,Flat(Vector3.MoveTowards(e.Position,destination,dt*3)-e.Position));
+                            continue;
+                        }
+                    }
                     if (e.kind == EnemyKind.Sentinel)
                         boss.Tick(e, dt);
                     else if (e.Specialist)

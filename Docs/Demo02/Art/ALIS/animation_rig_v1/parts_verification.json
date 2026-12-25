@@ -1,0 +1,57 @@
+{
+  "base_sha256": "ee9160decee4d90f18cd65221a9c64f7da8b42113986693042fcf8b928972a0b",
+  "part_count": 24,
+  "canvas": [
+    1024,
+    1024
+  ],
+  "exact_reassembly": true,
+  "channel_difference_extrema": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "clips": [
+    {
+      "name": "ALIS_Idle",
+      "fps": 24,
+      "duration": 1.0,
+      "loop": true,
+      "curve_count": 52
+    },
+    {
+      "name": "ALIS_Walk",
+      "fps": 24,
+      "duration": 1.0,
+      "loop": true,
+      "curve_count": 52
+    },
+    {
+      "name": "ALIS_Run",
+      "fps": 24,
+      "duration": 0.6666666666666666,
+      "loop": true,
+      "curve_count": 52
+    },
+    {
+      "name": "ALIS_ShootAimLocal",
+      "fps": 24,
+      "duration": 1.25,
+      "loop": false,
+      "curve_count": 4
+    }
+  ]
+}

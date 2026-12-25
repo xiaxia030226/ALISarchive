@@ -20,11 +20,10 @@ namespace SkyDeck
         readonly PlayerModel player;
         readonly DamageResolver damage;
         public readonly List<Scrap> scraps = new List<Scrap>();
-        public static readonly Vector3 Terminal = new Vector3(0, 0, -2.3f);
+        public static readonly Vector3 Terminal = Campus.P(-59,-3);
         public bool escort;
         public float shield;
-        public bool Arc => arena.room.index == 3 && State.Clear(3) && !State.HasPower && shield <= 0 &&
-                           Mathf.Repeat(arena.clock, 3.6f) < 1.65f;
+        public bool Arc => arena.room.index==3 && shield<=0 && Mathf.Repeat(arena.clock,4)<2;
         public bool Unsafe => fields.Exists(f => f.hostile);
         readonly GameplayCatalog catalog = GameplayCatalog.Load();
         readonly SkillPlan[] plans = new SkillPlan[31];
@@ -43,8 +42,8 @@ namespace SkyDeck
         public CoreBook Book => State.book;
         readonly StoryRoutes routes = StoryRoutes.Load();
         public bool InShotLesson => routes.ById(Book.lesson)?.gate == LessonGate.TestShot;
-        public bool OnBridge => arena.room.index == 4 && State.BridgeOn && !escort;
-        public bool CanHack => OnBridge && Flat(arena.Pos - Terminal).magnitude < 2.5f;
+        public bool OnBridge => arena.room.index==4 && State.HasPower;
+        public bool CanHack => OnBridge && State.BridgeOn && Flat(arena.Pos - Terminal).magnitude < 2.5f;
         public CoreRuntime(DeckBattle scene, BattleArena arena, PlayerModel player, DamageResolver damage, SkillExecution effects)
         {
             this.scene = scene;
@@ -80,7 +79,7 @@ namespace SkyDeck
         {
             if (arena.room.index == Sector.Trial) return;
             var def = catalog.DropFor(enemy.kind);
-            if (def != null) Drop(def.id, enemy.Position,delay);
+            if (def != null && def.id != 1) Drop(def.id, enemy.Position,delay);
         }
         public void Drop(int core, Vector3 p, float delay=0)
         {
@@ -194,15 +193,16 @@ namespace SkyDeck
         {
             Flush();
             shield -= dt;
+            if(!OnBridge)escort=false;
             if (escort && (shot -= dt) <= 0) FireTurret();
             effects.Fields.Tick(dt);
             foreach(var s in scraps) s.view.Tick(arena.clock);
-            if (Arc && Mathf.Abs(arena.Pos.x - 7) < .38f && Mathf.Abs(arena.Pos.z) < 3.2f)
+            if (Arc && Mathf.Abs(arena.Pos.x + 49) < .38f && Mathf.Abs(arena.Pos.z+24) < 2.1f)
                 player.Hurt(scene.balance.barrierDamage);
             if ((glow -= dt) > 0) return;
             glow = .24f;
-            if (Arc || shield > 0)
-                scene.fx.Ray(new Vector3(7, .55f, -3.2f), new Vector3(7, .55f, 3.2f),
+            if (Arc || shield > 0 && arena.room.index==3)
+                scene.fx.Ray(new Vector3(-49, .55f, -26.1f), new Vector3(-49, .55f, -21.9f),
                     .23f, Arc ? PulseFX.Coral : PulseFX.Cyan, .32f);
             if (OnBridge || escort) scene.fx.Dot(Terminal + Vector3.up, .75f, escort ? PulseFX.Cyan : Color.yellow, .4f);
         }

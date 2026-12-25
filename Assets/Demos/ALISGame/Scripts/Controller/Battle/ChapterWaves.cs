@@ -69,7 +69,7 @@ namespace SkyDeck
         }
 
         // One row per Sector index. Each group contains up to three enemies.
-        static readonly EnemyKind[][] Patrols =
+        internal static readonly EnemyKind[][] Patrols =
         {
             System.Array.Empty<EnemyKind>(),
             new[] { Scout, Scout, Scout, Guard, Scout, Scout },

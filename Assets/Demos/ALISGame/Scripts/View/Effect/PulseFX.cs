@@ -47,6 +47,7 @@ namespace SkyDeck
                 var clip=AudioClip.Create("Pulse "+k,n,1,24000,false);clip.SetData(samples,0);sounds[k]=clip;
             }
         }
+        internal void Step()=>audioSource.PlayOneShot(sounds[2],.044f);
         public void Sound(int key)=>audioSource.PlayOneShot(sounds[key],key==0?.23f:.4f);
         void OnDestroy(){DisposeEffects();prism?.Dispose();rail?.Dispose();foreach(var clip in sounds.Values)Destroy(clip);}
         Flash Spawn(Mesh mesh,Vector3 p,Quaternion rot,Vector3 size,Vector3 finish,Color color,float duration,Vector3 velocity)

@@ -1,0 +1,242 @@
+[
+  {
+    "file": "HairBackRight.png",
+    "bounds": [
+      600,
+      315,
+      804,
+      547
+    ],
+    "sha256": "b56a4886054fca5043441670c6a3a0838861e9b98c1b8967b7038a57a2b1e32f"
+  },
+  {
+    "file": "HairBackLeft.png",
+    "bounds": [
+      180,
+      199,
+      351,
+      596
+    ],
+    "sha256": "db7029b434f7cf1fea65349d165d85c042ff65a229a11bd293d4f28032977256"
+  },
+  {
+    "file": "ThighFar.png",
+    "bounds": [
+      504,
+      739,
+      569,
+      862
+    ],
+    "sha256": "c83d3c8a2c84146a02d29af2e048bc528657ebd872d7e493fe78d3a4d7025954"
+  },
+  {
+    "file": "ShinFar.png",
+    "bounds": [
+      511,
+      816,
+      583,
+      902
+    ],
+    "sha256": "d7083fc4e04b3bd3814f9d372ecd33d97356f2109a0326453e4444be80914141"
+  },
+  {
+    "file": "ShoeFar.png",
+    "bounds": [
+      508,
+      838,
+      634,
+      928
+    ],
+    "sha256": "e7c5293b5b1d33080a4866a5114550acd5b36467dcce60e81392db59ee3fb19c"
+  },
+  {
+    "file": "ThighNear.png",
+    "bounds": [
+      360,
+      744,
+      420,
+      859
+    ],
+    "sha256": "0f08bd87715206d4b06525fb9ae0995504a9841ff9533e3d115efa0c7e43f31d"
+  },
+  {
+    "file": "ShinNear.png",
+    "bounds": [
+      356,
+      817,
+      417,
+      897
+    ],
+    "sha256": "4785d5fd18f9cfbb6d0788a94b40a6f5eafe5b5713ab4709bb1a733ab2f202ca"
+  },
+  {
+    "file": "ShoeNear.png",
+    "bounds": [
+      342,
+      837,
+      435,
+      928
+    ],
+    "sha256": "c09a2379100a54039bcdb24bbca4bd06114d706d8c895bd7d177c5011d5477c1"
+  },
+  {
+    "file": "Torso.png",
+    "bounds": [
+      327,
+      456,
+      622,
+      817
+    ],
+    "sha256": "cd6127ffdda47e873ffc070a19462ac9997a73f61f92cdb1a7c4ef73eb8c4abd"
+  },
+  {
+    "file": "Skirt.png",
+    "bounds": [
+      416,
+      679,
+      569,
+      790
+    ],
+    "sha256": "be7f9cb4b177d984208f83ce4bf84c6fef928a8ec5ff0583bd76b448a72f96c6"
+  },
+  {
+    "file": "ArmFarUpper.png",
+    "bounds": [
+      551,
+      478,
+      617,
+      625
+    ],
+    "sha256": "5082ae4fccf485c7acc581cc049251ce0bfdc6b74a8790164cca4dbd0f09176b"
+  },
+  {
+    "file": "ArmFarLower.png",
+    "bounds": [
+      547,
+      579,
+      645,
+      702
+    ],
+    "sha256": "2949e776656eb9e554c6bdb16c21d75df9e180c5dbacfffd439d67514c9911df"
+  },
+  {
+    "file": "Weapon.png",
+    "bounds": [
+      64,
+      478,
+      954,
+      772
+    ],
+    "sha256": "cbb140253e6068b085bc42fb4e881e8ce09bcd4fb1cd1fb12303cd0168bee2e9"
+  },
+  {
+    "file": "Display.png",
+    "bounds": [
+      127,
+      577,
+      212,
+      634
+    ],
+    "sha256": "57fff7bef3af69c9fb8c8d9498a8363074da74a63f2cc6d74bd628f550034507"
+  },
+  {
+    "file": "Energy.png",
+    "bounds": [
+      276,
+      623,
+      359,
+      698
+    ],
+    "sha256": "242ce3f766e7ca284d2d1fa585d6ad4dfce2b070b4612733d58d4584b8fe96cc"
+  },
+  {
+    "file": "Muzzle.png",
+    "bounds": [
+      906,
+      529,
+      959,
+      665
+    ],
+    "sha256": "1e3d8e60ed19e2d28ef1e7627b4a0e6c39cd03b41339e7e0cb44933077692653"
+  },
+  {
+    "file": "Head.png",
+    "bounds": [
+      303,
+      61,
+      649,
+      479
+    ],
+    "sha256": "6ae2371f8b711f8749437aac9048f3c312de7d5f2e26e0e6412114976698c9e3"
+  },
+  {
+    "file": "Bangs.png",
+    "bounds": [
+      441,
+      175,
+      654,
+      444
+    ],
+    "sha256": "065b12c7c455ec3070bfec1af97c49cd2726e1a885ecaf6158b7881b5c7e92bc"
+  },
+  {
+    "file": "Halo.png",
+    "bounds": [
+      311,
+      60,
+      552,
+      198
+    ],
+    "sha256": "d71ea1f0a0e17d70b3acf7d3bbe3342d49923eaf53ee04b4174665aeda9cd82e"
+  },
+  {
+    "file": "ArmNearUpper.png",
+    "bounds": [
+      324,
+      480,
+      445,
+      629
+    ],
+    "sha256": "a1de9d3512e7398bb800f2cf22554de7bedd3d858d24e9745a3be802de867bde"
+  },
+  {
+    "file": "ArmNearLower.png",
+    "bounds": [
+      395,
+      580,
+      468,
+      647
+    ],
+    "sha256": "41f41de698b4912ea15bf31e5073ea4dbb643d21fe77b8e9174d11ba1befbce9"
+  },
+  {
+    "file": "HandFar.png",
+    "bounds": [
+      600,
+      663,
+      658,
+      705
+    ],
+    "sha256": "ee4073814ca5357df30a9bfc629239c7a9062bc9db78dd1422cee6c417b4d851"
+  },
+  {
+    "file": "HandNear.png",
+    "bounds": [
+      424,
+      593,
+      488,
+      662
+    ],
+    "sha256": "3c7dd426b85dda8f2b4593a1c44cc87ce5cda02a572fd903617cfaeedc6e88a2"
+  },
+  {
+    "file": "Flash.png",
+    "bounds": [
+      938,
+      532,
+      1023,
+      652
+    ],
+    "sha256": "6533b5fca022edb909f3e862bd1148f81bd9cce4ad7df6574564459298eacf62"
+  }
+]
