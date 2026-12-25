@@ -164,5 +164,5 @@ label=sys.argv[-1]
 {'Guard':guard,'Mine':mine,'Marksman':marksman,'Sentinel':sentinel}[label]()
 from security_finish import SecurityFinish
 finish_sheet=SecurityFinish(label)
-finish_sheet.save(ROOT/'Assets/Art/Chapter/Security_Panels.png')
+finish_sheet.save(ROOT/'Assets/Demos/ALISGame/Art/Chapter/Security_Panels.png')
 save_model(label,finish_sheet)

@@ -1,6 +1,6 @@
 # 晴空之下的勇者 · v0.3 重构试玩
 
-[启动 Windows 版](../Build/Adventure-v0.3-Refit/Adventure.exe) · [Unity 入口](../Assets/Scenes/Adventure.unity) · [第一章剧本](../Docs/04-第一章剧本.md) · [旧版试玩记录](Adventure.md)
+[启动 Windows 版](../Build/Adventure-v0.3-Refit/Adventure.exe) · [Unity 入口](../Assets/Demos/ALISGame/Scenes/Adventure.unity) · [第一章剧本](../Docs/ALISGame/04-第一章剧本.md) · [旧版试玩记录](Adventure.md)
 
 ## 从部室出发
 

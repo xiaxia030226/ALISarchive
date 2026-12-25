@@ -7,6 +7,7 @@ from mathutils import Vector
 # Surface names come from the Blender source primitives, before mesh joining.
 # XY is the top plane, XZ faces the camera. A mirrored wing shares its mate's art.
 MACHINES = {
+    'CoreDrops': {},  # Small painted facets and raised insignia use the vertex palette.
     'Specialists': {
         'Aegis': (11, 'xz'), 'Visor cap': (11, 'xy'), 'Triage': (10, 'xy'),
         'Recoil guard': (4, 'xy'), 'Tread guard': (0, 'xy'),

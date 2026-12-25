@@ -1,10 +1,10 @@
 # 晴空训练场　v0.2.0
 
-[战斗演示](Combat-v0.2.mp4) · [战斗数值与测试记录](../Docs/技术参考/试玩版记录.md#3-v020-战斗体验升级)
+[战斗演示](Combat-v0.2.mp4) · [战斗数值与测试记录](../Docs/ALISGame/技术参考/试玩版记录.md#3-v020-战斗体验升级)
 
 三段能量槽总计 100 点。普攻命中 +2，击破 +8，一炮贯穿至少两名敌人 +15，极限闪避 +20。奖励可叠加。训练重开时能量归零。
 
-在 Windows 上运行 [SkyDeck.exe](../Build/SkyDeck/SkyDeck.exe)，保留同目录的 DLL 和数据文件。也可以在 Unity 2022.3.10f1 双击 [SkyDeck.unity](../Assets/Scenes/SkyDeck.unity)，按 Play 后点击 Game 窗口。
+在 Windows 上运行 [SkyDeck.exe](../Build/SkyDeck/SkyDeck.exe)，保留同目录的 DLL 和数据文件。也可以在 Unity 2022.3.10f1 双击 [SkyDeck.unity](../Assets/Demos/ALISGame/Scenes/SkyDeck.unity)，按 Play 后点击 Game 窗口。
 
 [侦察机动作预览](CS01.mp4) · [训练场截图](CS01-Training.png) · [当前角色动作预览](Arisu-GLB.mp4) · [旧版实机演示](SkyDeck.mp4)
 

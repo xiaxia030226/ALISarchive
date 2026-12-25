@@ -265,7 +265,7 @@ def export(FBX, coating=None):
         mod.show_viewport=True
 
 def save_model(label,coating=None):
-    file=ROOT/'Assets/Art/Chapter'/f'{label}.fbx'
+    file=ROOT/'Assets/Demos/ALISGame/Art/Chapter'/f'{label}.fbx'
     file.parent.mkdir(parents=True,exist_ok=True)
     export(file,coating)
     if '--fbx-only' in sys.argv:return

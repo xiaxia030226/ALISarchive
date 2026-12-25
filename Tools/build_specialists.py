@@ -205,7 +205,7 @@ def support():
 
 for build in (bulwark, medic, mortar, phantom, turret, carrier, elite, support):
     build()
-export(ROOT/'Assets/Resources/Chapter/Specialists.fbx')
+export(ROOT/'Assets/Demos/ALISGame/Art/Resources/ALISGame/Chapter/Specialists.fbx')
 if '--fbx-only' not in sys.argv:
     # Spread out only in the editable file. Re-export uses the common mounting pivot.
     for index, collection in enumerate(groups.values()):

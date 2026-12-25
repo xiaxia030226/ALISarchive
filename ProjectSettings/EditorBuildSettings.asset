@@ -6,36 +6,39 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Adventure.unity
+    path: Assets/Launcher/Scenes/DemoList.unity
+    guid: 98e947eed825d1a438d8ea4c8e64e3fa
+  - enabled: 1
+    path: Assets/Demos/ALISGame/Scenes/Adventure.unity
     guid: 1ea1d856f89332d4280c23eb32d316a9
   - enabled: 1
-    path: Assets/Adventure/Areas/Club.unity
+    path: Assets/Demos/ALISGame/Adventure/Areas/Club.unity
     guid: 7a949bd5d0556e64f9935c0d74892d00
   - enabled: 1
-    path: Assets/Adventure/Areas/Rooftop.unity
+    path: Assets/Demos/ALISGame/Adventure/Areas/Rooftop.unity
     guid: 407c17e14c1a83a45b0b7818c2de85e1
   - enabled: 1
-    path: Assets/Adventure/Areas/Court.unity
+    path: Assets/Demos/ALISGame/Adventure/Areas/Court.unity
     guid: fcf99ab6f6a2bb64bad047764a84bd79
   - enabled: 1
-    path: Assets/Adventure/Areas/Depot.unity
+    path: Assets/Demos/ALISGame/Adventure/Areas/Depot.unity
     guid: 1ac1d7dba644617428962056ccf04d70
   - enabled: 1
-    path: Assets/Adventure/Areas/Skywalk.unity
+    path: Assets/Demos/ALISGame/Adventure/Areas/Skywalk.unity
     guid: 65b7936a05dad724d9637023eb79ccd4
   - enabled: 1
-    path: Assets/Adventure/Areas/Workshop.unity
+    path: Assets/Demos/ALISGame/Adventure/Areas/Workshop.unity
     guid: 5ace13538ee7b6c438e1c67420681f07
   - enabled: 1
-    path: Assets/Adventure/Areas/Sentinel.unity
+    path: Assets/Demos/ALISGame/Adventure/Areas/Sentinel.unity
     guid: de9aae6b8098df54e808f7924142532d
   - enabled: 1
-    path: Assets/Adventure/Areas/Plaza.unity
+    path: Assets/Demos/ALISGame/Adventure/Areas/Plaza.unity
     guid: f8dfa31a1df7232488b2d82eba39ce22
   - enabled: 1
-    path: Assets/Adventure/Areas/Trial.unity
+    path: Assets/Demos/ALISGame/Adventure/Areas/Trial.unity
     guid: 5f1b6fbd7f9e78c4ea803a4ff0e13ed9
   - enabled: 1
-    path: Assets/Scenes/SkyDeck.unity
+    path: Assets/Demos/ALISGame/Scenes/SkyDeck.unity
     guid: 696740f2bdffdd54992392104a05d5a4
   m_configObjects: {}

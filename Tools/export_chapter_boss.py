@@ -9,7 +9,7 @@ for o in s.objects:
             t.mute=not t.name.startswith("Normal_Attack_Ing")
 s.frame_set(5)
 deps=bpy.context.evaluated_depsgraph_get()
-folder="Assets/Resources/Chapter"
+folder="Assets/Demos/ALISGame/Art/Resources/ALISGame/Chapter"
 os.makedirs(folder,exist_ok=True)
 objects=[o for o in s.objects if o.type=='MESH' and not o.name.startswith('Icosphere')]
 with open(folder+'/Yuuka.bytes','wb') as out:

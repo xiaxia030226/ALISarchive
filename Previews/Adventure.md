@@ -2,15 +2,15 @@
 
 当前 Unity 工程请看 [v0.3 重构版操作指南](ChapterRefit.md)。以下保留旧构建的芯片和任务说明。
 
-[战斗演示](Combat-v0.2.mp4) · [战斗数值与测试记录](../Docs/技术参考/试玩版记录.md#3-v020-战斗体验升级)
+[战斗演示](Combat-v0.2.mp4) · [战斗数值与测试记录](../Docs/ALISGame/技术参考/试玩版记录.md#3-v020-战斗体验升级)
 
 三段能量槽总计 100 点。普攻命中 +2，击破 +8，一炮贯穿至少两名敌人 +15，极限闪避 +20，击中暴露的首领核心 +10。奖励可叠加。正常换区保留能量，复活、返回终端或重新启动后归零。
 
 从游戏开发部出发，调查校园断电的原因，找回武器能力，把联络信号送到中央广场。
 
-[Windows 试玩版](../Build/Adventure-v0.3.0/Adventure.exe) · [战斗录像](Chapter-Combat.mp4) · [主线八区全景](Chapter-Areas.png) · [当前角色动作预览](Arisu-GLB.mp4) · [旧版实机片段](Adventure.mp4) · [Unity 入口](../Assets/Scenes/Adventure.unity)
+[Windows 试玩版](../Build/Adventure-v0.3.0/Adventure.exe) · [战斗录像](Chapter-Combat.mp4) · [主线八区全景](Chapter-Areas.png) · [当前角色动作预览](Arisu-GLB.mp4) · [旧版实机片段](Adventure.mp4) · [Unity 入口](../Assets/Demos/ALISGame/Scenes/Adventure.unity)
 
-直接运行 Adventure.exe，保留同目录的数据文件。用 Unity 2022.3.10f1 编辑时，打开 Adventure.unity 后按 Play。关卡在运行时按需加载，编辑单个关卡请打开 [Areas](../Assets/Adventure/Areas)。原有 [SkyDeck 训练场](../Assets/Scenes/SkyDeck.unity) 可单独运行。
+直接运行 Adventure.exe，保留同目录的数据文件。用 Unity 2022.3.10f1 编辑时，打开 Adventure.unity 后按 Play。关卡在运行时按需加载，编辑单个关卡请打开 [Areas](../Assets/Adventure/Areas)。原有 [SkyDeck 训练场](../Assets/Demos/ALISGame/Scenes/SkyDeck.unity) 可单独运行。
 
 ## 第一次出发
 
@@ -39,7 +39,7 @@
 
 第一波先解决绿色维修机，再绕到盾卫背后。第二波用 E 让附近的隐形侦察机显形，注意炮塔的红色瞄准线和运输机的增援。第三波的精英安保机有 140 点护盾，会交替使用扇形弹、环形弹和激光。
 
-地图、背包和暂停菜单会冻结倒计时。挑战中途可从西门返回，失败后按 R 重试或按 F 返回维修站。重复挑战会重置敌群和计时，首胜奖励只发一次。详见[芯片效果与搭配](../Docs/技术参考/试玩版记录.md#4-v030-芯片搭配与新敌人)。
+地图、背包和暂停菜单会冻结倒计时。挑战中途可从西门返回，失败后按 R 重试或按 F 返回维修站。重复挑战会重置敌群和计时，首胜奖励只发一次。详见[芯片效果与搭配](../Docs/ALISGame/技术参考/试玩版记录.md#4-v030-芯片搭配与新敌人)。
 
 ## 进度
 

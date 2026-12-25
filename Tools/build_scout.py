@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import mesh_kit as kit
 from mesh_kit import *
 
-FBX = ROOT / "Assets/Art/Scout/CS01.fbx"
+FBX = ROOT / "Assets/Demos/ALISGame/Art/Scout/CS01.fbx"
 SOURCE = ROOT / "Models/CS01.blend"
 PREVIEW = ROOT / "Previews/CS01.png"
 for path in (SOURCE, FBX, PREVIEW):
